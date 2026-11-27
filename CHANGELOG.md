@@ -34,6 +34,17 @@ d'après console.txt :
 - ⏳ lumière la nuit, extinction quand la cellule est vide, chargeur de batterie, recettes, sabre posé
   au sol, ceinture, multijoueur
 
+2ᵉ test en jeu du 2026-11-27 (42.22.2, solo, -debug, God Mode coché, Invisible décoché en cours de partie),
+d'après console.txt :
+- ✅ aucune erreur Lua dans tout le journal
+- ✅ sabre allumé encore invisible (note + « hum skipped »), puis dès la case Invisible décochée :
+  « hum start #1 » une seule fois, sans aucune relance jusqu'à la sortie (plus de 4000 images, soit au
+  moins 35 secondes à 120 images/s pour un fichier de 2 secondes) : le bourdonnement boucle tout seul
+- ✅ 8 coups, 0,5 % chacun (98,3 → 91,8 %)
+- ⏳ ce que le joueur a entendu (bourdonnement, mouvements, coups) : le journal ne le dit pas
+- ⏳ lumière la nuit, extinction quand la cellule est vide, chargeur de batterie, recettes, sabre posé
+  au sol, ceinture, multijoueur
+
 ## 0.1.1 — 2026-11-27
 
 Suite au test en vidéo de la 0.1.0 (sons non vérifiables, lame un peu pâle dans le brouillard).
