@@ -6,3 +6,6 @@ tools/
 
 # fichiers d'écoute des sons (générés, pas dans le mod)
 essais_sons/
+
+# versions à partager (zip générés)
+dist/
