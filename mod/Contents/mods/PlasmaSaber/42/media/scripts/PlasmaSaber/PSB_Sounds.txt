@@ -2,7 +2,8 @@
     Plasma Saber : les sons (fichiers .wav générés par make_assets.py, dossier du projet).
     Le coup et le mouvement ont plusieurs variantes : le jeu en tire une au hasard.
     distanceMax = distance (en cases) jusqu'où le son s'entend.
-    PSB_Hum (bourdonnement de la lame allumée) est lancé et arrêté par le Lua.
+    PSB_Hum (bourdonnement de la lame allumée) est lancé et arrêté par le Lua. Il reste discret
+    (volume 0.2 depuis la v0.1.4, à la demande du joueur) : c'est un bruit de fond permanent.
 */
 module Base
 {
@@ -39,7 +40,7 @@ module Base
         {
             file = media/sound/PSB_Hum.wav,
             distanceMax = 10,
-            volume = 0.6,
+            volume = 0.2,
         }
     }
 

@@ -2,6 +2,18 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.1.4 — 2026-11-27
+
+Suite au test en jeu de la 0.1.3 : « c'est mieux pour les bruits, mais le bruit de fond du sabre allumé
+devrait être beaucoup moins fort ».
+
+- Bourdonnement de la lame allumée : volume 0,6 → 0,2, soit trois fois moins fort (environ −9,5 dB).
+  Allumage, extinction, mouvements et coups ne changent pas.
+- Fichier d'écoute (hors du mod, dossier essais_sons/) : 5_demo_bourdonnement_plus_discret.wav.
+
+Tests :
+- ⏳ écoute en jeu du nouveau volume
+
 ## 0.1.3 — 2026-11-27
 
 Suite au 3ᵉ test de la 0.1.2 : « le bruit du sabre allumé est très bizarre ».
@@ -27,6 +39,11 @@ Tests :
   lors d'une partie précédente
 - ⏳ test en jeu du nouveau son ; extinction quand la cellule est vide, chargeur de batterie, recettes,
   sabre posé au sol, ceinture, multijoueur
+
+Test en jeu du 2026-11-27 (42.22.2, solo, -debug, Invisible décoché), d'après console.txt et le joueur :
+- ✅ aucune erreur Lua ; « hum start #1 » une seule fois ; coups à 0,5 % chacun
+- ✅ le joueur trouve les sons mieux qu'avant
+- ❌ bourdonnement de la lame allumée beaucoup trop fort (corrigé en 0.1.4)
 
 ## 0.1.2 — 2026-11-27
 
