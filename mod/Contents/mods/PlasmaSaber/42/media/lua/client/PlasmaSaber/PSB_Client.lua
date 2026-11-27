@@ -72,6 +72,14 @@ end
 -- Touche du clavier (joueur 1).
 local options = PZAPI.ModOptions:create("PlasmaSaber", getText("UI_PSB_ModOptions"))
 PSB.keyToggle = options:addKeyBind("toggle", getText("UI_PSB_KeyToggle"), Keyboard.KEY_APOSTROPHE, getText("UI_PSB_KeyToggle_tooltip"))
+-- Volume du bourdonnement, pour ce joueur seulement : 100 = volume du script (PSB_Sounds.txt),
+-- 0 = coupé, jusqu'à 300.
+PSB.humVolume = options:addSlider("humVolume", getText("UI_PSB_HumVolume"), 0, 300, 10, 100, getText("UI_PSB_HumVolume_tooltip"))
+
+local function humFactor()
+    local v = PSB.humVolume and tonumber(PSB.humVolume:getValue()) or 100
+    return math.max(0, math.min(300, v or 100)) / 100
+end
 
 local function onKeyPressed(key)
     if not PSB.keyToggle or key ~= PSB.keyToggle:getValue() or key == 0 then return end
@@ -140,6 +148,8 @@ local lastLit = {}              -- par joueur : sabres allumés vus au dernier p
 local lastCharge = {}           -- par sabre (ID) : charge vue au dernier passage
 local humStarts = {}            -- par joueur : nombre de (re)lancements du bourdonnement
 local humNote = {}              -- par joueur : nil, "invisible" ou "failed" (voir plus bas)
+local humId = {}                -- par joueur : identifiant du son en cours (pour régler son volume)
+local humVol = {}               -- par joueur : volume (0 à 3) appliqué à ce son
 
 local function watchCharge(player, saber)
     local id = saber:getID()
@@ -182,8 +192,10 @@ local function checkPlayer(player)
     -- Personnage invisible (triche « Invisible » du mode debug) : le jeu coupe tous ses sons, on
     -- n'essaie donc pas (sinon on relancerait le son dans le vide plusieurs fois par seconde).
     -- Si le jeu refuse le son pour une autre raison, on ne réessaie qu'au prochain allumage.
+    -- Volume : réglage du joueur (Options > Mods), appliqué au son en cours et à chaque changement.
     local emitter = player:getEmitter()
-    if #litNow > 0 then
+    local factor = humFactor()
+    if #litNow > 0 and factor > 0 then
         if player:isInvisible() then
             if humNote[num] ~= "invisible" then
                 PSB.log("hum skipped: player invisible (the game mutes the character's sounds)")
@@ -196,13 +208,20 @@ local function checkPlayer(player)
                 PSB.log("hum start #" .. humStarts[num] .. " FAILED (sound id 0)")
                 humNote[num] = "failed"
             else
-                PSB.log("hum start #" .. humStarts[num])
+                emitter:setVolume(id, factor)
+                humId[num], humVol[num] = id, factor
+                PSB.log("hum start #" .. humStarts[num] .. ", volume " .. PSB.percent(factor) .. "%")
                 humNote[num] = nil
             end
+        elseif humId[num] and humVol[num] ~= factor then
+            emitter:setVolume(humId[num], factor)
+            humVol[num] = factor
+            PSB.log("hum volume " .. PSB.percent(factor) .. "%")
         end
     else
         humStarts[num] = 0
         humNote[num] = nil
+        humId[num], humVol[num] = nil, nil
         if emitter:isPlaying("PSB_Hum") then
             PSB.log("hum stop")
             emitter:stopSoundByName("PSB_Hum")

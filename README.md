@@ -25,6 +25,9 @@ Un sabre à lame de plasma, façon chevalier de l'espace. Allumé, il tranche pr
 Options de partie (page *Sabre à plasma*) : durée d'une cellule (240 minutes de jeu allumée),
 charge par coup (0,5 %), multiplicateur de dégâts, multiplicateur de butin.
 
+Options du joueur (*Options > Mods > Sabre à plasma*) : la touche pour allumer / éteindre, et le volume
+du bourdonnement de la lame (100 = normal, 0 = coupé, jusqu'à 300 ; ne change que ce que tu entends).
+
 ## Organisation
 
 | Dossier / fichier | Rôle |

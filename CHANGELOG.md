@@ -2,6 +2,25 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.1.5 — 2026-11-27
+
+Suite à l'écoute de la démo de la 0.1.4 : « beaucoup trop fort encore ».
+
+- Bourdonnement de la lame allumée : volume de base 0,2 → 0,06, encore environ trois fois moins fort
+  (−10,5 dB ; −20 dB par rapport à la 0.1.3).
+- Nouvelle option du joueur dans *Options > Mods > Sabre à plasma* : « Volume du bourdonnement de la
+  lame », de 0 (coupé) à 300, 100 = volume de base. Le réglage s'applique tout de suite, même lame
+  allumée, et ne change que ce que le joueur entend (en multijoueur, les autres entendent le volume
+  de base).
+- Journal : « hum start #1, volume 100% » et « hum volume 40% » quand le réglage change.
+- Fichier d'écoute (hors du mod) : essais_sons/6_demo_bourdonnement_tres_discret.wav (bourdonnement
+  10 dB plus bas que dans la démo n° 5).
+
+Tests :
+- ✅ simulation Lua hors jeu : volume appliqué au démarrage, suivi du réglage (40 %, 250 %), arrêt à 0
+  sans relance, reprise quand on remonte le réglage
+- ⏳ écoute de la démo n° 6 et test en jeu (le réglage apparaît dans Options > Mods)
+
 ## 0.1.4 — 2026-11-27
 
 Suite au test en jeu de la 0.1.3 : « c'est mieux pour les bruits, mais le bruit de fond du sabre allumé
@@ -12,7 +31,7 @@ devrait être beaucoup moins fort ».
 - Fichier d'écoute (hors du mod, dossier essais_sons/) : 5_demo_bourdonnement_plus_discret.wav.
 
 Tests :
-- ⏳ écoute en jeu du nouveau volume
+- ❌ démo n° 5 écoutée par le joueur : bourdonnement « beaucoup trop fort encore » (corrigé en 0.1.5)
 
 ## 0.1.3 — 2026-11-27
 
