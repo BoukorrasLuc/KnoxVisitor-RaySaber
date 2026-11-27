@@ -20,7 +20,19 @@ vérifié dans le code du jeu).
 
 Tests :
 - ✅ simulation Lua hors jeu (personnage invisible, redevenu visible, son refusé)
-- ⏳ test en jeu, triche « Invisible » décochée
+
+Test en jeu du 2026-11-27 (42.22.2, solo, -debug, triche Invisible toujours cochée, God Mode décoché),
+d'après console.txt :
+- ✅ aucune erreur Lua dans tout le journal (ni du sabre, ni du Retro Ray Gun 0.2.3)
+- ✅ cellule insérée (100 %), retirée (rendue à 100 %), puis remise (100 %) : la charge est conservée
+- ✅ sabre allumé par le menu ; personnage invisible : une seule note et une seule ligne
+  « hum skipped », plus aucun bourdonnement relancé dans le vide (0 au lieu de 1147)
+- ✅ baisse de charge affichée au dixième (99.6 %, 94.8 %)
+- ✅ chaque coup retire 0,5 % (97,9 → 97,4, 97,0 → 96,5, 95,7 → 95,2 %)
+- ✅ sabre éteint tout seul en quittant les mains (« left hands », à 94 %)
+- ⏳ sons et bourdonnement : toujours muets, la triche Invisible était encore cochée
+- ⏳ lumière la nuit, extinction quand la cellule est vide, chargeur de batterie, recettes, sabre posé
+  au sol, ceinture, multijoueur
 
 ## 0.1.1 — 2026-11-27
 
