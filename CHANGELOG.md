@@ -2,6 +2,27 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.1.3 — 2026-11-27
+
+Suite au 3ᵉ test de la 0.1.2 : « le bruit du sabre allumé est très bizarre ».
+
+Cause trouvée en mesurant l'ancien bourdonnement : il mélangeait deux notes très proches (90 et 91 Hz),
+qui font varier le volume de 4,4 dB deux fois par seconde (un « wa-wa » continu), plus une onde carrée
+qui grésillait.
+
+- Nouveau timbre de la lame : une seule note (90 Hz) et ses harmoniques, l'essentiel entre 150 et 600 Hz
+  pour rester audible sur un ordinateur portable, un léger grésillement électrique vers 1800 Hz, une
+  respiration à peine perceptible (moins de 1 dB au lieu de 4,4 dB). Même volume moyen qu'avant.
+- Le même timbre sert à l'allumage, à l'extinction et aux mouvements de lame, qui perdent aussi le « wa-wa ».
+- Fichiers d'écoute (hors du mod, dossier essais_sons/, non publié) : l'ancien bourdonnement, une démo du
+  nouveau sabre (allumage, bourdonnement, coups, extinction) et deux autres timbres possibles
+  (B grave et doux, C plus électrique) si le A ne plaît pas.
+
+Tests :
+- ✅ mesures hors jeu du nouveau bourdonnement : variation de volume 0,7 dB, raccord de boucle propre,
+  74 % de l'énergie entre 150 et 600 Hz (comme avant), même volume moyen (−12,9 dBFS)
+- ⏳ écoute par le joueur, puis test en jeu
+
 ## 0.1.2 — 2026-11-27
 
 Suite au test de la 0.1.1 : le bourdonnement était relancé environ 6 fois par seconde (1147 fois
@@ -44,6 +65,15 @@ d'après console.txt :
 - ⏳ ce que le joueur a entendu (bourdonnement, mouvements, coups) : le journal ne le dit pas
 - ⏳ lumière la nuit, extinction quand la cellule est vide, chargeur de batterie, recettes, sabre posé
   au sol, ceinture, multijoueur
+
+3ᵉ test en jeu du 2026-11-27 (42.22.2, solo, -debug, God Mode coché, Invisible décoché), d'après
+console.txt et le joueur :
+- ✅ aucune erreur Lua dans tout le journal
+- ✅ partie quittée sabre allumé puis rechargée : le sabre revient allumé (91 %) et le bourdonnement
+  repart tout de suite
+- ✅ extinction en quittant les mains (87 %) : « hum stop », le bourdonnement s'arrête
+- ✅ rallumé à 87 % : « hum start #1 » une seule fois ; coups à 0,5 % chacun
+- ❌ le joueur trouve le bruit du sabre allumé « très bizarre » (corrigé en 0.1.3)
 
 ## 0.1.1 — 2026-11-27
 

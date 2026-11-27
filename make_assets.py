@@ -284,14 +284,34 @@ def save_wav(name, samples, gain=0.85):
         w.writeframes(b"".join(struct.pack("<h", int(v / peak * gain * 32767)) for v in samples))
 
 
-def hum_sample(ph, ph2):
-    """Le timbre de la lame : fondamentale grave (90 Hz) et harmoniques fortes jusqu'à 450 Hz.
-    Les petits haut-parleurs (ordinateur portable) rendent mal les sons sous ~150 Hz : ce sont les
-    harmoniques qui font entendre le bourdonnement, et l'oreille reconstitue la note grave (v0.1.1)."""
-    return (0.30 * math.sin(ph) + 0.36 * math.sin(2 * ph + 0.3) + 0.30 * math.sin(3 * ph + 1.1)
-            + 0.20 * math.sin(4 * ph + 0.7) + 0.12 * math.sin(5 * ph + 2.0)
-            + 0.14 * math.sin(ph2) + 0.16 * math.sin(2 * ph2 + 0.5)
-            + 0.10 * math.tanh(5 * math.sin(4 * ph)))
+HUM_F0 = 90.0
+
+
+def _hum_harmonics():
+    """Le timbre de la lame (v0.1.3) : une seule note (90 Hz) et ses harmoniques, sans deuxième note
+    proche (avant : 90 + 91 Hz, qui faisaient « wa-wa » deux fois par seconde) ni onde carrée.
+    - fondamentale à 90 Hz : la profondeur, au casque ou sur de bonnes enceintes ;
+    - l'essentiel entre 150 et 600 Hz (bosse vers 300 Hz) : les petits haut-parleurs d'ordinateur
+      rendent mal les sons sous ~150 Hz, ce sont ces harmoniques qui font entendre le bourdonnement ;
+    - une traîne douce vers les aigus et un léger grésillement électrique vers 1800 Hz ;
+    - phases tirées au hasard (graine fixe) : son plus rond qu'avec des phases alignées."""
+    rnd = random.Random(7)
+    out = []
+    for k in range(1, 41):
+        f = k * HUM_F0
+        a = 0.9 * math.exp(-((f - 300) / 260) ** 2) + 0.04 * math.exp(-((f - 1800) / 600) ** 2)
+        a += 0.55 if k == 1 else 0.25 / k / math.sqrt(1 + (f / 1000) ** 4)
+        out.append((k, a, rnd.uniform(0, 2 * math.pi)))
+    total = sum(a for _, a, _ in out)
+    return [(k, a / total, p) for k, a, p in out]
+
+
+HUM_HARMONICS = _hum_harmonics()
+
+
+def hum_sample(ph):
+    """Un échantillon du timbre de la lame ; ph = phase de la note (2π par période)."""
+    return sum(a * math.sin(k * ph + p) for k, a, p in HUM_HARMONICS)
 
 
 def noise(n, seed, smooth=0.85):
@@ -323,42 +343,41 @@ def mix(*parts):
     return [sum(k * (p[i] if i < len(p) else 0.0) for p, k in parts) for i in range(n)]
 
 
-def hum_loop(dur=2.0, f=90.0):
-    """Bourdonnement qui boucle sans à-coup : 90 Hz et 91 Hz font un nombre entier de périodes en 2 s."""
+def hum_loop(dur=2.0, f=HUM_F0):
+    """Bourdonnement qui boucle sans à-coup : toutes ses fréquences (90 Hz et multiples, respiration
+    à 0,5 Hz) font un nombre entier de périodes en 2 s. Respiration très légère (± 3 %, moins de 1 dB)."""
     n = int(SR * dur)
-    return [hum_sample(2 * math.pi * f * i / SR, 2 * math.pi * (f + 1) * i / SR) * (0.85 + 0.15 * math.sin(2 * math.pi * 0.5 * i / SR))
+    return [hum_sample(2 * math.pi * f * i / SR) * (1 + 0.03 * math.sin(2 * math.pi * 0.5 * i / SR))
             for i in range(n)]
 
 
 def ignite():
     dur = 0.9
     n = int(SR * dur)
-    out, ph, ph2 = [], 0.0, 0.0
+    out, ph = [], 0.0
     hiss = noise(n, 3, smooth=0.6)
     for i in range(n):
         t = i / SR
-        f = 90 * (0.45 + 0.55 * min(1.0, t / 0.22) ** 0.7) * (1 + 0.25 * math.exp(-t * 9))
+        f = HUM_F0 * (0.45 + 0.55 * min(1.0, t / 0.22) ** 0.7) * (1 + 0.25 * math.exp(-t * 9))
         ph += 2 * math.pi * f / SR
-        ph2 += 2 * math.pi * (f + 1) / SR
         amp = min(1.0, t / 0.03) * (1 - 0.35 * min(1.0, max(0.0, (t - 0.5) / 0.4)))
         snap = hiss[i] * math.exp(-t * 14) * 0.9
         sweep = math.sin(2 * math.pi * (1800 * t - 1500 * t * t)) * math.exp(-t * 10) * 0.25
-        out.append(hum_sample(ph, ph2) * amp + snap + sweep)
+        out.append(hum_sample(ph) * amp + snap + sweep)
     return mix((out, 1.0), (crackle(0.25, 200, 5, decay=12), 0.5))
 
 
 def retract():
     dur = 0.7
     n = int(SR * dur)
-    out, ph, ph2 = [], 0.0, 0.0
+    out, ph = [], 0.0
     for i in range(n):
         t = i / SR
-        f = 90 * (1 - 0.6 * (t / dur) ** 0.8) * (1 + 0.15 * math.exp(-t * 12))
+        f = HUM_F0 * (1 - 0.6 * (t / dur) ** 0.8) * (1 + 0.15 * math.exp(-t * 12))
         ph += 2 * math.pi * f / SR
-        ph2 += 2 * math.pi * (f + 1) / SR
         amp = min(1.0, t / 0.01) * (1 - t / dur) ** 1.3
         suck = math.sin(2 * math.pi * (300 * t + 900 * t * t)) * 0.15 * (1 - t / dur)
-        out.append(hum_sample(ph, ph2) * amp + suck)
+        out.append(hum_sample(ph) * amp + suck)
     return out
 
 
@@ -367,15 +386,14 @@ def swing(peak_t, width, rise, seed):
     dur = 0.55
     n = int(SR * dur)
     air = noise(n, seed, smooth=0.75)
-    out, ph, ph2 = [], 0.0, 0.0
+    out, ph = [], 0.0
     for i in range(n):
         t = i / SR
         bell = math.exp(-((t - peak_t) / width) ** 2)
-        f = 90 * (1 + rise * bell)
+        f = HUM_F0 * (1 + rise * bell)
         ph += 2 * math.pi * f / SR
-        ph2 += 2 * math.pi * (f * 1.012) / SR
         env = 0.25 + 0.75 * bell
-        out.append((hum_sample(ph, ph2) * env + air[i] * 0.35 * bell) * min(1.0, (dur - t) / 0.05))
+        out.append((hum_sample(ph) * env + air[i] * 0.35 * bell) * min(1.0, (dur - t) / 0.05))
     return out
 
 
@@ -427,7 +445,7 @@ def sounds():
     os.makedirs(SND, exist_ok=True)
     save_wav("PSB_Ignite.wav", ignite(), 0.85)
     save_wav("PSB_Retract.wav", retract(), 0.8)
-    save_wav("PSB_Hum.wav", hum_loop(), 0.7)
+    save_wav("PSB_Hum.wav", hum_loop(), 0.58)   # même volume moyen que l'ancien timbre (plus de crête)
     for k, (pt, w, r) in enumerate(((0.22, 0.08, 0.55), (0.26, 0.10, 0.45), (0.20, 0.07, 0.65)), 1):
         save_wav(f"PSB_Swing{k}.wav", swing(pt, w, r, 20 + k), 0.85)
     save_wav("PSB_Hit1.wav", hit(31), 0.9)

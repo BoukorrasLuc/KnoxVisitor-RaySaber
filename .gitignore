@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 tools/
 .emmyrc.json
+
+# fichiers d'écoute des sons (générés, pas dans le mod)
+essais_sons/
