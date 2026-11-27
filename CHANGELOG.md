@@ -23,7 +23,10 @@ Tests :
   74 % de l'énergie entre 150 et 600 Hz (comme avant), même volume moyen (−12,9 dBFS)
 - ✅ écoute par le joueur hors du jeu : il aime la démo du nouveau sabre (allumage, bourdonnement A, coups,
   extinction), c'est-à-dire exactement les sons du mod : timbre A gardé
-- ⏳ test en jeu
+- ✅ lumière de la lame allumée (inchangée depuis la 0.1.0) : vérifiée par le joueur dans une chambre,
+  lors d'une partie précédente
+- ⏳ test en jeu du nouveau son ; extinction quand la cellule est vide, chargeur de batterie, recettes,
+  sabre posé au sol, ceinture, multijoueur
 
 ## 0.1.2 — 2026-11-27
 
