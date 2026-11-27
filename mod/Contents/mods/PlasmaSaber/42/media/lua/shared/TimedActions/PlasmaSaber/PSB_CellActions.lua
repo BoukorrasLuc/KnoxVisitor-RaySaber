@@ -111,11 +111,11 @@ function PSB_RemoveCellAction:complete()
     if not saber or not PlasmaSaber.hasCell(saber) then return false end
     local data = PlasmaSaber.getCell(saber)
     if saber:isActivated() then
-        PlasmaSaber.setLit(self.character, saber, false, false)
+        PlasmaSaber.setLit(self.character, saber, false, false, "cell removed")
     end
     local cell = instanceItem(data.type or PlasmaSaber.CELL)
+    local charge = math.max(0, math.min(1, tonumber(data.charge) or 0))
     if cell then
-        local charge = math.max(0, math.min(1, tonumber(data.charge) or 0))
         cell:setCurrentUsesFloat(charge)
         local inv = self.character:getInventory()
         inv:AddItem(cell)
@@ -123,7 +123,7 @@ function PSB_RemoveCellAction:complete()
     end
     saber:getModData().PSB_cell = nil
     syncItemModData(self.character, saber)
-    PlasmaSaber.log("cell out")
+    PlasmaSaber.log("cell out, charge " .. PlasmaSaber.percent(charge) .. "%")
     return true
 end
 

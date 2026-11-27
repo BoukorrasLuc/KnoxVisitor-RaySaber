@@ -2,6 +2,24 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.1.1 — 2026-11-27
+
+Suite au test en vidéo de la 0.1.0 (sons non vérifiables, lame un peu pâle dans le brouillard).
+
+- Bourdonnement et sons de lame plus audibles sur des haut-parleurs d'ordinateur : même note grave
+  (90 Hz) mais harmoniques bien plus fortes jusqu'à 450 Hz ; bourdonnement 0,35 → 0,6 ; allumage,
+  extinction, mouvements et coups au volume maximal.
+- Lame d'un bleu plus franc (modèle 3D, icônes, affiche).
+- Lignes de test dans le journal (seulement avec -debug), préfixe [PlasmaSaber] :
+  allumage / extinction avec la raison (player, cell empty, no charge, left hands, cell removed),
+  refus d'allumer (not in hand, no cell, cell empty), touche pressée, chaque coup (charge avant → après),
+  baisse de charge lame allumée tous les 5 %, cellule insérée / retirée avec sa charge, cellule
+  fabriquée, « hum start #n » / « hum stop » (si #n augmente toutes les 2 s, le son ne boucle pas seul).
+
+Tests :
+- ✅ simulation Lua hors jeu avec les nouvelles lignes de journal
+- ⏳ test en jeu
+
 ## 0.1.0 — 2026-11-27
 
 Première version.

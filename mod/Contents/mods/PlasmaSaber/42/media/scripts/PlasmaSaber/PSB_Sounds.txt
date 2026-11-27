@@ -14,7 +14,7 @@ module Base
         {
             file = media/sound/PSB_Ignite.wav,
             distanceMax = 20,
-            volume = 0.9,
+            volume = 1.0,
         }
     }
 
@@ -26,7 +26,7 @@ module Base
         {
             file = media/sound/PSB_Retract.wav,
             distanceMax = 20,
-            volume = 0.9,
+            volume = 1.0,
         }
     }
 
@@ -39,7 +39,7 @@ module Base
         {
             file = media/sound/PSB_Hum.wav,
             distanceMax = 10,
-            volume = 0.35,
+            volume = 0.6,
         }
     }
 
@@ -52,19 +52,19 @@ module Base
         {
             file = media/sound/PSB_Swing1.wav,
             distanceMax = 15,
-            volume = 0.8,
+            volume = 1.0,
         }
         clip
         {
             file = media/sound/PSB_Swing2.wav,
             distanceMax = 15,
-            volume = 0.8,
+            volume = 1.0,
         }
         clip
         {
             file = media/sound/PSB_Swing3.wav,
             distanceMax = 15,
-            volume = 0.8,
+            volume = 1.0,
         }
     }
 
@@ -77,13 +77,13 @@ module Base
         {
             file = media/sound/PSB_Hit1.wav,
             distanceMax = 20,
-            volume = 0.9,
+            volume = 1.0,
         }
         clip
         {
             file = media/sound/PSB_Hit2.wav,
             distanceMax = 20,
-            volume = 0.9,
+            volume = 1.0,
         }
     }
 

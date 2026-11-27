@@ -285,9 +285,13 @@ def save_wav(name, samples, gain=0.85):
 
 
 def hum_sample(ph, ph2):
-    """Le timbre de la lame : fondamentale grave, harmoniques, léger grésillement."""
-    return (0.55 * math.sin(ph) + 0.28 * math.sin(2 * ph + 0.3) + 0.12 * math.sin(3 * ph + 1.1)
-            + 0.18 * math.sin(ph2) + 0.07 * math.tanh(5 * math.sin(4 * ph)))
+    """Le timbre de la lame : fondamentale grave (90 Hz) et harmoniques fortes jusqu'à 450 Hz.
+    Les petits haut-parleurs (ordinateur portable) rendent mal les sons sous ~150 Hz : ce sont les
+    harmoniques qui font entendre le bourdonnement, et l'oreille reconstitue la note grave (v0.1.1)."""
+    return (0.30 * math.sin(ph) + 0.36 * math.sin(2 * ph + 0.3) + 0.30 * math.sin(3 * ph + 1.1)
+            + 0.20 * math.sin(4 * ph + 0.7) + 0.12 * math.sin(5 * ph + 2.0)
+            + 0.14 * math.sin(ph2) + 0.16 * math.sin(2 * ph2 + 0.5)
+            + 0.10 * math.tanh(5 * math.sin(4 * ph)))
 
 
 def noise(n, seed, smooth=0.85):

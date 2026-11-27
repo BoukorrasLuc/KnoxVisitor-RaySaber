@@ -110,11 +110,14 @@ function PSB.applyState(saber, character)
 end
 
 -- Allume / éteint sans condition (les vérifications sont faites avant). Appelé là où l'action a lieu.
-function PSB.setLit(character, saber, lit, playSound)
+-- reason : pourquoi (pour les lignes de test du journal).
+function PSB.setLit(character, saber, lit, playSound, reason)
     if saber:isActivated() == lit then
         PSB.applyState(saber, character)
         return
     end
+    PSB.log((lit and "ignite" or "retract") .. " (" .. tostring(reason or "?") .. "), charge "
+        .. PSB.percent(PSB.getCharge(saber)) .. "%")
     saber:setActivated(lit)
     if isClient() and character then
         syncItemActivated(character, saber)
@@ -126,16 +129,22 @@ function PSB.setLit(character, saber, lit, playSound)
 end
 
 -- Retire de la charge. Renvoie la nouvelle charge. Seulement en solo ou sur le serveur.
-function PSB.drain(character, saber, amount)
+-- why : "hit" (un coup) ou "minute" (lame allumée), pour les lignes de test du journal.
+function PSB.drain(character, saber, amount, why)
     local cell = PSB.getCell(saber)
     if not cell or amount <= 0 then return PSB.getCharge(saber) end
     local before = tonumber(cell.charge) or 0
     local after = math.max(0, before - amount)
     cell.charge = after
+    if why == "hit" then
+        PSB.log(string.format("hit: charge %.1f%% -> %.1f%%", before * 100, after * 100))
+    elseif math.floor(before * 20) ~= math.floor(after * 20) then
+        PSB.log(string.format("lit drain: charge %d%%", PSB.percent(after)))   -- tous les 5 %
+    end
     if after <= 0 and saber:isActivated() then
         -- cellule épuisée : la lame s'éteint (en multijoueur, le client voit la charge à 0 et
         -- éteint aussi son exemplaire, avec le son et le message)
-        PSB.setLit(character, saber, false, not isServer())
+        PSB.setLit(character, saber, false, not isServer(), "cell empty")
     end
     if isServer() and character then
         -- n'envoie la charge aux joueurs que par pas de 1 %, ou quand elle tombe à 0
@@ -173,7 +182,7 @@ local function everyOneMinute()
         if not player:isDead() then
             for _, saber in ipairs(PSB.handSabers(player)) do
                 if saber:isActivated() then
-                    PSB.drain(player, saber, 1 / minutes)
+                    PSB.drain(player, saber, 1 / minutes, "minute")
                 end
                 if isServer() then PSB.applyState(saber, player) end
             end
@@ -185,7 +194,7 @@ end
 local function onWeaponHitCharacter(attacker, target, weapon, damage)
     if isClient() or not PSB.isSaber(weapon) or not weapon:isActivated() then return end
     local cost = (tonumber(PSB.sandbox("HitCost", 0.5)) or 0.5) / 100
-    PSB.drain(attacker, weapon, cost)
+    PSB.drain(attacker, weapon, cost, "hit")
 end
 
 Events.EveryOneMinute.Add(everyOneMinute)
@@ -202,6 +211,7 @@ function PlasmaSaberRecipes.OnCreateCell(craftRecipeData, character)
         local item = items:get(i)
         if item and item:getFullType() == PSB.CELL then
             item:setCurrentUsesFloat(0.25)
+            PSB.log("crafted cell set to 25%")
             if isServer() and character then syncItemFields(character, item) end
         end
     end

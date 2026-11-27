@@ -31,25 +31,28 @@ end
 
 function PSB.toggle(player, saber)
     if saber:isActivated() then
-        PSB.setLit(player, saber, false, true)
+        PSB.setLit(player, saber, false, true, "player")
         return
     end
     if not player:isHandItem(saber) then
+        PSB.log("ignite refused: not in hand")
         halo(player, "IGUI_PSB_NotInHand", false)
         return
     end
     if not PSB.hasCell(saber) then
+        PSB.log("ignite refused: no cell")
         player:playSound("PSB_Fizzle")
         halo(player, "IGUI_PSB_NoCell", false)
         return
     end
     local charge = PSB.getCharge(saber)
     if charge <= 0 then
+        PSB.log("ignite refused: cell empty")
         player:playSound("PSB_Fizzle")
         halo(player, "IGUI_PSB_EmptyCell", false)
         return
     end
-    PSB.setLit(player, saber, true, true)
+    PSB.setLit(player, saber, true, true, "player")
     halo(player, "IGUI_PSB_Charge", true, " " .. PSB.percent(charge) .. " %")
 end
 
@@ -72,6 +75,7 @@ local function onKeyPressed(key)
     local player = getSpecificPlayer(0)
     if not player or player:isDead() or player:isAsleep() then return end
     local saber = PSB.handSabers(player)[1]
+    PSB.log("toggle key pressed, saber in hand: " .. tostring(saber ~= nil))
     if saber then PSB.toggle(player, saber) end
 end
 
@@ -131,6 +135,7 @@ local CHECK_EVERY = 10          -- ticks (~6 fois par seconde)
 local tick = {}
 local lastLit = {}              -- par joueur : sabres allumés vus au dernier passage
 local lastCharge = {}           -- par sabre (ID) : charge vue au dernier passage
+local humStarts = {}            -- par joueur : nombre de (re)lancements du bourdonnement
 
 local function watchCharge(player, saber)
     local id = saber:getID()
@@ -154,7 +159,7 @@ local function checkPlayer(player)
     for _, saber in ipairs(inHands) do
         watchCharge(player, saber)
         if saber:isActivated() and PSB.getCharge(saber) <= 0 then
-            PSB.setLit(player, saber, false, true)   -- cellule vide ou retirée
+            PSB.setLit(player, saber, false, true, "no charge")   -- cellule vide ou retirée
         end
         PSB.applyState(saber, player)
         if saber:isActivated() then table.insert(litNow, saber) end
@@ -163,17 +168,26 @@ local function checkPlayer(player)
     -- un sabre allumé qui a quitté les mains (rangé, posé, lâché) s'éteint
     for _, saber in ipairs(lastLit[num] or {}) do
         if saber:isActivated() and not player:isHandItem(saber) then
-            PSB.setLit(player, saber, false, true)
+            PSB.setLit(player, saber, false, true, "left hands")
         end
     end
     lastLit[num] = litNow
 
-    -- bourdonnement tant qu'une lame est allumée en main (relancé s'il s'arrête)
+    -- bourdonnement tant qu'une lame est allumée en main (relancé s'il s'arrête).
+    -- Journal de test : si « hum start » revient toutes les 2 secondes, le son ne boucle pas tout seul.
     local emitter = player:getEmitter()
     if #litNow > 0 then
-        if not emitter:isPlaying("PSB_Hum") then emitter:playSound("PSB_Hum") end
-    elseif emitter:isPlaying("PSB_Hum") then
-        emitter:stopSoundByName("PSB_Hum")
+        if not emitter:isPlaying("PSB_Hum") then
+            humStarts[num] = (humStarts[num] or 0) + 1
+            PSB.log("hum start #" .. humStarts[num])
+            emitter:playSound("PSB_Hum")
+        end
+    else
+        humStarts[num] = 0
+        if emitter:isPlaying("PSB_Hum") then
+            PSB.log("hum stop")
+            emitter:stopSoundByName("PSB_Hum")
+        end
     end
 end
 
