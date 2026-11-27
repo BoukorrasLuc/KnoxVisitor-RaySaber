@@ -1,0 +1,208 @@
+-- Plasma Saber : le cœur du mod (fichier partagé : chargé en solo, sur le serveur et chez les clients).
+--
+-- La cellule insérée n'existe plus comme objet : sa charge est gardée dans le sabre
+-- (modData.PSB_cell = { type = "PlasmaSaber.SaberCell", charge = 0..1 }). En la retirant,
+-- on recrée une cellule avec la même charge, qu'on peut alors brancher sur le chargeur du jeu.
+--
+-- Allumé ou éteint = item:isActivated() (le jeu le sauvegarde et l'envoie aux autres joueurs).
+-- PlasmaSaber.applyState() met le modèle 3D, les dégâts et les sons qui vont avec cet état.
+--
+-- La charge baisse (seulement là où le jeu décide : en solo ou sur le serveur) :
+--   - chaque minute de jeu où le sabre est allumé en main (option « durée d'une cellule ») ;
+--   - à chaque coup porté avec la lame allumée (option « coût d'un coup »).
+
+PlasmaSaber = PlasmaSaber or {}
+local PSB = PlasmaSaber
+
+PSB.SABER = "PlasmaSaber.PlasmaSaber"
+PSB.CELL = "PlasmaSaber.SaberCell"
+PSB.SPRITE_OFF = "PlasmaSaber.Saber"
+PSB.SPRITE_ON = "PlasmaSaber.SaberLit"
+PSB.LOW_CHARGE = 0.10
+
+-- Valeurs du sabre allumé / éteint. Éteint = mêmes valeurs que le script de l'objet (PSB_Items.txt).
+-- Pour comparer : katana du jeu 8 / 8, machette 2 / 3, batte de baseball 0.8 / 1.1.
+PSB.STATS = {
+    on  = { min = 7.0, max = 10.0, crit = 40.0, door = 15, tree = 10,
+            swing = "PSB_Swing", hit = "PSB_Hit", doorHit = "PSB_HitHard" },
+    off = { min = 0.2, max = 0.4, crit = 5.0, door = 1, tree = 0,
+            swing = "LeadPipeSwing", hit = "LeadPipeHit", doorHit = "LeadPipeHit" },
+}
+
+-- Lignes de test dans ~/Zomboid/console.txt, seulement quand le jeu est lancé avec -debug.
+function PSB.log(msg)
+    if getDebug() then
+        print("[PlasmaSaber] " .. msg .. " (isClient=" .. tostring(isClient()) .. " isServer=" .. tostring(isServer()) .. ")")
+    end
+end
+
+-- Lit une option de partie (page « Sabre à plasma »), avec une valeur par défaut.
+function PSB.sandbox(name, default)
+    local vars = SandboxVars and SandboxVars.PlasmaSaber
+    if vars and vars[name] ~= nil then return vars[name] end
+    return default
+end
+
+function PSB.isSaber(item)
+    return item ~= nil and instanceof(item, "HandWeapon") and item:getFullType() == PSB.SABER
+end
+
+-- La cellule insérée (table) ou nil.
+function PSB.getCell(saber)
+    if not saber:hasModData() then return nil end
+    return saber:getModData().PSB_cell
+end
+
+function PSB.hasCell(saber)
+    return PSB.getCell(saber) ~= nil
+end
+
+-- Charge de la cellule insérée, de 0 à 1 (0 sans cellule).
+function PSB.getCharge(saber)
+    local cell = PSB.getCell(saber)
+    return cell and (tonumber(cell.charge) or 0) or 0
+end
+
+function PSB.percent(charge)
+    return math.floor((charge or 0) * 100 + 0.5)
+end
+
+-- Le ou les sabres tenus en main (une seule fois s'il est tenu à deux mains).
+function PSB.handSabers(character)
+    local out = {}
+    local a, b = character:getPrimaryHandItem(), character:getSecondaryHandItem()
+    if PSB.isSaber(a) then table.insert(out, a) end
+    if PSB.isSaber(b) and b ~= a then table.insert(out, b) end
+    return out
+end
+
+-- Met le modèle 3D, les dégâts et les sons qui correspondent à l'état allumé / éteint.
+-- Ne fait rien si c'est déjà fait pendant cette session (appelé souvent).
+local applied = {}
+
+function PSB.applyState(saber, character)
+    local lit = saber:isActivated()
+    local mult = tonumber(PSB.sandbox("DamageMultiplier", 1.0)) or 1.0
+    local key = (lit and "on" or "off") .. ":" .. tostring(mult)
+    local sprite = lit and PSB.SPRITE_ON or PSB.SPRITE_OFF
+    local id = saber:getID()
+    if applied[id] == key and saber:getWeaponSprite() == sprite then return false end
+
+    local s = lit and PSB.STATS.on or PSB.STATS.off
+    local m = lit and mult or 1.0
+    saber:setWeaponSprite(sprite)
+    saber:setMinDamage(s.min * m)
+    saber:setMaxDamage(s.max * m)
+    saber:setCriticalChance(s.crit)
+    saber:setDoorDamage(s.door)
+    saber:setTreeDamage(s.tree)
+    saber:setSwingSound(s.swing)
+    saber:setZombieHitSound(s.hit)
+    saber:setImpactSound(s.hit)
+    saber:setDoorHitSound(s.doorHit)
+    applied[id] = key
+
+    if character and not isServer() then
+        character:resetEquippedHandsModels()
+    end
+    PSB.log("state " .. key .. " charge " .. PSB.percent(PSB.getCharge(saber)) .. "%")
+    return true
+end
+
+-- Allume / éteint sans condition (les vérifications sont faites avant). Appelé là où l'action a lieu.
+function PSB.setLit(character, saber, lit, playSound)
+    if saber:isActivated() == lit then
+        PSB.applyState(saber, character)
+        return
+    end
+    saber:setActivated(lit)
+    if isClient() and character then
+        syncItemActivated(character, saber)
+    end
+    if playSound and not isServer() then
+        saber:playActivateDeactivateSound()
+    end
+    PSB.applyState(saber, character)
+end
+
+-- Retire de la charge. Renvoie la nouvelle charge. Seulement en solo ou sur le serveur.
+function PSB.drain(character, saber, amount)
+    local cell = PSB.getCell(saber)
+    if not cell or amount <= 0 then return PSB.getCharge(saber) end
+    local before = tonumber(cell.charge) or 0
+    local after = math.max(0, before - amount)
+    cell.charge = after
+    if after <= 0 and saber:isActivated() then
+        -- cellule épuisée : la lame s'éteint (en multijoueur, le client voit la charge à 0 et
+        -- éteint aussi son exemplaire, avec le son et le message)
+        PSB.setLit(character, saber, false, not isServer())
+    end
+    if isServer() and character then
+        -- n'envoie la charge aux joueurs que par pas de 1 %, ou quand elle tombe à 0
+        if after <= 0 or PSB.percent(before) ~= PSB.percent(after) then
+            syncItemModData(character, saber)
+        end
+    end
+    return after
+end
+
+-- ---------------------------------------------------------------- consommation
+
+-- Chaque minute de jeu : les sabres allumés en main consomment.
+local function playersToCheck()
+    local list = {}
+    if isServer() then
+        local online = getOnlinePlayers()
+        if online then
+            for i = 0, online:size() - 1 do table.insert(list, online:get(i)) end
+        end
+    else
+        for i = 0, getNumActivePlayers() - 1 do
+            local p = getSpecificPlayer(i)
+            if p then table.insert(list, p) end
+        end
+    end
+    return list
+end
+
+local function everyOneMinute()
+    if isClient() then return end
+    local minutes = tonumber(PSB.sandbox("CellLifeMinutes", 240)) or 240
+    if minutes < 1 then minutes = 1 end
+    for _, player in ipairs(playersToCheck()) do
+        if not player:isDead() then
+            for _, saber in ipairs(PSB.handSabers(player)) do
+                if saber:isActivated() then
+                    PSB.drain(player, saber, 1 / minutes)
+                end
+                if isServer() then PSB.applyState(saber, player) end
+            end
+        end
+    end
+end
+
+-- Chaque coup porté avec la lame allumée consomme un peu plus.
+local function onWeaponHitCharacter(attacker, target, weapon, damage)
+    if isClient() or not PSB.isSaber(weapon) or not weapon:isActivated() then return end
+    local cost = (tonumber(PSB.sandbox("HitCost", 0.5)) or 0.5) / 100
+    PSB.drain(attacker, weapon, cost)
+end
+
+Events.EveryOneMinute.Add(everyOneMinute)
+Events.OnWeaponHitCharacter.Add(onWeaponHitCharacter)
+
+-- ---------------------------------------------------------------- recettes
+
+PlasmaSaberRecipes = PlasmaSaberRecipes or {}
+
+-- Une cellule fabriquée sort chargée à 25 % : il faut la passer au chargeur de batterie.
+function PlasmaSaberRecipes.OnCreateCell(craftRecipeData, character)
+    local items = craftRecipeData:getAllCreatedItems()
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        if item and item:getFullType() == PSB.CELL then
+            item:setCurrentUsesFloat(0.25)
+            if isServer() and character then syncItemFields(character, item) end
+        end
+    end
+end

@@ -1,0 +1,59 @@
+/*
+    Plasma Saber : les recettes (catégorie Électricité). La réparation est dans PSB_Fixing.txt.
+
+    - Assembler le sabre : Électricité 5, un tournevis (gardé), un tuyau en métal pour la poignée,
+      une ampoule bleue pour la lame, de l'électronique. Le sabre sort SANS cellule.
+    - Fabriquer une cellule : Électricité 3, quatre piles (même vides : flags ItemCount) et de
+      l'électronique. La cellule sort chargée à 25 % seulement (fonction Lua
+      PlasmaSaberRecipes.OnCreateCell) : il faut la passer au chargeur de batterie.
+    mode:keep = l'outil n'est pas consommé.
+*/
+module PlasmaSaber
+{
+    imports { Base }
+
+    craftRecipe PSB_AssembleSaber
+    {
+        timedAction = MakingElectrical,
+        time = 400,
+        Tags = InHandCraft,
+        category = Electrical,
+        SkillRequired = Electricity:5,
+        xpAward = Electricity:40,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[MayDegradeVeryLight],
+            item 1 [Base.MetalPipe],
+            item 1 [Base.LightBulbBlue],
+            item 1 [Base.Amplifier] flags[NoBrokenItems],
+            item 2 [Base.ElectricWire],
+            item 10 [Base.ElectronicsScrap],
+        }
+        outputs
+        {
+            item 1 PlasmaSaber.PlasmaSaber,
+        }
+    }
+
+    craftRecipe PSB_MakeSaberCell
+    {
+        timedAction = MakingElectrical,
+        time = 150,
+        OnCreate = PlasmaSaberRecipes.OnCreateCell,
+        Tags = InHandCraft,
+        category = Electrical,
+        SkillRequired = Electricity:3,
+        xpAward = Electricity:10,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[MayDegradeVeryLight],
+            item 4 [Base.Battery] flags[ItemCount],
+            item 1 [Base.ElectricWire],
+            item 3 [Base.ElectronicsScrap],
+        }
+        outputs
+        {
+            item 1 PlasmaSaber.SaberCell,
+        }
+    }
+}

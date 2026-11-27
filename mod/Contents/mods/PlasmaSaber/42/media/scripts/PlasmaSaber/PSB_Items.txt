@@ -1,0 +1,102 @@
+/*
+    Plasma Saber : les objets.
+
+    1. Le sabre (PlasmaSaber.PlasmaSaber), calqué sur le katana du jeu (lame longue, à deux mains).
+       Les valeurs ci-dessous sont celles du sabre ÉTEINT : une poignée en métal qui frappe à peine.
+       Quand on l'allume, le Lua (lua/shared/PlasmaSaber/PSB_Core.lua) change le modèle 3D, les dégâts
+       et les sons ; quand on l'éteint, il remet ces valeurs.
+       ActivatedItem + LightStrength : tenu allumé, il éclaire autour du joueur (lumière blanche du jeu).
+
+    2. La cellule (PlasmaSaber.SaberCell) : un objet qui se vide, comme la batterie de voiture.
+       Le tag base:carbattery suffit pour que le CHARGEUR DE BATTERIE du jeu l'accepte
+       (menu « Connecter une batterie de voiture ») : le jeu la recharge en 6 heures de jeu environ,
+       s'il y a du courant (générateur ou secteur). Vérifié dans le jeu 42.21 :
+       ISWorldObjectContextMenu.handleCarBatteryCharger liste les objets avec ce tag, et
+       IsoCarBatteryCharger recharge n'importe quel objet « drainable ».
+*/
+module PlasmaSaber
+{
+    imports { Base }
+
+    item PlasmaSaber
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 1.2,
+        Icon = PSB_PlasmaSaber,
+        Tooltip = Tooltip_PSB_PlasmaSaber,
+        AttachmentType = Knife,
+        MetalValue = 20.0,
+
+        /* maniement : celui du katana */
+        Categories = base:longblade,
+        SubCategory = Swinging,
+        TwoHandWeapon = true,
+        SwingAnim = Bat,
+        RunAnim = Run_Weapon2,
+        BaseSpeed = 1.1,
+        HitAngleMod = -30.0,
+        MaxRange = 1.45,
+        MinRange = 0.61,
+        MinAngle = 0.8,
+        MaxHitcount = 3,
+        MinimumSwingtime = 3.0,
+        Swingtime = 3.0,
+        SwingAmountBeforeImpact = 0.02,
+        WeaponLength = 0.45,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 0.0,
+        PushBackMod = 0.4,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        CritDmgMultiplier = 4.0,
+
+        /* seule la poignée s'use (la lame est en plasma) */
+        ConditionMax = 20,
+        ConditionLowerChanceOneIn = 40,
+
+        /* état ÉTEINT (le Lua passe aux valeurs « allumé » quand on l'allume) */
+        WeaponSprite = PlasmaSaber.Saber,
+        MinDamage = 0.2,
+        MaxDamage = 0.4,
+        CriticalChance = 5.0,
+        DoorDamage = 1,
+        TreeDamage = 0,
+        SwingSound = LeadPipeSwing,
+        HitSound = LeadPipeHit,
+        HitFloorSound = LeadPipeHit,
+        DoorHitSound = LeadPipeHit,
+        ImpactSound = LeadPipeHit,
+        DropSound = LeadPipeDrop,
+        EquipSound = LeadPipeEquip,
+        UnequipSound = LeadPipeUnEquip,
+        BreakSound = LeadPipeBreak,
+
+        /* allumage : lumière autour du joueur et sons d'allumage / d'extinction */
+        ActivatedItem = true,
+        LightStrength = 0.8,
+        LightDistance = 5,
+        TorchCone = false,
+        SoundMap = Activate PSB_Ignite,
+        SoundMap = Deactivate PSB_Retract,
+
+        Tags = base:ignorezombiedensity;base:hasmetal,
+    }
+
+    /* 200 utilisations (UseDelta 0.005). La charge est gardée dans le sabre quand on l'insère. */
+    item SaberCell
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:drainable,
+        Weight = 0.4,
+        Icon = PSB_SaberCell,
+        Tooltip = Tooltip_PSB_SaberCell,
+        UseDelta = 0.005,
+        UseWhileEquipped = false,
+        cantBeConsolided = true,
+        KeepOnDeplete = true,
+        MetalValue = 2.0,
+        WorldStaticModel = PlasmaSaber.SaberCell,
+        Tags = base:carbattery,
+    }
+}

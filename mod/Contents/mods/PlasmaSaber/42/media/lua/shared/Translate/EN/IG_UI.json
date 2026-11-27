@@ -1,0 +1,8 @@
+{
+    "IGUI_PSB_NoCell": "No cell",
+    "IGUI_PSB_EmptyCell": "Cell empty",
+    "IGUI_PSB_Charge": "Cell:",
+    "IGUI_PSB_LowCell": "Cell low",
+    "IGUI_PSB_Depleted": "Cell depleted",
+    "IGUI_PSB_NotInHand": "Hold the saber first"
+}

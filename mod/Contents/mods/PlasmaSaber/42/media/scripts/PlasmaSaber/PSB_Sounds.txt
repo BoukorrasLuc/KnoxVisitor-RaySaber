@@ -1,0 +1,151 @@
+/*
+    Plasma Saber : les sons (fichiers .wav générés par make_assets.py, dossier du projet).
+    Le coup et le mouvement ont plusieurs variantes : le jeu en tire une au hasard.
+    distanceMax = distance (en cases) jusqu'où le son s'entend.
+    PSB_Hum (bourdonnement de la lame allumée) est lancé et arrêté par le Lua.
+*/
+module Base
+{
+    sound PSB_Ignite
+    {
+        category = Item,
+        is3D = true,
+        clip
+        {
+            file = media/sound/PSB_Ignite.wav,
+            distanceMax = 20,
+            volume = 0.9,
+        }
+    }
+
+    sound PSB_Retract
+    {
+        category = Item,
+        is3D = true,
+        clip
+        {
+            file = media/sound/PSB_Retract.wav,
+            distanceMax = 20,
+            volume = 0.9,
+        }
+    }
+
+    sound PSB_Hum
+    {
+        category = Item,
+        is3D = true,
+        loop = true,
+        clip
+        {
+            file = media/sound/PSB_Hum.wav,
+            distanceMax = 10,
+            volume = 0.35,
+        }
+    }
+
+    sound PSB_Swing
+    {
+        category = Item,
+        is3D = true,
+        maxInstancesPerEmitter = 3,
+        clip
+        {
+            file = media/sound/PSB_Swing1.wav,
+            distanceMax = 15,
+            volume = 0.8,
+        }
+        clip
+        {
+            file = media/sound/PSB_Swing2.wav,
+            distanceMax = 15,
+            volume = 0.8,
+        }
+        clip
+        {
+            file = media/sound/PSB_Swing3.wav,
+            distanceMax = 15,
+            volume = 0.8,
+        }
+    }
+
+    sound PSB_Hit
+    {
+        category = Item,
+        is3D = true,
+        maxInstancesPerEmitter = 4,
+        clip
+        {
+            file = media/sound/PSB_Hit1.wav,
+            distanceMax = 20,
+            volume = 0.9,
+        }
+        clip
+        {
+            file = media/sound/PSB_Hit2.wav,
+            distanceMax = 20,
+            volume = 0.9,
+        }
+    }
+
+    /* portes, murs, sol */
+    sound PSB_HitHard
+    {
+        category = Item,
+        is3D = true,
+        clip
+        {
+            file = media/sound/PSB_HitHard.wav,
+            distanceMax = 25,
+            volume = 0.9,
+        }
+    }
+
+    /* pas de cellule ou cellule vide */
+    sound PSB_Fizzle
+    {
+        category = Item,
+        is3D = true,
+        clip
+        {
+            file = media/sound/PSB_Fizzle.wav,
+            distanceMax = 8,
+            volume = 0.8,
+        }
+    }
+
+    sound PSB_LowCell
+    {
+        category = Item,
+        is3D = true,
+        clip
+        {
+            file = media/sound/PSB_LowCell.wav,
+            distanceMax = 6,
+            volume = 0.6,
+        }
+    }
+
+    sound PSB_CellIn
+    {
+        category = Item,
+        is3D = true,
+        clip
+        {
+            file = media/sound/PSB_CellIn.wav,
+            distanceMax = 6,
+            volume = 0.8,
+        }
+    }
+
+    sound PSB_CellOut
+    {
+        category = Item,
+        is3D = true,
+        clip
+        {
+            file = media/sound/PSB_CellOut.wav,
+            distanceMax = 6,
+            volume = 0.8,
+        }
+    }
+}

@@ -1,0 +1,60 @@
+/*
+    Plasma Saber : les modèles 3D.
+
+    Fichiers générés par make_model.py (dossier du projet) :
+      media/models_X/PlasmaSaber/Saber.x       poignée seule (sabre éteint)
+      media/models_X/PlasmaSaber/SaberLit.x    poignée + lame (sabre allumé)
+      media/textures/PlasmaSaber/Saber.png     texture commune
+    Ils sont construits dans le même repère que le katana du jeu (Katana.x), poignée au même
+    endroit : on reprend son point d'attache dans la main (Bip01_Prop2) tel quel.
+      world : point du modèle posé au sol (le milieu de l'objet).
+
+    La cellule réutilise le maillage de la pile du jeu, avec une texture du mod (make_assets.py).
+*/
+module PlasmaSaber
+{
+    imports { Base }
+
+    model Saber
+    {
+        mesh = PlasmaSaber/Saber,
+        texture = PlasmaSaber/Saber,
+
+        attachment world
+        {
+            offset = 0.0 0.0435 0.003,
+            rotate = -180.0 0.0 177.566,
+        }
+
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+    }
+
+    model SaberLit
+    {
+        mesh = PlasmaSaber/SaberLit,
+        texture = PlasmaSaber/Saber,
+
+        attachment world
+        {
+            offset = 0.0 0.287 0.003,
+            rotate = -180.0 0.0 177.566,
+        }
+
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+    }
+
+    model SaberCell
+    {
+        mesh = WorldItems/Battery,
+        texture = PlasmaSaber/SaberCell,
+        scale = 0.8,
+    }
+}
