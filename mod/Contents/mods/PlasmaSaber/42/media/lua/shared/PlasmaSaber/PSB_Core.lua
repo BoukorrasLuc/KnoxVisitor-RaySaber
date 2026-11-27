@@ -139,7 +139,7 @@ function PSB.drain(character, saber, amount, why)
     if why == "hit" then
         PSB.log(string.format("hit: charge %.1f%% -> %.1f%%", before * 100, after * 100))
     elseif math.floor(before * 20) ~= math.floor(after * 20) then
-        PSB.log(string.format("lit drain: charge %d%%", PSB.percent(after)))   -- tous les 5 %
+        PSB.log(string.format("lit drain: charge %.1f%%", after * 100))   -- tous les 5 %
     end
     if after <= 0 and saber:isActivated() then
         -- cellule épuisée : la lame s'éteint (en multijoueur, le client voit la charge à 0 et

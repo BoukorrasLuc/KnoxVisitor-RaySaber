@@ -2,6 +2,26 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.1.2 — 2026-11-27
+
+Suite au test de la 0.1.1 : le bourdonnement était relancé environ 6 fois par seconde (1147 fois
+pendant que la lame était allumée). Le mod n'était pas en cause : la triche « Invisible » du mode debug était cochée, et le jeu
+coupe alors tous les sons du personnage (vérifié dans le code du jeu :
+CharacterSoundEmitter.playSound renvoie 0 pour un personnage invisible). Cela explique aussi les sons
+absents de la vidéo de la 0.1.0 (allumage, extinction, grésillement et cellule passent par la même
+fonction). Le fichier son boucle bien tout seul (loop = true est appliqué aux fichiers .wav,
+vérifié dans le code du jeu).
+
+- Personnage invisible : le bourdonnement n'est plus relancé dans le vide ; une seule ligne de
+  journal (« hum skipped: player invisible ») et une note à l'allumage.
+- Si le jeu refuse le son pour une autre raison : un seul essai par allumage
+  (« hum start #1 FAILED (sound id 0) ») au lieu de 6 par seconde.
+- Journal : baisse de charge lame allumée affichée au dixième (« 99.6% » au lieu de « 100% »).
+
+Tests :
+- ✅ simulation Lua hors jeu (personnage invisible, redevenu visible, son refusé)
+- ⏳ test en jeu, triche « Invisible » décochée
+
 ## 0.1.1 — 2026-11-27
 
 Suite au test en vidéo de la 0.1.0 (sons non vérifiables, lame un peu pâle dans le brouillard).
@@ -18,7 +38,19 @@ Suite au test en vidéo de la 0.1.0 (sons non vérifiables, lame un peu pâle da
 
 Tests :
 - ✅ simulation Lua hors jeu avec les nouvelles lignes de journal
-- ⏳ test en jeu
+
+Test en jeu du 2026-11-27 (42.22.2, solo, -debug, triches Invisible et God Mode cochées), d'après
+console.txt :
+- ✅ aucune erreur Lua du mod
+- ✅ cellule insérée (100 %), sabre allumé par le menu
+- ✅ baisse de charge lame allumée, par paliers réguliers (100 → 95 → 90 → 88 %)
+- ✅ chaque coup retire 0,5 % (93,8 → 93,3 → 92,8 %)
+- ✅ sabre éteint tout seul en quittant les mains (« left hands », à 88 %), puis Retro Ray Gun utilisé
+  sans souci
+- ❌ bourdonnement relancé à chaque contrôle (1147 fois) : le jeu ne le jouait pas, le personnage étant
+  invisible (voir 0.1.2)
+- ⏳ sons (muets à cause de la triche Invisible), lumière la nuit, extinction quand la cellule est vide,
+  retrait de la cellule, chargeur de batterie, recettes, sabre posé au sol, ceinture, multijoueur
 
 ## 0.1.0 — 2026-11-27
 

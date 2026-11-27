@@ -54,6 +54,9 @@ function PSB.toggle(player, saber)
     end
     PSB.setLit(player, saber, true, true, "player")
     halo(player, "IGUI_PSB_Charge", true, " " .. PSB.percent(charge) .. " %")
+    if player:isInvisible() then
+        PSB.log("note: player invisible, the game mutes the character's sounds (debug cheat)")
+    end
 end
 
 -- Le menu « Allumer / Éteindre » du jeu appelle cette fonction pour tout objet allumable :
@@ -136,6 +139,7 @@ local tick = {}
 local lastLit = {}              -- par joueur : sabres allumés vus au dernier passage
 local lastCharge = {}           -- par sabre (ID) : charge vue au dernier passage
 local humStarts = {}            -- par joueur : nombre de (re)lancements du bourdonnement
+local humNote = {}              -- par joueur : nil, "invisible" ou "failed" (voir plus bas)
 
 local function watchCharge(player, saber)
     local id = saber:getID()
@@ -173,17 +177,32 @@ local function checkPlayer(player)
     end
     lastLit[num] = litNow
 
-    -- bourdonnement tant qu'une lame est allumée en main (relancé s'il s'arrête).
-    -- Journal de test : si « hum start » revient toutes les 2 secondes, le son ne boucle pas tout seul.
+    -- bourdonnement tant qu'une lame est allumée en main (le son boucle tout seul : loop = true ;
+    -- relancé s'il s'arrête).
+    -- Personnage invisible (triche « Invisible » du mode debug) : le jeu coupe tous ses sons, on
+    -- n'essaie donc pas (sinon on relancerait le son dans le vide plusieurs fois par seconde).
+    -- Si le jeu refuse le son pour une autre raison, on ne réessaie qu'au prochain allumage.
     local emitter = player:getEmitter()
     if #litNow > 0 then
-        if not emitter:isPlaying("PSB_Hum") then
+        if player:isInvisible() then
+            if humNote[num] ~= "invisible" then
+                PSB.log("hum skipped: player invisible (the game mutes the character's sounds)")
+                humNote[num] = "invisible"
+            end
+        elseif humNote[num] ~= "failed" and not emitter:isPlaying("PSB_Hum") then
             humStarts[num] = (humStarts[num] or 0) + 1
-            PSB.log("hum start #" .. humStarts[num])
-            emitter:playSound("PSB_Hum")
+            local id = emitter:playSound("PSB_Hum")
+            if not id or id == 0 then
+                PSB.log("hum start #" .. humStarts[num] .. " FAILED (sound id 0)")
+                humNote[num] = "failed"
+            else
+                PSB.log("hum start #" .. humStarts[num])
+                humNote[num] = nil
+            end
         end
     else
         humStarts[num] = 0
+        humNote[num] = nil
         if emitter:isPlaying("PSB_Hum") then
             PSB.log("hum stop")
             emitter:stopSoundByName("PSB_Hum")
