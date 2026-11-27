@@ -19,6 +19,14 @@ Première version.
 
 Tests :
 - ✅ simulation Lua hors jeu (insertion, allumage, coups, épuisement, retrait, rangement, recette)
-- ⏳ chargement du mod dans le jeu, modèle 3D en main / au sol, lumière, sons, bourdonnement en boucle
-- ⏳ chargeur de batterie avec la cellule
+
+Test en jeu du 2026-11-27 (42.22.2, solo, -debug, avec le Retro Ray Gun actif), d'après console.txt :
+- ✅ le mod se charge par le lien Workshop, traductions FR/EN chargées, aucune erreur Lua du mod
+- ✅ options de partie chargées (CellLifeMinutes 240, HitCost 0.5, DamageMultiplier 1.0,
+  LootMultiplier 1.0), à côté de celles du Retro Ray Gun
+- ✅ sabre pris en main → état « éteint » appliqué
+- ✅ cellule insérée (charge 100 %), puis sabre allumé (état « allumé » appliqué)
+- ⏳ pas visible dans le journal : modèle 3D en main / au sol, lumière, sons, bourdonnement en boucle,
+  coups et baisse de la charge, extinction automatique, retrait de la cellule, chargeur de batterie,
+  recettes, accroche à la ceinture
 - ⏳ multijoueur
