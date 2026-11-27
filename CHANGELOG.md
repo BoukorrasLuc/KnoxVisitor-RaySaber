@@ -26,7 +26,13 @@ Test en jeu du 2026-11-27 (42.22.2, solo, -debug, avec le Retro Ray Gun actif), 
   LootMultiplier 1.0), à côté de celles du Retro Ray Gun
 - ✅ sabre pris en main → état « éteint » appliqué
 - ✅ cellule insérée (charge 100 %), puis sabre allumé (état « allumé » appliqué)
-- ⏳ pas visible dans le journal : modèle 3D en main / au sol, lumière, sons, bourdonnement en boucle,
-  coups et baisse de la charge, extinction automatique, retrait de la cellule, chargeur de batterie,
-  recettes, accroche à la ceinture
+D'après la vidéo du joueur (28 s, filmée au téléphone, de jour dans le brouillard) :
+- ✅ clic droit sur le sabre : « Allumer » (menu du jeu) et « Retirer la cellule (100 %) » apparaissent
+- ✅ message « Cellule : 100 % » au-dessus du personnage à l'allumage
+- ✅ lame allumée visible dans les mains (bleu clair), tenue à deux mains, coups avec l'animation du katana
+- ✅ des zombies tombent sous les coups
+- ⏳ sons et bourdonnement : pas reconnaissables dans le son de la vidéo (bruit de la pièce, haut-parleurs
+  qui rendent mal les graves : le bourdonnement est à 90 Hz)
+- ⏳ lumière (on est en plein jour), baisse de la charge, extinction automatique, retrait de la cellule,
+  chargeur de batterie, recettes, sabre posé au sol, accroche à la ceinture
 - ⏳ multijoueur
