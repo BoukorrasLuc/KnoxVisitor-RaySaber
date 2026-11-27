@@ -21,7 +21,9 @@ qui grésillait.
 Tests :
 - ✅ mesures hors jeu du nouveau bourdonnement : variation de volume 0,7 dB, raccord de boucle propre,
   74 % de l'énergie entre 150 et 600 Hz (comme avant), même volume moyen (−12,9 dBFS)
-- ⏳ écoute par le joueur, puis test en jeu
+- ✅ écoute par le joueur hors du jeu : il aime la démo du nouveau sabre (allumage, bourdonnement A, coups,
+  extinction), c'est-à-dire exactement les sons du mod : timbre A gardé
+- ⏳ test en jeu
 
 ## 0.1.2 — 2026-11-27
 
