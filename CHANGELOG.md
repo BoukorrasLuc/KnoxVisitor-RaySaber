@@ -2,6 +2,47 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.1.7 — 2026-11-28
+
+Demande du joueur : « le sabre laser devrait être très puissant : un coup et le zombie est mort ».
+
+- **Un coup de lame allumée tue un zombie** : nouvelle option de partie « Un coup de lame allumée tue un
+  zombie » (`PlasmaSaber.OneHitKill`), **activée par défaut**. Un coup porté lame allumée tue le zombie
+  touché, quelle que soit sa santé (jusqu'à 3 zombies par coup). La lame éteinte garde ses dégâts faibles.
+  Une partie créée avant cette version reçoit l'option activée.
+  - Pourquoi pas simplement plus de dégâts : un zombie a jusqu'à 3,8 de santé (`IsoZombie.resetForReuse`), et
+    le jeu réduit encore les dégâts d'un coup avant de les retirer : 7 à 10 de dégâts ne tuaient pas toujours.
+  - Comment : au moment du coup, avant que le jeu retire les dégâts (`IsoGameCharacter.Hit`), le mod met la
+    santé du zombie à 0,0001. Les dégâts du jeu la font passer à 0 et c'est le jeu qui tue le zombie, par son
+    chemin normal : compté dans les tués, et en multijoueur mort décidée par le serveur. Le mod n'appelle
+    jamais `Kill` lui-même. Si le jeu ignore les dégâts du coup, le mod rend sa santé au zombie à l'image
+    suivante.
+  - Le coup mortel est posé avant la consommation du coup : le coup qui vide la cellule (et éteint la lame)
+    tue encore.
+  - Option désactivée : exactement le sabre de la 0.1.6.
+- Textes : infobulle du sabre, infobulle de l'option « Multiplicateur de dégâts » (sans effet contre les
+  zombies avec l'option), description de `mod.info` et de `workshop.txt` (FR et EN).
+- Journal (`-debug`) : « one-hit kill: health … -> 0.0001 » à chaque coup qui touche un zombie lame allumée,
+  « one-hit kill cancelled » quand le jeu ignore un coup.
+- README (skill `pz-mod-docs`, mise à jour) : option, mode d'emploi, tableau des dégâts, « Comment ça marche »
+  avec les preuves, sources du code du jeu, et nouvelle section **Multijoueur** (qui fait quoi, réglages de
+  l'administrateur, comment tester, risques connus, dont ceux qui étaient dans « Limites connues »).
+
+Tests :
+- ✅ `luac -p` sur tous les fichiers Lua ; JSON des traductions valides
+- ✅ banc d'essai hors jeu (dev/test_saber.lua, Lua 5.5, ALL OK) : santé en float comme dans le jeu ; lame
+  allumée : un coup tue à 3,8, 3,5, 1,8 et 0,5 de santé, même avec des dégâts minuscules ; un coup qui touche
+  3 zombies les tue tous ; coup ignoré = santé rendue à l'identique ; santé déjà sous 0,0001 laissée telle
+  quelle ; le coup qui vide la cellule tue encore (le banc échoue si la consommation passe avant) ; sabre
+  éteint : zombie seulement blessé, santé jamais changée par le mod ; autre arme et joueur touché : rien ;
+  côté joueur du multijoueur : santé rendue, aucune consommation ; option désactivée : dégâts normaux, le coup
+  consomme toujours ; tous les cas des versions précédentes passent encore
+- ✅ `check_readme.py` : 0 erreur
+- ⏳ en jeu : un coup de lame allumée tue un zombie (dont un « Résistant », option du jeu « Résistance ») et
+  le compte une fois dans les zombies tués ; un coup qui touche 3 zombies ; sabre éteint toujours faible ;
+  option désactivée : dégâts normaux ; une partie d'avant la 0.1.7 reçoit l'option activée ; le multijoueur,
+  jamais testé (voir la section Multijoueur du README) ; et ce qui restait de la 0.1.6
+
 ## 0.1.6 — 2026-11-28
 
 Corrections trouvées en relisant le code du jeu pour le README (aucune n'avait été vue en jeu).

@@ -1,11 +1,13 @@
 {
     "Sandbox_PlasmaSaber": "Sabre à plasma",
+    "Sandbox_PlasmaSaber_OneHitKill": "Un coup de lame allumée tue un zombie",
+    "Sandbox_PlasmaSaber_OneHitKill_tooltip": "Un coup porté avec la lame allumée tue le zombie touché, quelle que soit sa santé (jusqu'à 3 zombies par coup). La lame éteinte reste faible. Désactivé : la lame allumée fait ses dégâts normaux.",
     "Sandbox_PlasmaSaber_CellLifeMinutes": "Durée d'une cellule (minutes de jeu)",
     "Sandbox_PlasmaSaber_CellLifeMinutes_tooltip": "Combien de minutes de jeu une cellule pleine tient, lame allumée, sans frapper. 240 = 4 heures de jeu (15 minutes réelles avec la durée de journée par défaut).",
     "Sandbox_PlasmaSaber_HitCost": "Charge utilisée par coup (%%)",
     "Sandbox_PlasmaSaber_HitCost_tooltip": "Part de la cellule utilisée par chaque coup porté avec la lame allumée. 0,5 = 200 coups par cellule.",
     "Sandbox_PlasmaSaber_DamageMultiplier": "Multiplicateur de dégâts du sabre",
-    "Sandbox_PlasmaSaber_DamageMultiplier_tooltip": "Multiplie les dégâts de la lame allumée. 1 = normal.",
+    "Sandbox_PlasmaSaber_DamageMultiplier_tooltip": "Multiplie les dégâts de la lame allumée. 1 = normal. Avec « Un coup de lame allumée tue un zombie », ne change rien contre les zombies.",
     "Sandbox_PlasmaSaber_LootMultiplier": "Multiplicateur de butin du sabre",
     "Sandbox_PlasmaSaber_LootMultiplier_tooltip": "Multiplie la fréquence du sabre et des cellules. 0 = jamais, 1 = normal."
 }

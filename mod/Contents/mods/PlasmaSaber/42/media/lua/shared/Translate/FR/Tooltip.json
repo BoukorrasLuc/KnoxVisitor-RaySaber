@@ -1,5 +1,5 @@
 {
-    "Tooltip_PSB_PlasmaSaber": "Allumé, il tranche presque tout. Éteint, ce n'est qu'un tube de métal.<br>Fonctionne avec une cellule de sabre : clic droit pour l'insérer ou la retirer.<br>Pour l'allumer : clic droit quand il est en main, ou la touche choisie dans Options > Mods.",
+    "Tooltip_PSB_PlasmaSaber": "Allumé, il tranche presque tout : un coup tue un zombie (option de partie). Éteint, ce n'est qu'un tube de métal.<br>Fonctionne avec une cellule de sabre : clic droit pour l'insérer ou la retirer.<br>Pour l'allumer : clic droit quand il est en main, ou la touche choisie dans Options > Mods.",
     "Tooltip_PSB_SaberCell": "Alimente le sabre à plasma.<br>Se recharge sur le chargeur de batterie, branché à un générateur ou au secteur : 6 heures de jeu pour une charge complète.",
     "Tooltip_PSB_NeedCell": "Il te faut une cellule de sabre à plasma dans ton inventaire."
 }

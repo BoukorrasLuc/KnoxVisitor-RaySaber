@@ -2,14 +2,20 @@
 
 ![Affiche du mod Plasma Saber : le sabre allumé, lame bleue](docs/images/affiche.png)
 
-Un sabre à lame de plasma, façon chevalier de l'espace. Allumé, il tranche presque tout et éclaire
-autour de toi ; éteint, ce n'est qu'une poignée en métal. Il fonctionne avec une **cellule** qu'on
-insère dans la poignée et qu'on recharge sur le **chargeur de batterie** du jeu.
+Un sabre à lame de plasma, façon chevalier de l'espace. Allumé, il tranche presque tout : **un coup de
+lame allumée tue un zombie** (option de partie, activée par défaut), et la lame éclaire autour de toi ;
+éteint, ce n'est qu'une poignée en métal. Il fonctionne avec une **cellule** qu'on insère dans la poignée
+et qu'on recharge sur le **chargeur de batterie** du jeu.
 
-Version **0.1.6** · jeu **42.22.2** · solo (multijoueur : **non testé**).
+Version **0.1.7** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
+[Multijoueur](#multijoueur)).
 L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
-> **Nouveau en 0.1.6** : la cellule se recharge vraiment sur le chargeur (6 heures de jeu pour une charge
+> **Nouveau en 0.1.7** : un coup de lame allumée tue le zombie touché, quelle que soit sa santé (option
+> « Un coup de lame allumée tue un zombie », activée par défaut). Éteint, le sabre reste faible. ⏳ Pas
+> encore vérifié en jeu.
+>
+> **En 0.1.6** : la cellule se recharge vraiment sur le chargeur (6 heures de jeu pour une charge
 > complète), et le sabre comme la cellule se trouvent aussi dans les **laboratoires**. Les cellules des
 > versions précédentes gardent leur charge. ⏳ Pas encore vérifié en jeu.
 
@@ -17,7 +23,7 @@ L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md)
 
 | | Objet | Ce que c'est |
 |---|---|---|
-| <img src="docs/images/icone_sabre_plasma.png" width="64" alt="Icône du sabre à plasma"> | **Sabre à plasma** | arme à deux mains (*Armes tranchantes longues*). Il est livré **sans cellule**. |
+| <img src="docs/images/icone_sabre_plasma.png" width="64" alt="Icône du sabre à plasma"> | **Sabre à plasma** | arme à deux mains (*Armes tranchantes longues*) : allumé, un coup tue un zombie (option). Il est livré **sans cellule**. |
 | <img src="docs/images/icone_cellule_sabre.png" width="64" alt="Icône de la cellule de sabre à plasma"> | **Cellule de sabre à plasma** | la « pile » du sabre. Sa charge s'affiche en % dans les menus. |
 
 Noms internes (pour les commandes d'administrateur) : `PlasmaSaber.PlasmaSaber` et `PlasmaSaber.SaberCell`.
@@ -161,7 +167,10 @@ d'emploi `LISEZ-MOI.txt`).
 
 - **Jeu** : Build 42, version 42.22 ou plus récente ; testé en 42.22.2.
 - **Mod ID** : `PlasmaSaber`. Pas encore publié sur le Workshop (pas de Workshop ID).
-- **Solo** : testé. **Multijoueur** : pas testé ; le serveur et chaque joueur doivent avoir le mod.
+- **Solo** : testé. **Multijoueur** : prévu, jamais testé : voir [Multijoueur](#multijoueur). Le serveur et
+  chaque joueur doivent avoir le mod.
+- **Partie d'avant la 0.1.7** : elle reçoit l'option « Un coup de lame allumée tue un zombie » activée (le
+  jeu donne leur valeur par défaut aux options absentes de la sauvegarde, ⏳ pas testé).
 - **Autres mods** : testé avec le Retro Ray Gun (même auteur), sans conflit. Le mod ajoute des objets aux
   listes de butin du jeu sans en retirer, et passe la main au jeu pour tous les autres objets du menu
   *Allumer / Éteindre*.
@@ -182,8 +191,11 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
    AZERTY ; `'` en QWERTY ; joueur 1 en écran partagé), réglable dans *OPTIONS > MODS > Sabre à plasma*. Un message
    « Cellule : 87 % » s'affiche, la lame apparaît et éclaire autour de toi. Sans cellule ou cellule vide :
    grésillement et message « Pas de cellule » / « Cellule vide ».
-3. **Se battre** : allumé, le sabre est une arme redoutable (tableau ci-dessous). Chaque zombie touché retire
-   **0,5 %** de charge ; un coup qui en touche 3 retire donc 1,5 %. Lame allumée, la cellule se vide aussi
+3. **Se battre** : allumé, **un coup de lame tue le zombie touché**, quelle que soit sa santé (jusqu'à 3
+   zombies par coup). C'est l'option « Un coup de lame allumée tue un zombie », activée par défaut ;
+   désactivée, la lame allumée fait ses dégâts normaux (tableau ci-dessous). Éteint, le sabre ne fait que de
+   petits dégâts. Chaque zombie touché retire **0,5 %** de charge ; un coup qui en touche 3 retire donc 1,5 %.
+   Le coup qui vide la cellule tue encore, puis la lame s'éteint. Lame allumée, la cellule se vide aussi
    toute seule en **240 minutes de jeu** (15 minutes réelles avec la durée de journée par défaut). À 10 % :
    message « Cellule faible ». À 0 % : « Cellule épuisée » et la lame s'éteint.
 4. **Éteindre** : clic droit > *Éteindre*, ou la même touche. La lame s'éteint aussi toute seule quand tu
@@ -214,7 +226,8 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
 
 | | Éteint | Allumé | Katana du jeu, pour comparer |
 |---|---|---|---|
-| Dégâts | 0,2 – 0,4 | **7 – 10** (× option *Multiplicateur de dégâts*) | 8 |
+| Un coup sur un zombie | le blesse un peu | **le tue** (option, activée par défaut) | dégâts normaux |
+| Dégâts | 0,2 – 0,4 | **7 – 10** (× option *Multiplicateur de dégâts* ; contre un zombie, seulement si l'option est désactivée) | 8 |
 | Chance de critique | 5 % | **40 %** | 35 % |
 | Dégâts aux portes / aux arbres | 1 / 0 | 15 / 10 | 8 / 1 |
 | Dégâts des coups critiques | × 4 | × 4 | × 6 |
@@ -227,12 +240,13 @@ s'accroche comme un couteau.
 
 **Options de partie** (page *Sabre à plasma*, à la création de la partie) :
 
-| Option | Défaut | Bornes |
-|---|---|---|
-| *Durée d'une cellule (minutes de jeu)* | 240 | 10 – 10 000 |
-| *Charge utilisée par coup (%)* | 0,5 | 0 – 10 |
-| *Multiplicateur de dégâts du sabre* | 1 | 0,25 – 3 |
-| *Multiplicateur de butin du sabre* | 1 | 0 – 5 |
+| Option | Défaut | Bornes | Effet |
+|---|---|---|---|
+| *Un coup de lame allumée tue un zombie* | activée | — | un coup porté lame allumée tue le zombie touché, quelle que soit sa santé ; désactivée : dégâts normaux. Une partie d'avant la 0.1.7 la reçoit activée (⏳ pas testé) |
+| *Durée d'une cellule (minutes de jeu)* | 240 | 10 – 10 000 | |
+| *Charge utilisée par coup (%)* | 0,5 | 0 – 10 | |
+| *Multiplicateur de dégâts du sabre* | 1 | 0,25 – 3 | dégâts de la lame allumée ; avec l'option du dessus, ne change rien contre les zombies |
+| *Multiplicateur de butin du sabre* | 1 | 0 – 5 | |
 
 **Options du joueur** (*OPTIONS > MODS > Sabre à plasma*) : la touche *Allumer / éteindre le sabre*
 (ù par défaut) et le *Volume du bourdonnement de la lame* (100 = normal, 0 = coupé, jusqu'à 300 ; ne change
@@ -241,8 +255,9 @@ que ce que tu entends).
 ## Comment ça marche
 
 En une phrase : le sabre est une arme « allumable » du jeu ; le mod garde la charge de la cellule dans le
-sabre, la fait baisser quand la lame est allumée, et change le modèle 3D, les dégâts et les sons selon que
-la lame est allumée ou non.
+sabre, la fait baisser quand la lame est allumée, change le modèle 3D, les dégâts et les sons selon que
+la lame est allumée ou non, et descend à presque rien la santé d'un zombie touché lame allumée, juste avant
+que le jeu retire les dégâts : le jeu le tue alors lui-même.
 
 - **Allumé / éteint.** Le sabre a `ActivatedItem = true` dans son script : le jeu lui donne le menu
   *Allumer / Éteindre* et, allumé en main, une lumière (portée 5, force 0,8 ; couleur blanc chaud fixée par
@@ -260,6 +275,26 @@ la lame est allumée ou non.
   les données du sabre (`modData.PSB_cell`), et une cellule identique est recréée quand on la retire. Insérer
   et retirer sont des actions du Build 42 dont la fonction `complete()` fait le travail, en solo comme sur
   un serveur (modèle suivi : `ISConnectCarBatteryToChargerAction`). Vérifié en jeu, v0.1.2.
+- **Un coup de lame allumée tue un zombie** (option, depuis la 0.1.7).
+  1. Un zombie a jusqu'à 3,8 de santé (vérifié : `IsoZombie.resetForReuse`, 42.22.2), et le jeu réduit
+     encore les dégâts d'un coup avant de les retirer (`IsoGameCharacter.processHitDamage`,
+     `CombatManager.applyGlobalDamageReductionMultipliers`) : même 7 à 10 de dégâts ne tuent pas toujours.
+  2. `OnWeaponHitCharacter` arrive avant que le jeu retire les dégâts (vérifié : `IsoGameCharacter.Hit`,
+     puis `processHitDamage`, qui ne lit pas la santé, et `hitConsequences`). Si l'arme est le sabre **allumé**
+     (`isActivated()`) et la cible un zombie vivant, le mod note sa santé et la met à 0,0001 (`setHealth`).
+     Le jeu retire ensuite ses dégâts, ramène la santé à 0 et tue le zombie lui-même : compté dans les
+     zombies tués, `OnZombieDead`, et en multijoueur c'est le serveur qui tue (vérifié :
+     `IsoGameCharacter.applyDamage`, `IsoGameCharacter.hitConsequences`). Le mod n'appelle jamais `Kill` :
+     pas de double mort.
+  3. À l'image suivante (`OnTick`), un zombie encore vivant avec la santé laissée par le mod est un coup
+     dont le jeu a ignoré les dégâts (zombie invulnérable, par exemple : `CombatManager.applyDamage`) : le
+     mod lui rend sa santé. La santé est un nombre à virgule du jeu (float) : 0,0001 revient en Lua comme
+     0,0000999…, d'où une petite marge.
+  4. Le coup mortel est posé **avant** la consommation du coup : le coup qui vide la cellule et éteint la
+     lame tue encore.
+  5. Banc d'essai : `dev/test_saber.lua` (santé 0,5 à 3,8, dégâts minuscules, 3 zombies d'un coup, coup
+     ignoré, dernier coup de la cellule, sabre éteint, autre arme, joueur touché, côté joueur du
+     multijoueur, option désactivée). ⏳ pas encore testé en jeu.
 - **Consommation.** Chaque minute de jeu (`EveryOneMinute`), une lame allumée et tenue en main perd
   1/240 de charge ; chaque personnage touché (`OnWeaponHitCharacter`, déclenché une fois par cible) en
   retire 0,5 %. Vérifié en jeu, v0.1.1 et v0.1.2.
@@ -309,6 +344,57 @@ la lame est allumée ou non.
 - **Lua du jeu.** Le jeu utilise Kahlua, un Lua 5.1 incomplet : il n'a pas `next()`, par exemple.
   Le mod n'utilise que des fonctions présentes (vérifié : `se/krka/kahlua/stdlib/BaseLib`, `stdlib.lua`).
 
+## Multijoueur
+
+**État : jamais testé à plusieurs** (⏳, version 0.1.7). Le mod est écrit pour marcher sur un serveur dédié
+comme dans une partie hébergée, mais rien n'a encore été vérifié en jeu à plusieurs. Les risques connus sont
+listés plus bas.
+
+Pour les joueurs, rien ne change : tout le monde doit avoir le mod, à la même version (`modversion` dans
+`mod.info`).
+
+| Quoi | Qui l'exécute | Ce qui se passe à plusieurs |
+|---|---|---|
+| Allumer / éteindre (menu, touche) | le joueur qui tient le sabre (`client/`) | l'état allumé est envoyé au serveur et aux autres (`syncItemActivated`) ; chacun recalcule le modèle, les dégâts et les sons (`applyState`) ⏳ |
+| Un coup de lame allumée tue un zombie | le serveur et chaque joueur (`shared/`) : l'événement de coup arrive chez celui qui frappe, sur le serveur et chez les joueurs proches | le serveur applique les dégâts et tue le zombie (`die()`), puis envoie sa mort aux joueurs. Chez un joueur, le jeu ignore les dégâts d'un zombie qu'il ne contrôle pas : le mod lui rend sa santé à l'image suivante, et la mort du serveur le tue quand même (vérifié : `IsoGameCharacter.hitConsequences`, `IsoZombie.hitConsequences`, `DeadCharacterPacket.processClient`, `IsoGameCharacter.dieNetwork`) ⏳ |
+| Consommation de la cellule (chaque minute, chaque coup), extinction à 0 % | le serveur (et le solo) | la charge est envoyée au joueur par pas de 1 %, et à 0 % (`syncItemModData`) ; le joueur éteint alors sa lame ⏳ |
+| Insérer / retirer la cellule | action du Build 42 dont `complete()` tourne sur le serveur | le serveur crée ou retire les objets et prévient le joueur (`sendAddItemToContainer`, `sendRemoveItemFromContainer`, `syncItemModData`) ⏳ |
+| Cellule fabriquée à 25 % | le serveur | `syncItemFields` ⏳ |
+| Chargeur de batterie | le jeu (serveur) | rien de propre au mod ⏳ |
+| Bourdonnement | le joueur qui tient le sabre (`client/`) | `emitter:playSound` est relayé aux voisins ; arrêt par identifiant, envoyé aux autres (`sendStopSound`) ⏳ |
+| Volume du bourdonnement, touche | chaque joueur, pour lui | les autres entendent le bourdonnement au volume de base |
+| Lumière de la lame | chaque joueur | lumière d'un objet tenu en main allumé, calculée par le jeu ⏳ |
+| Butin | le serveur (`server/`, sous `if not isClient()`) | les meubles se remplissent sur le serveur |
+| Conversion des anciennes cellules | là où le jeu décide (solo, serveur) | à l'insertion, au branchement sur le chargeur et au chargement de la case d'un chargeur ; à l'ouverture de la partie, en solo seulement (`OnGameStart` ne part pas sur un serveur) |
+
+**Pour l'administrateur du serveur** :
+- `Mods=PlasmaSaber` dans `Zomboid/Server/<nom du serveur>.ini` (et `WorkshopItems=` une fois le mod publié) ;
+- les options de partie sont dans `Zomboid/Server/<nom du serveur>_SandboxVars.lua`, table `PlasmaSaber`
+  (`OneHitKill = true`, `CellLifeMinutes = 240`, `HitCost = 0.5`, `DamageMultiplier = 1.0`,
+  `LootMultiplier = 1.0`), ou dans les options de partie à la création du serveur ;
+- anti-triche : rien à régler (le mod ne déplace pas les joueurs et ne change pas leur vitesse).
+
+**Risques connus** (lus dans le code du mod et du jeu, ⏳ à vérifier à plusieurs) :
+- un joueur qui contrôle le zombie retire lui aussi les dégâts de sa copie (sans la tuer). Si le serveur
+  ignorait ce coup alors que ce joueur l'applique, sa copie resterait à 0 de santé, vivante, jusqu'à ce que le
+  serveur la corrige ;
+- sur le serveur, les dégâts de la lame allumée ne sont recalculés qu'à la minute de jeu suivante
+  (`EveryOneMinute`) : juste après l'allumage, avec l'option « Un coup de lame allumée tue un zombie »
+  désactivée, les premiers coups pourraient y compter comme lame éteinte. Avec l'option activée, le coup tue
+  quand même (le mod regarde si la lame est allumée, pas ses dégâts) ;
+- la conversion des anciennes cellules à l'ouverture de la partie ne se fait qu'en solo ;
+- le volume du bourdonnement ne change que ce que tu entends ; l'arrêt du bourdonnement chez les autres
+  joueurs n'est pas vérifié.
+
+**Tester à plusieurs** :
+1. Menu principal > **Héberger** (un vrai serveur, mais l'hôte est administrateur et l'anti-triche est coupé),
+   avec le mod coché ; lancer le jeu en `-debug` pour avoir les lignes `[PlasmaSaber]`.
+2. Un deuxième ordinateur rejoint la partie, avec le même mod copié dans son `Zomboid/mods/`.
+3. À vérifier : l'autre joueur voit la lame et sa lumière, entend le bourdonnement puis son arrêt ; un coup de
+   lame allumée tue le zombie chez les deux, compté une seule fois ; éteint, le sabre reste faible ; la charge
+   baisse chez celui qui frappe, la lame s'éteint à 0 % ; insérer et retirer la cellule ; le chargeur.
+4. Lire `~/Zomboid/console.txt` sur chaque ordinateur.
+
 ## Limites connues
 
 | Problème | Ce qui se passe | Correction proposée |
@@ -316,13 +402,12 @@ la lame est allumée ou non.
 | Ancienne cellule rangée ailleurs | une cellule d'avant la 0.1.6 qui n'est ni sur le personnage à l'ouverture de la partie ni sur un chargeur (meuble, sol, véhicule) s'affiche presque vide dans les menus du jeu jusqu'à ce qu'on l'insère dans le sabre ou la branche ; elle retrouve alors sa charge | — |
 | Cellule neuve presque vide (très rare) | une cellule trouvée dont le jeu a tiré la charge au hasard entre 1 et 200 utilisations sur 10 millions (2 chances sur 100 000) est prise pour une ancienne et reçoit jusqu'à 100 % | — |
 | L'armoire à fusils du prêteur sur gages | n'existe qu'à un endroit de la carte (Louisville) | à décider |
-| Multijoueur | jamais testé ; la conversion des anciennes cellules à l'ouverture de la partie ne se fait qu'en solo | à tester |
-| Volume du bourdonnement | le réglage ne change que ce que tu entends ; les autres joueurs l'entendent au volume de base | — |
 | Couleur de la lumière | blanc chaud, fixée par le jeu pour les lumières tenues en main | — |
 
-Pas encore testé en jeu : le curseur de volume, la touche du clavier, la cellule qui se vide jusqu'au bout,
+Pas encore testé en jeu : le coup qui tue un zombie (0.1.7), le curseur de volume, la touche du clavier, la cellule qui se vide jusqu'au bout,
 le chargeur (corrigé en 0.1.6), les anciennes cellules, les recettes, la réparation, le butin (laboratoires
-compris), le sabre posé au sol ou à la ceinture, le multijoueur (voir [CHANGELOG.md](CHANGELOG.md)).
+compris), le sabre posé au sol ou à la ceinture (voir [CHANGELOG.md](CHANGELOG.md)), et le multijoueur (voir
+[Multijoueur](#multijoueur)).
 
 ## Questions fréquentes
 
@@ -339,6 +424,9 @@ ne se rechargeait pas tant que tu restais à côté. Ensuite, le chargeur doit �
 portée, ou le secteur à l'intérieur d'une pièce. La charge monte d'environ 4 % par quart d'heure de jeu :
 regarde-la dans *Chargeur de batterie* > *Retirer la batterie (x %)*.
 
+**Le sabre est trop fort.** Désactive *Un coup de lame allumée tue un zombie* dans les options de la partie :
+la lame allumée fait alors ses dégâts normaux (7 à 10).
+
 **Le sabre se trouve où, le plus sûrement ?** Le fabriquer est plus sûr que le chercher : Électricité 5 et
 un passage dans un magasin d'électronique (voir [Le fabriquer](#le-fabriquer)). Sinon, les meubles les plus
 favorables sont l'armoire à fusils du prêteur sur gages de Louisville (≈ 1,2 %), les caisses militaires
@@ -347,7 +435,7 @@ par meuble, mais il y a beaucoup de meubles) et les entrepôts militaires.
 
 ## Signaler un bug
 
-Préviens l'auteur (la personne qui t'a donné le mod) en donnant la version du mod (0.1.6), celle du jeu, et
+Préviens l'auteur (la personne qui t'a donné le mod) en donnant la version du mod (0.1.7), celle du jeu, et
 ce que tu faisais. Le mieux :
 lance le jeu avec l'option `-debug`, refais le problème, puis envoie le fichier `Zomboid/console.txt` (dans
 ton dossier personnel). Le mod y écrit des lignes `[PlasmaSaber]` qui disent ce qu'il a fait.
@@ -364,14 +452,14 @@ auteur (voir [Sources et outils](#sources-et-outils)).
 |---|---|
 | `mod/` | le mod tel que le jeu le lit (`~/Zomboid/Workshop/PlasmaSaber` est un lien vers ce dossier) |
 | `mod/Contents/mods/PlasmaSaber/42/media/scripts/PlasmaSaber/` | objets, modèles, sons, recettes, réparation |
-| `.../media/lua/shared/PlasmaSaber/PSB_Core.lua` | état allumé/éteint, charge, consommation, recette de la cellule, conversion des anciennes cellules |
+| `.../media/lua/shared/PlasmaSaber/PSB_Core.lua` | état allumé/éteint, coup qui tue un zombie, charge, consommation, recette de la cellule, conversion des anciennes cellules |
 | `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_CellActions.lua` | actions insérer / retirer la cellule ; ancienne cellule branchée sur le chargeur |
 | `.../media/lua/client/PlasmaSaber/PSB_Client.lua` | menus, touche, bourdonnement, messages, options du joueur |
 | `.../media/lua/server/PlasmaSaber/PSB_Loot.lua` | butin |
 | `make_model.py` | génère les modèles 3D (`Saber.x`, `SaberLit.x`) et leur texture |
 | `make_assets.py` | génère icônes, affiche, texture de la cellule et sons |
 | `preview_model.py` | dessine un modèle `.x` en PNG pour le vérifier sans Blender |
-| `dev/test_saber.lua` | banc d'essai hors jeu (faux objets du jeu) : doit finir par « ALL OK » |
+| `dev/test_saber.lua` | banc d'essai hors jeu (faux objets du jeu) : doit finir par « ALL OK » ; Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) |
 | `dev/disasm.py` | désassemble une méthode d'une classe Java du jeu (`projectzomboid.jar`) |
 | `dev/hum_variants.py` | prototypes du bourdonnement et mesures (v0.1.3) |
 | `docs/images/` | images de ce README |
@@ -421,6 +509,12 @@ copié :
 | Brancher une batterie sur le chargeur (action enveloppée par le mod) | `media/lua/shared/TimedActions/ISConnectCarBatteryToChargerAction.lua` |
 | `LoadGridsquare` : après que les objets de la case sont remis dans le monde, avant leur première mise à jour ; chargeur gardé dans les « objets spéciaux » de sa case | `IsoChunk.doLoadGridsquare` ; `IsoGridSquare.save`, `load`, `AddSpecialObject` |
 | Son d'un coup porté au sol (`HitFloorSound`) | `CombatManager.attackCollisionCheck` |
+| `OnWeaponHitCharacter` arrive avant les dégâts (`processHitDamage`, qui ne lit pas la santé, puis `hitConsequences`) | `IsoGameCharacter.Hit`, `IsoZombie.Hit`, `IsoGameCharacter.processHitDamage` |
+| Santé d'un zombie : « Résistants » 3,5 à 3,8, « Normaux » 1,8 à 2,1, « Fragiles » 0,5 à 0,8, « Aléatoire » 0,5 à 3,8 | `IsoZombie.resetForReuse` |
+| La santé se change depuis le Lua (`setHealth`, `getHealth`) ; mort à 0 ou moins ; dégâts retirés de la santé, ramenée à 0 dessous ; un zombie invulnérable ne perd rien | `IsoGameCharacter.setHealth`, `isDead`, `applyDamage` ; `CombatManager.applyDamage`, `applyGlobalDamageReductionMultipliers` ; Umbrella (`IsoGameCharacter.lua`) |
+| Un coup mortel compte le zombie tué, puis le tue : `Kill` en solo, `die()` sur un serveur, rien chez un joueur en multijoueur | `IsoGameCharacter.hitConsequences` |
+| En multijoueur, chez un joueur, les dégâts d'un zombie qu'il ne contrôle pas sont ignorés ; la mort envoyée par le serveur tue le zombie quelle que soit sa santé | `IsoZombie.hitConsequences`, `DeadCharacterPacket.processClient`, `IsoGameCharacter.dieNetwork` |
+| Au chargement d'une sauvegarde, le jeu ne change que les options qu'elle contient : une option ajoutée depuis garde sa valeur par défaut (⏳ pas testé en jeu pour ce mod ; le mod prend aussi « activée » si la valeur manque) | `SandboxOptions.load` |
 | Pièces de laboratoire : liste `TestingLab` ; `LaboratoryLockers` tirée par aucune pièce | `media/lua/server/Items/Distributions.lua` (`laboratory`) |
 | Son menu propose les objets qui ont le tag `base:carbattery` et ne sont pas pleins | `ISWorldObjectContextMenu.lua` (`handleCarBatteryCharger`) |
 | Menu *Allumer / Éteindre* d'un objet tenu en main | `ISInventoryPaneContextMenu.lua` (`onActivateItem`) |

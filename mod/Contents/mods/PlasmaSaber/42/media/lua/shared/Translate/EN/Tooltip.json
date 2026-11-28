@@ -1,5 +1,5 @@
 {
-    "Tooltip_PSB_PlasmaSaber": "Lit, it cuts through almost anything. Off, it is just a metal tube.<br>Runs on a saber cell: right-click to insert or remove it.<br>To ignite it: right-click while holding it, or press the key set in Options > Mods.",
+    "Tooltip_PSB_PlasmaSaber": "Lit, it cuts through almost anything: one hit kills a zombie (sandbox option). Off, it is just a metal tube.<br>Runs on a saber cell: right-click to insert or remove it.<br>To ignite it: right-click while holding it, or press the key set in Options > Mods.",
     "Tooltip_PSB_SaberCell": "Powers the plasma saber.<br>Recharge it on the car battery charger, with a generator or grid power: 6 in-game hours for a full charge.",
     "Tooltip_PSB_NeedCell": "You need a plasma saber cell in your inventory."
 }

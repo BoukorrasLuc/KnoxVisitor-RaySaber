@@ -1,11 +1,13 @@
 {
     "Sandbox_PlasmaSaber": "Plasma Saber",
+    "Sandbox_PlasmaSaber_OneHitKill": "One lit-blade hit kills a zombie",
+    "Sandbox_PlasmaSaber_OneHitKill_tooltip": "A hit landed with the lit blade kills the zombie, whatever its health (up to 3 zombies per swing). The unlit hilt stays weak. Off: the lit blade deals its normal damage.",
     "Sandbox_PlasmaSaber_CellLifeMinutes": "Cell life (in-game minutes)",
     "Sandbox_PlasmaSaber_CellLifeMinutes_tooltip": "How many in-game minutes a full cell lasts with the blade lit, without hitting. 240 = 4 in-game hours (15 real minutes with the default day length).",
     "Sandbox_PlasmaSaber_HitCost": "Charge used per hit (%%)",
     "Sandbox_PlasmaSaber_HitCost_tooltip": "Share of the cell used by each hit landed with the blade lit. 0.5 = 200 hits per cell.",
     "Sandbox_PlasmaSaber_DamageMultiplier": "Saber damage multiplier",
-    "Sandbox_PlasmaSaber_DamageMultiplier_tooltip": "Multiplies the damage of the lit blade. 1 = normal.",
+    "Sandbox_PlasmaSaber_DamageMultiplier_tooltip": "Multiplies the damage of the lit blade. 1 = normal. With One lit-blade hit kills a zombie, it changes nothing against zombies.",
     "Sandbox_PlasmaSaber_LootMultiplier": "Saber loot multiplier",
     "Sandbox_PlasmaSaber_LootMultiplier_tooltip": "Multiplies how often the saber and its cells are found. 0 = never, 1 = normal."
 }

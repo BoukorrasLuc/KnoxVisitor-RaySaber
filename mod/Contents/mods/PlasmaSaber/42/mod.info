@@ -1,7 +1,7 @@
 name=Plasma Saber
 id=PlasmaSaber
-description=An energy saber with a plasma blade. It runs on a rechargeable cell: charge it on the vanilla car battery charger.
+description=An energy saber with a plasma blade: one hit with the lit blade kills a zombie (sandbox option). It runs on a rechargeable cell: charge it on the vanilla car battery charger.
 poster=poster.png
 icon=icon.png
-modversion=0.1.6
+modversion=0.1.7
 versionMin=42.22

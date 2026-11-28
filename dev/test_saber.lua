@@ -66,6 +66,7 @@ function instanceof(o, cls)
   if cls == "HandWeapon" then return o.weapon == true end
   if cls == "IsoPlayer" then return o.isPlayer == true end
   if cls == "IsoCarBatteryCharger" then return o.isCharger == true end
+  if cls == "IsoZombie" then return o.isZombie == true end
   return false
 end
 function instanceItem(ft) return newItem(ft, ft == "PlasmaSaber.PlasmaSaber") end
@@ -260,4 +261,92 @@ local marked = instanceItem("PlasmaSaber.SaberCell"); marked:setCurrentUses(100)
 assert(PlasmaSaber.cellCharge(marked) < 0.001, "a marked (new) cell is never converted")
 local empty = instanceItem("PlasmaSaber.SaberCell"); empty:setCurrentUses(0)
 assert(PlasmaSaber.cellCharge(empty) == 0, "empty stays empty")
+
+print("== un coup de lame allumée tue un zombie (option absente de la sauvegarde = activée)")
+-- Faux zombie : santé en float comme dans le jeu (0.0001 revient en Lua comme 0.0000999…).
+local function float(v) return (string.unpack("f", string.pack("f", v))) end
+local function Zombie(h)
+  local z = { isZombie = true, h = float(h), dead = false, sets = 0 }
+  function z:getHealth() return self.h end
+  function z:setHealth(v) self.h = float(v); self.sets = self.sets + 1 end
+  function z:isDead() return self.dead end
+  return z
+end
+local CLIENT = false
+local realIsClient = isClient
+-- Un coup comme IsoGameCharacter.Hit : événement Lua, puis dégâts réduits (≈ ×0,2) retirés de la
+-- santé, ramenée à 0 dessous ; mort par le jeu (sauf chez un joueur en multijoueur : le serveur tue).
+-- applied = false : le jeu ignore les dégâts du coup.
+local function hitZ(z, weapon, damage, applied)
+  fire("OnWeaponHitCharacter", player, z, weapon, damage)
+  if not applied or z.dead or (CLIENT and z.remote) then return end
+  z.h = float(z.h - damage * 0.2); if z.h < 0 then z.h = 0 end
+  if z.h <= 0 and not CLIENT then z.dead = true end
+end
+local function tick() fire("OnTick") end
+assert(PlasmaSaber.oneHitKill() == true, "default on")
+saber:getModData().PSB_cell = { type = "PlasmaSaber.SaberCell", charge = 1.0 }
+player.prim, player.sec = saber, saber
+PlasmaSaber.setLit(player, saber, true, false, "test")
+assert(saber:isActivated(), "lit for the test")
+for _, h in ipairs({3.8, 3.5, 1.8, 0.5}) do
+  local z = Zombie(h); hitZ(z, saber, 7.0, true); tick()
+  assert(z.dead, "lit saber kills at health " .. h)
+end
+local tiny = Zombie(3.8); hitZ(tiny, saber, 7.0 * 0.25 * 0.01, true)
+assert(tiny.dead, "even tiny damage kills")
+print("  ok : lame allumée, un coup tue (santé 3,8 / 3,5 / 1,8 / 0,5, dégâts minuscules)")
+local three = { Zombie(3.8), Zombie(2.0), Zombie(0.6) }
+for _, z in ipairs(three) do hitZ(z, saber, 8.0, true) end
+tick()
+assert(three[1].dead and three[2].dead and three[3].dead, "3 targets of one swing all die")
+print("  ok : un coup qui touche 3 zombies les tue tous les 3")
+local ig = Zombie(2.9); local igh = ig:getHealth()
+hitZ(ig, saber, 8.0, false)
+assert(ig:getHealth() < 0.001, "health lowered during the hit")
+tick()
+assert(not ig.dead and ig:getHealth() == igh, "ignored hit: health restored")
+tick(); assert(ig:getHealth() == igh, "nothing on the next tick")
+print("  ok : coup ignoré par le jeu : santé rendue à l'identique au tick suivant")
+local low = Zombie(0.00005); hitZ(low, saber, 8.0, false); tick()
+assert(low.sets == 0, "health already below the threshold is left alone")
+print("  ok : santé déjà sous 0,0001 laissée telle quelle")
+-- dernier coup qui vide la cellule : la lame s'éteint, mais ce coup-ci tue
+saber:getModData().PSB_cell.charge = 0.004
+local last = Zombie(3.8); hitZ(last, saber, 8.0, true); ticks(10)
+assert(last.dead and not saber:isActivated(), "the hit that empties the cell still kills")
+print("  ok : le coup qui vide la cellule tue quand même (puis la lame s'éteint)")
+print("== lame éteinte : dégâts faibles, le mod ne touche pas à la santé")
+local off = Zombie(3.8); hitZ(off, saber, 0.3, true); tick()
+assert(not off.dead and off.sets == 0 and math.abs(off:getHealth() - float(3.8 - 0.06)) < 1e-6, "unlit saber stays weak")
+print("  ok : sabre éteint, zombie blessé (3,8 → 3,74), santé jamais changée par le mod")
+print("== autre arme, autre cible")
+local club = { getFullType = function() return "Base.BaseballBat" end, weapon = true }
+local zc = Zombie(2.0); hitZ(zc, club, 1.0, true); tick()
+assert(not zc.dead and zc.sets == 0, "other weapon unaffected")
+saber:getModData().PSB_cell.charge = 1.0
+PlasmaSaber.setLit(player, saber, true, false, "test")
+local otherPlayer = { isPlayer = true }
+fire("OnWeaponHitCharacter", player, otherPlayer, saber, 8.0)
+print("  ok : autre arme et joueur touché : rien")
+print("== multijoueur, chez un joueur : santé rendue en attendant la mort du serveur, pas de consommation")
+CLIENT = true; isClient = function() return true end
+local charge0 = PlasmaSaber.getCharge(saber)
+local rz = Zombie(3.2); rz.remote = true
+hitZ(rz, saber, 8.0, true)
+assert(rz:getHealth() < 0.001, "client lowers its copy too")
+tick()
+assert(not rz.dead and math.abs(rz:getHealth() - float(3.2)) < 1e-6, "client: health back, the server kills")
+assert(PlasmaSaber.getCharge(saber) == charge0, "no drain on a client")
+CLIENT = false; isClient = realIsClient
+print("  ok : client : santé rendue, aucune consommation")
+print("== option désactivée : la lame allumée fait ses dégâts normaux")
+SandboxVars.PlasmaSaber.OneHitKill = false
+assert(PlasmaSaber.oneHitKill() == false, "option off")
+local nz = Zombie(3.8); hitZ(nz, saber, 7.0, true); tick()
+assert(not nz.dead and nz.sets == 0 and math.abs(nz:getHealth() - float(3.8 - 1.4)) < 1e-6, "option off: normal damage")
+assert(PlasmaSaber.getCharge(saber) < 1.0, "option off: the hit still drains")
+SandboxVars.PlasmaSaber.OneHitKill = nil
+PlasmaSaber.setLit(player, saber, false, false, "test"); player.prim, player.sec = nil, nil; ticks(10)
+print("  ok : option désactivée : 3,8 → 2,4, zombie vivant, le coup consomme toujours")
 print("ALL OK")

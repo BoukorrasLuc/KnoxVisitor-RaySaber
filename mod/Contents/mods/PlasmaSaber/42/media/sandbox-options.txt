@@ -2,6 +2,13 @@ VERSION = 1,
 /* Plasma Saber : options de partie (page « Sabre à plasma » dans les réglages de la sauvegarde).
    Lues en Lua par PlasmaSaber.sandbox("Nom", défaut) (lua/shared/PlasmaSaber/PSB_Core.lua). */
 
+/* Un coup porté avec la lame allumée tue le zombie touché, quelle que soit sa santé. La lame éteinte
+   garde ses dégâts faibles. Une partie créée avant la 0.1.7 n'a pas cette option dans sa sauvegarde :
+   elle prend la valeur par défaut. */
+option PlasmaSaber.OneHitKill {
+    page = PlasmaSaber, translation = PlasmaSaber_OneHitKill,
+    type = boolean, default = true,
+}
 /* Combien de minutes de jeu une cellule pleine tient, lame allumée, sans frapper.
    240 = 4 heures de jeu = 15 minutes réelles avec la durée de journée par défaut (1 h 30). */
 option PlasmaSaber.CellLifeMinutes {
@@ -13,7 +20,7 @@ option PlasmaSaber.HitCost {
     page = PlasmaSaber, translation = PlasmaSaber_HitCost,
     type = double, min = 0.0, max = 10.0, default = 0.5,
 }
-/* Multiplie les dégâts de la lame allumée (1 = normal). */
+/* Multiplie les dégâts de la lame allumée (1 = normal). Avec OneHitKill, sans effet contre les zombies. */
 option PlasmaSaber.DamageMultiplier {
     page = PlasmaSaber, translation = PlasmaSaber_DamageMultiplier,
     type = double, min = 0.25, max = 3.0, default = 1.0,

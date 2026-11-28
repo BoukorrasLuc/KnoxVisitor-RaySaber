@@ -10,6 +10,9 @@
 -- La charge baisse (seulement là où le jeu décide : en solo ou sur le serveur) :
 --   - chaque minute de jeu où le sabre est allumé en main (option « durée d'une cellule ») ;
 --   - à chaque coup porté avec la lame allumée (option « coût d'un coup »).
+--
+-- Un coup de lame allumée tue le zombie touché (option « Un coup de lame allumée tue un zombie »,
+-- activée par défaut ; plus bas, après la consommation).
 
 PlasmaSaber = PlasmaSaber or {}
 local PSB = PlasmaSaber
@@ -22,6 +25,8 @@ PSB.LOW_CHARGE = 0.10
 
 -- Valeurs du sabre allumé / éteint. Éteint = mêmes valeurs que le script de l'objet (PSB_Items.txt).
 -- Pour comparer : katana du jeu 8 / 8, machette 2 / 3, batte de baseball 0.8 / 1.1.
+-- Avec l'option « Un coup de lame allumée tue un zombie », les dégâts allumés ne comptent plus contre
+-- les zombies (le coup tue quels que soient les dégâts) ; ils comptent encore contre les joueurs.
 PSB.STATS = {
     on  = { min = 7.0, max = 10.0, crit = 40.0, door = 15, tree = 10,
             swing = "PSB_Swing", hit = "PSB_Hit", doorHit = "PSB_HitHard", floorHit = "PSB_Hit" },
@@ -226,15 +231,90 @@ local function everyOneMinute()
     end
 end
 
--- Chaque coup porté avec la lame allumée consomme un peu plus.
+-- ---------------------------------------------------------------- un coup de lame allumée tue un zombie
+
+-- Option « Un coup de lame allumée tue un zombie » (activée par défaut ; une ancienne partie, qui ne
+-- connaît pas l'option, prend aussi la valeur par défaut). La lame éteinte garde ses dégâts faibles.
+function PSB.oneHitKill()
+    return PSB.sandbox("OneHitKill", true) == true
+end
+
+-- Augmenter les dégâts ne suffirait pas toujours : un zombie a jusqu'à 3,8 de santé
+-- (IsoZombie.resetForReuse : « Résistants » 3,5 + jusqu'à 0,3), et le jeu réduit encore les dégâts
+-- d'un coup (IsoGameCharacter.processHitDamage, CombatManager.applyGlobalDamageReductionMultipliers).
+--
+-- À la place, au moment du coup (l'événement arrive AVANT que le jeu retire les dégâts :
+-- IsoGameCharacter.Hit), on descend la santé du zombie à presque rien. Les dégâts du jeu la font passer
+-- à zéro, et c'est le jeu lui-même qui tue le zombie, par son chemin normal
+-- (IsoGameCharacter.hitConsequences) : zombie compté dans les tués, OnZombieDead, et en multijoueur la
+-- mort décidée par le serveur puis envoyée aux joueurs. Le mod n'appelle jamais Kill : pas de double mort.
+--
+-- Si le jeu ignore les dégâts du coup (zombie invulnérable…), la santé n'a pas bougé au tick suivant :
+-- on lui rend sa santé d'avant.
+--
+-- Fait de tous les côtés : en multijoueur, l'événement arrive chez le joueur qui frappe, sur le serveur
+-- et chez les joueurs proches. Le serveur applique les dégâts et tue ; chez un joueur, le jeu ignore les
+-- dégâts d'un zombie qu'il ne contrôle pas (IsoZombie.hitConsequences) et le mod rend la santé au tick
+-- suivant, ce qui ne gêne pas : la mort envoyée par le serveur tue le zombie quelle que soit sa santé
+-- (DeadCharacterPacket.processClient → IsoGameCharacter.dieNetwork → Kill).
+PSB.KILL_HEALTH = 0.0001
+
+-- Zombies dont la santé a été descendue : zombie → santé d'avant le coup. Kahlua n'a pas next() :
+-- on tient le compte nous-mêmes.
+local doomed = {}
+local doomedCount = 0
+
+local function doom(zombie)
+    local health = zombie:getHealth()
+    if health <= PSB.KILL_HEALTH then return end -- déjà presque mort : rien à faire
+    if doomed[zombie] == nil then -- deux coups avant le tick : on garde la santé d'avant le premier
+        doomedCount = doomedCount + 1
+        doomed[zombie] = health
+    end
+    zombie:setHealth(PSB.KILL_HEALTH)
+    PSB.log(string.format("one-hit kill: health %.2f -> %.4f", health, zombie:getHealth()))
+end
+
+-- Au tick suivant, le jeu a fini d'appliquer le coup. La santé est un nombre à virgule du jeu (float) :
+-- 0.0001 revient en Lua comme 0.0000999999…, d'où la petite marge.
+local function restoreIgnored()
+    if doomedCount == 0 then return end
+    local list = {}
+    for zombie, health in pairs(doomed) do
+        table.insert(list, { zombie = zombie, health = health })
+    end
+    doomed = {}
+    doomedCount = 0
+    for _, e in ipairs(list) do
+        local zombie = e.zombie
+        if not zombie:isDead() and math.abs(zombie:getHealth() - PSB.KILL_HEALTH) < PSB.KILL_HEALTH * 0.01 then
+            zombie:setHealth(e.health)
+            if isClient() then
+                PSB.log(string.format("one-hit kill: health back to %.2f on this client, the server decides", e.health))
+            else
+                PSB.log(string.format("one-hit kill cancelled: the game ignored this hit's damage, health back to %.2f", e.health))
+            end
+        end
+    end
+end
+
+-- Chaque coup porté avec la lame allumée tue le zombie touché (option) et consomme un peu de charge.
 local function onWeaponHitCharacter(attacker, target, weapon, damage)
-    if isClient() or not PSB.isSaber(weapon) or not weapon:isActivated() then return end
+    if not PSB.isSaber(weapon) or not weapon:isActivated() then return end
+    -- D'abord le coup mortel, de tous les côtés : la consommation qui suit peut vider la cellule et
+    -- éteindre la lame, mais ce coup-ci a été porté lame allumée.
+    if PSB.oneHitKill() and instanceof(target, "IsoZombie") and not target:isDead() then
+        doom(target)
+    end
+    -- La charge ne baisse que là où le jeu décide (solo ou serveur).
+    if isClient() then return end
     local cost = (tonumber(PSB.sandbox("HitCost", 0.5)) or 0.5) / 100
     PSB.drain(attacker, weapon, cost, "hit")
 end
 
 Events.EveryOneMinute.Add(everyOneMinute)
 Events.OnWeaponHitCharacter.Add(onWeaponHitCharacter)
+Events.OnTick.Add(restoreIgnored)
 
 -- En ouvrant la partie (solo) : convertit les anciennes cellules que le personnage porte, pour que
 -- le jeu affiche leur vraie charge. Les autres sont converties quand on les insère dans le sabre, qu'on
