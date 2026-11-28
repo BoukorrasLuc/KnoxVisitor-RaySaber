@@ -47,7 +47,7 @@ l'objet, avec le préréglage *Apocalypse* et l'option du mod à 1.
 | Sabre à plasma | **prêteurs sur gages** (comptoir, étagères, réserve) | Louisville, Rosewood, Brandenburg, Muldraugh | ≈ 0,03 à 0,1 % |
 | Cellule | caisses militaires rangées dans un bureau | voir le sabre | ≈ 6 % |
 | Cellule | **usine de radios** et entrepôts radio (armoires à outils, autres meubles) | Louisville, West Point, près de l'aéroport de Louisville | ≈ 3 % |
-| Cellule | **magasins d'électronique** : petites boîtes (≈ 3 %), comptoir (≈ 1 %) | presque toutes les villes : Muldraugh (6), Louisville (6), Irvington, Ekron, Riverside, West Point… (52 magasins) | ≈ 1 à 3 % |
+| Cellule | **magasins d'électronique** : petites boîtes (≈ 3 %), comptoir (≈ 1 %) | Louisville (4), Riverside (3), Muldraugh (S Main St, au nord de la ville), West Point, Fallas Lake, Brandenburg, Ekron, près du Crossroads Mall (13 magasins) | ≈ 1 à 3 % |
 | Cellule | **entrepôts militaires** (étagères métalliques, caisses militaires) | voir le sabre | ≈ 2,5 à 3 % |
 | Cellule | **prêteurs sur gages** (comptoir, étagères, bureau, réserve) | voir le sabre | ≈ 0,2 à 1 % |
 | Cellule | **cartons, caisses et casiers des maisons** (chambres, placards, greniers, garages, remises, salons, couloirs, garde-meubles) | partout | ≈ 0,1 à 0,4 % (mais il y en a partout ; plus dans les zones pleines de zombies, selon les options) |
@@ -65,12 +65,12 @@ la partie comptent aussi : *Apocalypse* met *Armes de mêlée* (le sabre) à 0,6
 
 ![Carte du comté : 15 exemples d'endroits où chercher le sabre et la cellule, numérotés](docs/images/ou_trouver.png)
 *Exemples : les 4 magasins de BD, l'armoire à fusils du prêteur de Louisville, des entrepôts militaires, des
-prêteurs sur gages et l'usine de radios. Les magasins d'électronique (52) et les maisons, partout, ne sont
-pas marqués ; toutes les adresses sont dans le tableau dépliable plus bas.*
+prêteurs sur gages et l'usine de radios. Les 13 magasins d'électronique et les maisons ne sont pas marqués ;
+les adresses sont dans le tableau dépliable plus bas.*
 
 | Muldraugh | West Point |
 |---|---|
-| ![Plan de Muldraugh : 1 magasin de BD et 2 prêteur sur gages sur Perrine St, 3 magasin d'électronique sur Wood St](docs/images/carte_muldraugh.png) | ![Plan de West Point : 1 magasin de BD sur 6th St, 2 et 3 magasins d'électronique, 4 entrepôt radio](docs/images/carte_west_point.png) |
+| ![Plan de Muldraugh, Perrine St : 1 magasin de BD, 2 prêteur sur gages](docs/images/carte_muldraugh.png) | ![Plan de West Point : 1 magasin de BD sur 6th St, 2 magasin d'électronique sur 5th St, 3 entrepôt radio](docs/images/carte_west_point.png) |
 
 La carte du jeu (touche M) n'affiche pas de coordonnées : repère-toi à la ville et à la rue (option
 *Nom des rues* de la carte). Les coordonnées servent en mode debug (téléportation) ou à un administrateur.
@@ -100,11 +100,14 @@ La carte du jeu (touche M) n'affiche pas de coordonnées : repère-toi à la vil
 | **Usine de radios** (cellule) | Louisville | Dixie Highway (Route 31W) | 12552, 3700, 0 (usine) · 12572, 3702, 0 · 12565, 3712, 0 |
 | Entrepôt radio | West Point | | 12021, 7134, 0 |
 | Entrepôt radio | près de l'aéroport de Louisville | Terminal Dr | 15595, 2786, 0 |
-| **Magasin d'électronique** (cellule) | Muldraugh | Wood St ; Boone Road ; Dixie Highway (Route 31W) ; … | 10796, 10218, 0 · 10390, 10060, 0 · 10580, 9754, 0 · 10617, 9604, 0 · 10638, 9344, 0 · 10760, 9758, 0 |
-| Magasin d'électronique | West Point | 5th St ; Dixie Highway (Route 31W) | 11862, 6818, 0 · 11988, 7172, 0 |
+| **Magasin d'électronique** (cellule) | Muldraugh, au nord de la ville | S Main St | 10617, 9604, 0 |
+| Magasin d'électronique | West Point | 5th St | 11862, 6818, 0 |
+| Magasin d'électronique | Louisville | W Market St (Grand Ohio Mall) ; E Liberty St ; Music Hall St | 13414, 1478, 0 · 13170, 1644, 0 · 12524, 1674, 0 · 13551, 1317, 2 |
 | Magasin d'électronique | Riverside | Johannes Jr St ; E Main St | 6191, 5359, 0 · 6655, 5258, -1 · 6237, 5206, -1 |
-| Magasin d'électronique | Louisville | W Market St (Grand Ohio Mall) ; E Liberty St ; Music Hall St ; Bourbon Way | 13414, 1478, 0 · 13170, 1644, 0 · 12524, 1674, 0 · 12084, 1772, 0 |
-| Magasin d'électronique | et aussi | Irvington, Ekron, Valley Station, Brandenburg, Fallas Lake, March Ridge, Rosewood et des magasins isolés le long des routes | |
+| Magasin d'électronique | Fallas Lake | Main St | 7293, 8347, 0 |
+| Magasin d'électronique | Brandenburg | Old Ekron Road | 2015, 6392, 0 |
+| Magasin d'électronique | Ekron | Hutchins Dr | 442, 9794, 0 |
+| Magasin d'électronique | près du Crossroads Mall, au sud-est de Valley Station | | 13952, 5832, 0 |
 
 </details>
 
@@ -131,7 +134,8 @@ Où trouver les ingrédients :
 | *Pile* | magasins d'électronique (en *Boîte de piles* : 12 piles), postes de sécurité, placards |
 
 Un **magasin d'électronique** réunit presque tout : amplificateur, ampoule bleue, pièces électroniques,
-piles et cellules toutes faites. Il y en a dans presque toutes les villes (6 à Muldraugh).
+piles et cellules toutes faites. Il y en a 13 : Louisville (4), Riverside (3), Muldraugh, West Point, Fallas
+Lake, Brandenburg, Ekron et près du Crossroads Mall.
 
 ## Installer
 
