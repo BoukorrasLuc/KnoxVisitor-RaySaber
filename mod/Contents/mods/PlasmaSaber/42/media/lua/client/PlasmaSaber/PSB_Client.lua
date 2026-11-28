@@ -134,7 +134,7 @@ local function onFillInventoryMenu(playerNum, context, items)
     context:addSubMenu(opt, sub)
     for i = 0, cells:size() - 1 do
         local cell = cells:get(i)
-        local label = cell:getDisplayName() .. " (" .. PSB.percent(cell:getCurrentUsesFloat()) .. " %)"
+        local label = cell:getDisplayName() .. " (" .. PSB.percent(PSB.cellCharge(cell)) .. " %)"
         local o = sub:addOption(label, player, onInsert, saber, cell)
         o.itemForTexture = cell
     end
@@ -219,12 +219,19 @@ local function checkPlayer(player)
             PSB.log("hum volume " .. PSB.percent(factor) .. "%")
         end
     else
+        -- arrêt : stopSound(id) prévient aussi les autres joueurs en multijoueur (stopSoundByName ne
+        -- le fait pas : FMODSoundEmitter.sendStopSound n'est appelé que par stopSound) ; stopSoundByName
+        -- reste en secours, pour un son dont on n'a pas l'identifiant.
+        local id = humId[num]
         humStarts[num] = 0
         humNote[num] = nil
         humId[num], humVol[num] = nil, nil
+        if id then emitter:stopSound(id) end
         if emitter:isPlaying("PSB_Hum") then
             PSB.log("hum stop")
             emitter:stopSoundByName("PSB_Hum")
+        elseif id then
+            PSB.log("hum stop")
         end
     end
 end

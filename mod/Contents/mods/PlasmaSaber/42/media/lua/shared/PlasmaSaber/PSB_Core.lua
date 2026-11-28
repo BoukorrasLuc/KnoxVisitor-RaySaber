@@ -24,9 +24,9 @@ PSB.LOW_CHARGE = 0.10
 -- Pour comparer : katana du jeu 8 / 8, machette 2 / 3, batte de baseball 0.8 / 1.1.
 PSB.STATS = {
     on  = { min = 7.0, max = 10.0, crit = 40.0, door = 15, tree = 10,
-            swing = "PSB_Swing", hit = "PSB_Hit", doorHit = "PSB_HitHard" },
+            swing = "PSB_Swing", hit = "PSB_Hit", doorHit = "PSB_HitHard", floorHit = "PSB_Hit" },
     off = { min = 0.2, max = 0.4, crit = 5.0, door = 1, tree = 0,
-            swing = "LeadPipeSwing", hit = "LeadPipeHit", doorHit = "LeadPipeHit" },
+            swing = "LeadPipeSwing", hit = "LeadPipeHit", doorHit = "LeadPipeHit", floorHit = "LeadPipeHit" },
 }
 
 -- Lignes de test dans ~/Zomboid/console.txt, seulement quand le jeu est lancé avec -debug.
@@ -67,6 +67,41 @@ function PSB.percent(charge)
     return math.floor((charge or 0) * 100 + 0.5)
 end
 
+-- ---------------------------------------------------------------- cellules d'avant la 0.1.6
+-- Jusqu'à la 0.1.5, une cellule avait 200 utilisations ; elle en a 10 millions depuis la 0.1.6
+-- (PSB_Items.txt). Le jeu sauvegarde le nombre d'utilisations, pas le pourcentage : sans
+-- conversion, une ancienne cellule à 50 % (100 utilisations) paraîtrait vide.
+-- On la reconnaît à son petit nombre d'utilisations (1 à 200, moins de 0,002 % avec les nouvelles)
+-- et à l'absence de la marque PSB_v, que le mod met sur les cellules qu'il crée ou convertit.
+PSB.OLD_CELL_USES = 200
+
+local function isOldCell(cell)
+    local uses = cell:getCurrentUses()
+    if uses < 1 or uses > PSB.OLD_CELL_USES then return false end
+    return not (cell:hasModData() and cell:getModData().PSB_v)
+end
+
+-- Marque une cellule créée par le mod, pour ne jamais la prendre pour une ancienne.
+function PSB.markCell(cell)
+    cell:getModData().PSB_v = 2
+end
+
+-- Charge d'une cellule (l'objet), de 0 à 1, ancienne ou nouvelle.
+function PSB.cellCharge(cell)
+    if isOldCell(cell) then return cell:getCurrentUses() / PSB.OLD_CELL_USES end
+    return cell:getCurrentUsesFloat()
+end
+
+-- Convertit une ancienne cellule (ne fait rien sinon). Seulement en solo ou sur le serveur.
+function PSB.convertOldCell(cell)
+    if not isOldCell(cell) then return false end
+    local charge = PSB.cellCharge(cell)
+    cell:setCurrentUsesFloat(charge)
+    PSB.markCell(cell)
+    PSB.log("old cell converted, charge " .. PSB.percent(charge) .. "%")
+    return true
+end
+
 -- Le ou les sabres tenus en main (une seule fois s'il est tenu à deux mains).
 function PSB.handSabers(character)
     local out = {}
@@ -100,6 +135,7 @@ function PSB.applyState(saber, character)
     saber:setZombieHitSound(s.hit)
     saber:setImpactSound(s.hit)
     saber:setDoorHitSound(s.doorHit)
+    saber:setHitFloorSound(s.floorHit)
     applied[id] = key
 
     if character and not isServer() then
@@ -200,6 +236,43 @@ end
 Events.EveryOneMinute.Add(everyOneMinute)
 Events.OnWeaponHitCharacter.Add(onWeaponHitCharacter)
 
+-- En ouvrant la partie (solo) : convertit les anciennes cellules que le personnage porte, pour que
+-- le jeu affiche leur vraie charge. Les autres sont converties quand on les insère dans le sabre, qu'on
+-- les branche sur le chargeur (PSB_CellActions.lua) ou que la case de leur chargeur est chargée (plus bas).
+local function onGameStart()
+    if isClient() then return end
+    for _, player in ipairs(playersToCheck()) do
+        local cells = player:getInventory():getAllTypeRecurse(PSB.CELL)
+        for i = 0, cells:size() - 1 do PSB.convertOldCell(cells:get(i)) end
+    end
+end
+
+Events.OnGameStart.Add(onGameStart)
+
+-- Une ancienne cellule déjà posée sur un chargeur allumé : le jeu la rechargerait dès sa première mise à
+-- jour (elle dépasserait vite 200 utilisations et ne serait plus reconnue). On la convertit quand sa case
+-- est chargée : le jeu prévient le Lua (LoadGridsquare) après avoir remis les objets de la case dans le
+-- monde, avant leur première mise à jour (IsoChunk.doLoadGridsquare, 42.22.2). Le chargeur est rangé
+-- dans les « objets spéciaux » de sa case (AddSpecialObject, gardé par IsoGridSquare.save / load) :
+-- on ne regarde que cette petite liste, vide sur presque toutes les cases.
+-- Les cellules branchées depuis la 0.1.6 portent la marque PSB_v et ne sont jamais converties.
+local function onLoadGridsquare(square)
+    if isClient() then return end
+    local specials = square:getSpecialObjects()
+    if not specials or specials:isEmpty() then return end
+    for i = 0, specials:size() - 1 do
+        local obj = specials:get(i)
+        if instanceof(obj, "IsoCarBatteryCharger") then
+            local battery = obj:getBattery()
+            if battery and battery:getFullType() == PSB.CELL then
+                PSB.convertOldCell(battery)
+            end
+        end
+    end
+end
+
+Events.LoadGridsquare.Add(onLoadGridsquare)
+
 -- ---------------------------------------------------------------- recettes
 
 PlasmaSaberRecipes = PlasmaSaberRecipes or {}
@@ -211,6 +284,7 @@ function PlasmaSaberRecipes.OnCreateCell(craftRecipeData, character)
         local item = items:get(i)
         if item and item:getFullType() == PSB.CELL then
             item:setCurrentUsesFloat(0.25)
+            PSB.markCell(item)
             PSB.log("crafted cell set to 25%")
             if isServer() and character then syncItemFields(character, item) end
         end

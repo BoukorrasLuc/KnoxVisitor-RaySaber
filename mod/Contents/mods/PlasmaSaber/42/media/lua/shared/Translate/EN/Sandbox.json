@@ -1,7 +1,7 @@
 {
     "Sandbox_PlasmaSaber": "Plasma Saber",
     "Sandbox_PlasmaSaber_CellLifeMinutes": "Cell life (in-game minutes)",
-    "Sandbox_PlasmaSaber_CellLifeMinutes_tooltip": "How many in-game minutes a full cell lasts with the blade lit, without hitting. 240 = 4 in-game hours (10 real minutes with the default day length).",
+    "Sandbox_PlasmaSaber_CellLifeMinutes_tooltip": "How many in-game minutes a full cell lasts with the blade lit, without hitting. 240 = 4 in-game hours (15 real minutes with the default day length).",
     "Sandbox_PlasmaSaber_HitCost": "Charge used per hit (%%)",
     "Sandbox_PlasmaSaber_HitCost_tooltip": "Share of the cell used by each hit landed with the blade lit. 0.5 = 200 hits per cell.",
     "Sandbox_PlasmaSaber_DamageMultiplier": "Saber damage multiplier",

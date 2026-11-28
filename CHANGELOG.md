@@ -2,6 +2,47 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.1.6 — 2026-11-28
+
+Corrections trouvées en relisant le code du jeu pour le README (aucune n'avait été vue en jeu).
+
+- **Chargeur de batterie** : la cellule se recharge enfin. Le chargeur du jeu ajoute un peu de charge à
+  chaque image puis arrondit au nombre entier d'« utilisations » inférieur ; avec 200 utilisations, chaque
+  ajout tombait à zéro et la cellule ne se rechargeait jamais tant que le joueur restait à côté. La cellule
+  a maintenant 10 millions d'utilisations (UseDelta 0.005 → 0.0000001) : 6 heures de jeu de 0 à 100 %,
+  comme le promettaient la description du mod et la page Workshop.
+- **Anciennes cellules** : le jeu sauvegarde le nombre d'utilisations, pas le pourcentage. Une cellule
+  d'avant la 0.1.6 (1 à 200 utilisations) garde sa charge : elle est convertie quand on l'insère dans le
+  sabre, quand on la branche sur le chargeur, quand la case d'un chargeur où elle est déjà posée est
+  chargée par le jeu (avant que le chargeur ne la touche), ou (en solo) si le personnage la porte à
+  l'ouverture de la partie. Les cellules que le mod crée portent une marque pour ne jamais être prises pour des anciennes.
+  Une cellule déjà dans un sabre n'est pas concernée (sa charge est gardée en pourcentage).
+- **Laboratoires** : le sabre et la cellule y apparaissent vraiment (liste TestingLab, environ 0,4 % et
+  3 % par meuble avec le préréglage Apocalypse). La liste LaboratoryLockers, utilisée jusqu'ici, n'est
+  tirée par aucune pièce du jeu.
+- **Multijoueur** : le bourdonnement est arrêté par son identifiant, ce qui prévient aussi les autres
+  joueurs (l'arrêt par nom ne leur était pas envoyé).
+- Son d'un coup porté à un zombie au sol : celui de la lame quand elle est allumée (avant : tuyau en plomb).
+- Clé KnockdownMod retirée du sabre (obsolète et sans effet).
+- Textes : l'info-bulle de l'option « Durée d'une cellule » dit 15 minutes réelles (et non 10) pour
+  240 minutes de jeu ; l'info-bulle de la cellule donne la durée de charge ; la page Workshop ne répète plus
+  le « Mod ID », que le jeu ajoute lui-même, et cite tous les lieux des cellules, la réparation avec un
+  autre sabre et le secteur « dans un bâtiment ».
+- README : laboratoires sur la carte et dans les adresses, chargeur, anciennes cellules ; relu par un agent
+  indépendant, dont les remarques sont corrigées (dont l'ancienne cellule déjà posée sur un chargeur).
+
+Tests :
+- ✅ banc d'essai hors jeu (dev/test_saber.lua, ALL OK) : la cellule lit son UseDelta dans le vrai script ;
+  chargeur simulé image par image (60 images/s, journée de 1 h 30) : en une heure depuis 25 %, l'ancienne
+  cellule reste à 25 %, la nouvelle monte à 41,60 % (attendu 41,67 %) ; ancienne cellule à 50 % lue,
+  insérée et ressortie à 50 % ; conversion à l'ouverture de la partie (75 %) et au branchement sur le
+  chargeur (20 %), puis marquée ; ancienne cellule déjà sur un chargeur convertie au chargement de sa case
+  (60 %), une cellule déjà convertie n'y est pas retouchée ; une cellule marquée n'est jamais convertie ; bourdonnement arrêté par son identifiant ;
+  son du coup au sol allumé / éteint
+- ⏳ en jeu : recharge sur le chargeur (regarder la charge dans « Retirer la batterie (x %) » au bout d'une
+  heure de jeu : environ +17 %), une ancienne cellule de la partie de test, butin des laboratoires,
+  et ce qui restait de la 0.1.5 (volume du bourdonnement, réglage dans Options > Mods)
+
 ## 0.1.5 — 2026-11-27
 
 Suite à l'écoute de la démo de la 0.1.4 : « beaucoup trop fort encore ».

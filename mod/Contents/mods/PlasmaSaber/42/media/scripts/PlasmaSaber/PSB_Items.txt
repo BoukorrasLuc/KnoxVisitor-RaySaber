@@ -9,10 +9,10 @@
 
     2. La cellule (PlasmaSaber.SaberCell) : un objet qui se vide, comme la batterie de voiture.
        Le tag base:carbattery suffit pour que le CHARGEUR DE BATTERIE du jeu l'accepte
-       (menu « Connecter une batterie de voiture ») : le jeu la recharge en 6 heures de jeu environ,
-       s'il y a du courant (générateur ou secteur). Vérifié dans le jeu 42.21 :
-       ISWorldObjectContextMenu.handleCarBatteryCharger liste les objets avec ce tag, et
-       IsoCarBatteryCharger recharge n'importe quel objet « drainable ».
+       (menu « Connecter une batterie de voiture ») : le jeu la recharge en 6 heures de jeu
+       (de 0 à 100 %), s'il y a du courant (générateur, ou secteur dans une pièce d'un bâtiment).
+       Vérifié dans le jeu 42.22.2 : ISWorldObjectContextMenu.handleCarBatteryCharger liste les objets
+       avec ce tag, et IsoCarBatteryCharger.update recharge n'importe quel objet « drainable ».
 */
 module PlasmaSaber
 {
@@ -45,7 +45,6 @@ module PlasmaSaber
         SwingAmountBeforeImpact = 0.02,
         WeaponLength = 0.45,
         KnockBackOnNoDeath = true,
-        KnockdownMod = 0.0,
         PushBackMod = 0.4,
         DamageCategory = Slash,
         DamageMakeHole = true,
@@ -83,7 +82,15 @@ module PlasmaSaber
         Tags = base:ignorezombiedensity;base:hasmetal,
     }
 
-    /* 200 utilisations (UseDelta 0.005). La charge est gardée dans le sabre quand on l'insère. */
+    /* 10 millions d'utilisations (UseDelta 0.0000001), pour que le chargeur du jeu marche.
+       Le chargeur ajoute un peu de charge à chaque image, arrondie à l'utilisation entière inférieure
+       (IsoCarBatteryCharger.update). À 60 images par seconde, avec la journée par défaut (1 h 30),
+       un ajout vaut 0,0012 % de charge : 0,0025 utilisation sur 200 (UseDelta 0.005, jusqu'à la 0.1.5),
+       arrondie à zéro : la cellule ne se rechargeait pas tant que la zone restait chargée (seulement
+       d'un coup, au retour du joueur après une absence) ; 123 utilisations sur 10 millions.
+       (La batterie de voiture du jeu en a 100 000 : 1,2 par image, trop juste au-dessus de 60 images.)
+       Les cellules d'avant la 0.1.6 sont converties par le Lua (PlasmaSaber.cellCharge).
+       La charge est gardée dans le sabre quand on l'insère. */
     item SaberCell
     {
         DisplayCategory = Electronics,
@@ -91,7 +98,7 @@ module PlasmaSaber
         Weight = 0.4,
         Icon = PSB_SaberCell,
         Tooltip = Tooltip_PSB_SaberCell,
-        UseDelta = 0.005,
+        UseDelta = 0.0000001,
         UseWhileEquipped = false,
         cantBeConsolided = true,
         KeepOnDeplete = true,

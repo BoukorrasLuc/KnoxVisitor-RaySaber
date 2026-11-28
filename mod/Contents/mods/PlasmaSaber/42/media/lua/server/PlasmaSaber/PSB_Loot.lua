@@ -2,6 +2,9 @@
 -- Chaque ligne : { poids, "NomDeLaListe" }. Plus le poids est grand, plus l'objet est fréquent.
 -- Pour comparer : dans "PawnShopGunsSpecial", les armes du jeu ont un poids de 1 à 10.
 -- Le sabre trouvé n'a pas de cellule : il faut en trouver ou en fabriquer une.
+-- Laboratoires : TestingLab est la liste tirée par les pièces « laboratory » (bureaux et autres
+-- meubles). Jusqu'à la 0.1.5, le mod utilisait LaboratoryLockers, une liste qu'aucune pièce ne tire
+-- en 42.22.2 (Distributions.lua) : rien n'apparaissait dans les laboratoires.
 --
 -- L'option de partie « butin » multiplie tous ces poids (0 = jamais, 1 = normal, 5 = très fréquent).
 -- Les listes sont remplies au chargement du jeu, avant que les options de la sauvegarde soient
@@ -12,13 +15,13 @@ require "PlasmaSaber/PSB_Core"
 
 local LOOT = {
     ["PlasmaSaber.PlasmaSaber"] = {
-        { 0.5, "LaboratoryLockers" },      -- casiers des laboratoires
+        { 0.5, "TestingLab" },             -- bureaux et meubles des laboratoires
         { 0.3, "ArmyStorageElectronics" }, -- électronique de l'armée
         { 0.5, "PawnShopGunsSpecial" },    -- prêteurs sur gages
         { 0.2, "ComicStoreCounter" },      -- comptoir des magasins de BD (« une réplique », paraît-il)
     },
     ["PlasmaSaber.SaberCell"] = {
-        { 3, "LaboratoryLockers" },
+        { 3, "TestingLab" },
         { 2, "ArmyStorageElectronics" },
         { 1, "CrateElectronics" },
         { 1, "ElectronicStoreMisc" },

@@ -7,6 +7,8 @@
 -- Le sabre et la cellule doivent être dans l'inventaire principal (le menu les y met d'abord).
 
 require "TimedActions/ISBaseTimedAction"
+require "TimedActions/ISConnectCarBatteryToChargerAction"
+require "PlasmaSaber/PSB_Core"
 
 local function findItem(character, item)
     if not item then return nil end
@@ -53,7 +55,7 @@ function PSB_InsertCellAction:complete()
     local cell = findItem(self.character, self.cell)
     if not saber or not cell or PlasmaSaber.hasCell(saber) then return false end
     local inv = self.character:getInventory()
-    saber:getModData().PSB_cell = { type = cell:getFullType(), charge = cell:getCurrentUsesFloat() }
+    saber:getModData().PSB_cell = { type = cell:getFullType(), charge = PlasmaSaber.cellCharge(cell) }
     inv:Remove(cell)
     sendRemoveItemFromContainer(inv, cell)
     syncItemModData(self.character, saber)
@@ -117,6 +119,7 @@ function PSB_RemoveCellAction:complete()
     local charge = math.max(0, math.min(1, tonumber(data.charge) or 0))
     if cell then
         cell:setCurrentUsesFloat(charge)
+        PlasmaSaber.markCell(cell)
         local inv = self.character:getInventory()
         inv:AddItem(cell)
         sendAddItemToContainer(inv, cell)
@@ -139,4 +142,22 @@ function PSB_RemoveCellAction:new(character, saber)
     o.stopOnRun = true
     o.maxTime = o:getDuration()
     return o
+end
+
+-- ---------------------------------------------------------------- chargeur du jeu
+-- Une cellule d'avant la 0.1.6 branchée sur le chargeur : on la convertit d'abord, sinon elle
+-- repartirait de presque 0 %. Puis on la marque : une cellule branchée depuis la 0.1.6 n'est jamais
+-- prise pour une ancienne quand sa case est rechargée (PSB_Core.lua, LoadGridsquare).
+-- On enveloppe l'action du jeu (ISConnectCarBatteryToChargerAction) sans rien changer d'autre :
+-- complete() est appelé là où le jeu décide (solo ou serveur).
+local vanillaConnectComplete = ISConnectCarBatteryToChargerAction.complete
+
+function ISConnectCarBatteryToChargerAction:complete()
+    local battery = self.battery
+    if battery and battery:getFullType() == PlasmaSaber.CELL and self.charger and not self.charger:getBattery() then
+        PlasmaSaber.convertOldCell(battery)
+        PlasmaSaber.markCell(battery)
+        PlasmaSaber.log("cell on charger, charge " .. PlasmaSaber.percent(battery:getCurrentUsesFloat()) .. "%")
+    end
+    return vanillaConnectComplete(self)
 end

@@ -3,7 +3,7 @@ VERSION = 1,
    Lues en Lua par PlasmaSaber.sandbox("Nom", défaut) (lua/shared/PlasmaSaber/PSB_Core.lua). */
 
 /* Combien de minutes de jeu une cellule pleine tient, lame allumée, sans frapper.
-   240 = 4 heures de jeu = 10 minutes réelles avec la durée de journée par défaut. */
+   240 = 4 heures de jeu = 15 minutes réelles avec la durée de journée par défaut (1 h 30). */
 option PlasmaSaber.CellLifeMinutes {
     page = PlasmaSaber, translation = PlasmaSaber_CellLifeMinutes,
     type = integer, min = 10, max = 10000, default = 240,

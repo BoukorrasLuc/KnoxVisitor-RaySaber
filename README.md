@@ -4,16 +4,14 @@
 
 Un sabre à lame de plasma, façon chevalier de l'espace. Allumé, il tranche presque tout et éclaire
 autour de toi ; éteint, ce n'est qu'une poignée en métal. Il fonctionne avec une **cellule** qu'on
-insère dans la poignée et qu'on recharge (en principe) sur le **chargeur de batterie** du jeu.
+insère dans la poignée et qu'on recharge sur le **chargeur de batterie** du jeu.
 
-Version **0.1.5** · jeu **42.22.2** · solo (multijoueur : **non testé**).
+Version **0.1.6** · jeu **42.22.2** · solo (multijoueur : **non testé**).
 L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
-> ⚠️ **À savoir avant de jouer** (détails dans [Limites connues](#limites-connues)) :
-> d'après le code du jeu, le chargeur de batterie **ne recharge pas** la cellule tant que tu restes à côté
-> (pas encore vérifié en jeu),
-> et le sabre comme la cellule **n'apparaissent jamais dans les laboratoires**, contrairement à ce qui était
-> prévu. Corrections proposées pour la version 0.1.6.
+> **Nouveau en 0.1.6** : la cellule se recharge vraiment sur le chargeur (6 heures de jeu pour une charge
+> complète), et le sabre comme la cellule se trouvent aussi dans les **laboratoires**. Les cellules des
+> versions précédentes gardent leur charge. ⏳ Pas encore vérifié en jeu.
 
 ## Aperçu
 
@@ -42,19 +40,20 @@ l'objet, avec le préréglage *Apocalypse* et l'option du mod à 1.
 |---|---|---|---|
 | Sabre à plasma | **comptoir des magasins de BD** (un par magasin) | Muldraugh, West Point, Louisville, loin au sud-ouest d'Irvington | ≈ 0,5 % |
 | Sabre à plasma | caisses militaires rangées dans un bureau | rares, surtout autour des bases militaires ⏳ | ≈ 0,7 % |
-| Sabre à plasma | **entrepôts militaires** (étagères métalliques, caisses militaires) | Knox Boundary Camp (au nord-ouest de Valley Station), au nord et au nord-est de Valley Station, au nord-ouest de Brandenburg, à l'ouest et au sud-est d'Echo Creek, Louisville | ≈ 0,3 % |
+| Sabre à plasma | **entrepôts militaires** (étagères métalliques, caisses militaires) | Knox Boundary Camp (au nord-ouest de Valley Station), au nord et au nord-est de Valley Station, au nord-ouest de Brandenburg, à l'ouest et loin au sud-est d'Echo Creek, Louisville | ≈ 0,3 % |
 | Sabre à plasma | armoire à fusils du bureau du prêteur sur gages (près du Havisham Hotel), seulement si c'est le bon modèle d'armoire | Louisville | ≈ 1,2 % |
 | Sabre à plasma | **prêteurs sur gages** (comptoir, étagères, réserve) | Louisville, Rosewood, Brandenburg, Muldraugh | ≈ 0,03 à 0,1 % |
+| Sabre à plasma | **laboratoires** (bureaux et autres meubles) | 13 bâtiments en tout : Louisville (5), près de l'aéroport de Louisville, Riverside, Fallas Lake, Rosewood, West Point (sous-sol), à l'est d'Irvington, et loin au sud-est d'Echo Creek un bâtiment avec un complexe souterrain | ≈ 0,4 % |
 | Cellule | caisses militaires rangées dans un bureau | voir le sabre | ≈ 6 % |
+| Cellule | **laboratoires** (bureaux et autres meubles) | voir le sabre | ≈ 3 % |
 | Cellule | **usine de radios** et entrepôts radio (armoires à outils, autres meubles) | Louisville, West Point, près de l'aéroport de Louisville | ≈ 3 % |
 | Cellule | **magasins d'électronique** : petites boîtes (≈ 3 %), comptoir (≈ 1 %) | Louisville (4), Riverside (3), Muldraugh (S Main St, au nord de la ville), West Point, Fallas Lake, Brandenburg, Ekron, près du Crossroads Mall (13 magasins) | ≈ 1 à 3 % |
 | Cellule | **entrepôts militaires** (étagères métalliques, caisses militaires) | voir le sabre | ≈ 2,5 à 3 % |
 | Cellule | **prêteurs sur gages** (comptoir, étagères, bureau, réserve) | voir le sabre | ≈ 0,2 à 1 % |
 | Cellule | **cartons, caisses et casiers des maisons** (chambres, placards, greniers, garages, remises, salons, couloirs, garde-meubles) | partout | ≈ 0,1 à 0,4 % (mais il y en a partout ; plus dans les zones pleines de zombies, selon les options) |
 
-⚠️ **Laboratoires : jamais** (liste `LaboratoryLockers` tirée par aucune pièce). Le mod devait aussi mettre
-le sabre et la cellule dans les laboratoires, mais ce butin n'apparaît jamais en 42.22.2. À corriger en 0.1.6
-(voir [Limites connues](#limites-connues)).
+Laboratoires : depuis la 0.1.6 (avant, rien n'y apparaissait, par erreur). Un laboratoire compte beaucoup
+de meubles, donc beaucoup d'essais.
 
 Une cellule trouvée hors d'un magasin n'est pas forcément pleine : le jeu lui donne parfois une charge au
 hasard (4 fois sur 10). En magasin, elle est pleine.
@@ -63,14 +62,15 @@ L'option de partie **Multiplicateur de butin du sabre** (0 à 5, 1 par défaut) 
 à peu près autant de fois plus fréquents ; à 0, ils n'apparaissent pas. Les réglages de rareté du butin de
 la partie comptent aussi : *Apocalypse* met *Armes de mêlée* (le sabre) à 0,6 et *Autres* (la cellule) à 0,8.
 
-![Carte du comté : 15 exemples d'endroits où chercher le sabre et la cellule, numérotés](docs/images/ou_trouver.png)
+![Carte du comté : 19 exemples d'endroits où chercher le sabre et la cellule, numérotés](docs/images/ou_trouver.png)
 *Exemples : les 4 magasins de BD, l'armoire à fusils du prêteur de Louisville, des entrepôts militaires, des
-prêteurs sur gages et l'usine de radios. Les 13 magasins d'électronique et les maisons ne sont pas marqués ;
-les adresses sont dans le tableau dépliable plus bas.*
+prêteurs sur gages, l'usine de radios et des laboratoires (celui de West Point est sur le plan de la ville).
+Les 13 magasins d'électronique et les maisons ne sont pas marqués ; les adresses sont dans le tableau dépliable
+plus bas.*
 
 | Muldraugh | West Point |
 |---|---|
-| ![Plan de Muldraugh, Perrine St : 1 magasin de BD, 2 prêteur sur gages](docs/images/carte_muldraugh.png) | ![Plan de West Point : 1 magasin de BD sur 6th St, 2 magasin d'électronique sur 5th St, 3 entrepôt radio](docs/images/carte_west_point.png) |
+| ![Plan de Muldraugh, Perrine St : 1 magasin de BD, 2 prêteur sur gages](docs/images/carte_muldraugh.png) | ![Plan de West Point : 1 magasin de BD sur 6th St, 2 magasin d'électronique sur 5th St, 3 entrepôt radio, 4 laboratoire en sous-sol sur 6th St](docs/images/carte_west_point.png) |
 
 La carte du jeu (touche M) n'affiche pas de coordonnées : repère-toi à la ville et à la rue (option
 *Nom des rues* de la carte). Les coordonnées servent en mode debug (téléportation) ou à un administrateur.
@@ -92,7 +92,7 @@ La carte du jeu (touche M) n'affiche pas de coordonnées : repère-toi à la vil
 | Entrepôt militaire | au nord-est de Valley Station | Smuggler's Road ; Holly Road ; Ashville Road | 14542, 4013, 0 · 15588, 3911, 0 · 15628, 3920, 0 · 15650, 3944, 2 |
 | Entrepôt militaire | au nord-ouest de Brandenburg | KY-60 | 1504, 5524, 0 · 1515, 5532, 0 · 1516, 5622, 2 |
 | Entrepôt militaire | à l'ouest d'Echo Creek | | 2618, 10928, 0 |
-| Entrepôt militaire (sous-sol) | au sud-est d'Echo Creek | | 5546, 12468, -16 |
+| Entrepôt militaire (sous-sol) | loin au sud-est d'Echo Creek | | 5546, 12468, -16 |
 | **Prêteur sur gages** (sabre, cellule) | Muldraugh | Perrine St | 10762, 10336, 0 |
 | Prêteur sur gages | Louisville | 2nd St ; Load Haul St ; Scholars Lane ; Waverly St | 12373, 1469, 0 · 12323, 1330, 0 · 12489, 1384, 0 · 13122, 2975, 0 |
 | Prêteur sur gages | Rosewood | Frederick Lane ; Rosewood Road | 8059, 11598, 0 · 8248, 11866, 0 |
@@ -108,6 +108,15 @@ La carte du jeu (touche M) n'affiche pas de coordonnées : repère-toi à la vil
 | Magasin d'électronique | Brandenburg | Old Ekron Road | 2015, 6392, 0 |
 | Magasin d'électronique | Ekron | Hutchins Dr | 442, 9794, 0 |
 | Magasin d'électronique | près du Crossroads Mall, au sud-est de Valley Station | | 13952, 5832, 0 |
+| **Laboratoire** (sabre, cellule) | Louisville | Dancer St (près du Grand Ohio Mall) ; 2nd St ; W Liberty St ; Geoffrey R. Rogers St | 13593, 1706, 3 · 12421, 1755, 0 · 12545, 1637, 0 · 12380, 2290, 1 |
+| Laboratoire | Louisville, près de l'hôpital St. Peregrin (à l'ouest de l'usine de radios) | | 12401, 3700, 0 |
+| Laboratoire | près de l'aéroport de Louisville | Midfield Access Road | 15397, 3142, 0 |
+| Laboratoire | West Point (sous-sol) | 6th St | 11801, 6804, -1 |
+| Laboratoire | Riverside | Idrone Lane | 6489, 5452, 2 |
+| Laboratoire | Fallas Lake | Victoria St | 7148, 8221, 1 |
+| Laboratoire | Rosewood | Frederick Lane | 8362, 11614, 0 |
+| Laboratoire | à l'est d'Irvington | | 3802, 14694, 0 |
+| Laboratoire | loin au sud-est d'Echo Creek : bâtiment en surface et complexe souterrain | | 5547, 12473, 0 · 5569, 12433, -17 |
 
 </details>
 
@@ -156,6 +165,10 @@ d'emploi `LISEZ-MOI.txt`).
 - **Autres mods** : testé avec le Retro Ray Gun (même auteur), sans conflit. Le mod ajoute des objets aux
   listes de butin du jeu sans en retirer, et passe la main au jeu pour tous les autres objets du menu
   *Allumer / Éteindre*.
+- **Ce que le mod change dans le jeu de base** : aucun fichier remplacé. Deux fonctions du jeu sont
+  enveloppées, et rappellent toujours la version du jeu : `ISInventoryPaneContextMenu.onActivateItem` (menu
+  *Allumer / Éteindre*, seulement pour le sabre) et `ISConnectCarBatteryToChargerAction:complete` (brancher
+  une batterie sur le chargeur : le mod convertit d'abord une ancienne cellule).
 
 ## Langues
 
@@ -187,9 +200,13 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
       (seules les cellules pas pleines sont proposées), puis *Allumer* ;
    5. pour la reprendre : *Chargeur de batterie* > *Retirer la batterie*.
 
-   ⚠️ D'après le code du jeu, la charge de la cellule **ne monte pas tant que tu restes à côté** ; elle
-   pourrait monter d'un coup quand tu reviens après une longue absence (voir [Limites connues](#limites-connues)).
-   Rien de cela n'est encore vérifié en jeu.
+   La charge monte de **1/6 par heure de jeu** (environ 17 %) : 6 heures de jeu de 0 à 100 % (22 minutes
+   réelles avec la journée par défaut), 4 h 30 pour une cellule fabriquée, qui sort à 25 %. Tu peux
+   rester à côté ou partir : les heures passées loin comptent aussi, s'il y a encore du courant à ton retour
+   (sinon le chargeur s'éteint et ces heures ne comptent pas) (⏳ pas encore vérifié en jeu). Une cellule
+   d'une version précédente du mod garde sa charge : le mod la convertit quand tu l'insères dans le sabre,
+   quand tu la branches sur le chargeur, quand la zone du chargeur où elle est déjà posée se charge, ou, en
+   solo, quand tu la portes en ouvrant la partie.
 7. **Réparer** : clic droit sur le sabre abîmé > *Réparer Sabre à plasma* > 3 *Pièces électroniques* ou
    1 *Sabre à plasma*, avec Électricité 4. La réparation peut rater (l'info-bulle donne la chance de succès).
    Réparer avec un autre sabre **détruit** ce sabre, et la cellule qui est dedans : retire-la d'abord. Un sabre
@@ -202,7 +219,7 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
 | Dégâts aux portes / aux arbres | 1 / 0 | 15 / 10 | 8 / 1 |
 | Dégâts des coups critiques | × 4 | × 4 | × 6 |
 | Solidité | 20, s'use 1 coup sur 40 | 20, s'use 1 coup sur 40 | 10, s'use 1 coup sur 15 |
-| Sons | ceux du tuyau en plomb | mouvement et coups : sons de lame du mod (le reste : tuyau en plomb) | |
+| Sons | ceux du tuyau en plomb | mouvement, coups, coups au sol : sons de lame du mod (le reste : tuyau en plomb) | |
 | Lumière | non | oui, rayon 5 | |
 
 Dans les deux états : arme à deux mains (*Armes tranchantes longues*), jusqu'à 3 cibles par coup, poids 1,2,
@@ -233,7 +250,8 @@ la lame est allumée ou non.
   `ISInventoryPaneContextMenu.onActivateItem`, `IsoGameCharacter$TorchInfo`, 42.22.2 ; lumière vérifiée en
   jeu, v0.1.3).
 - **Modèle, dégâts, sons.** `applyState` (`PSB_Core.lua`) change le modèle 3D (`setWeaponSprite` : poignée
-  seule ou poignée + lame), les dégâts, le critique, les dégâts aux portes et aux arbres et les sons de coup.
+  seule ou poignée + lame), les dégâts, le critique, les dégâts aux portes et aux arbres et les sons de coup
+  (y compris le coup porté à un zombie au sol, depuis la 0.1.6).
   Le modèle et l'état allumé sont sauvegardés (vérifié : `HandWeapon.save`, `InventoryItem.save` ; vérifié en
   jeu, v0.1.2 : une partie quittée sabre allumé le retrouve allumé).
 - **Prise en main.** Le modèle est construit dans le repère du katana du jeu (`Katana.x`) et reprend ses
@@ -247,17 +265,34 @@ la lame est allumée ou non.
   retire 0,5 %. Vérifié en jeu, v0.1.1 et v0.1.2.
 - **Chargeur de batterie.** Son menu propose les objets qui ont le tag `base:carbattery` et ne sont pas
   pleins : la cellule a ce tag. À chaque image, `IsoCarBatteryCharger.update` calcule la nouvelle charge
-  (1/6 par heure de jeu, depuis sa dernière mise à jour) puis l'arrondit **vers le bas** en nombre
-  d'« utilisations ». La cellule n'en a que 200 : à 60 images/s avec la journée de 1 h 30, le gain d'une image
-  vaut environ 0,0025 utilisation et l'arrondi le ramène à 0. Une batterie de voiture (100 000 utilisations)
-  se charge, elle, jusqu'à environ 74 images/s. L'heure de la dernière mise à jour est sauvegardée : si la
-  zone du chargeur cesse d'être chargée (joueur parti loin), toutes les heures d'absence pourraient compter
-  d'un coup au retour, environ +17 % par heure, s'il y a du courant (vérifié : bytecode de
-  `IsoCarBatteryCharger.update`, `save` et `load`, 42.22.2 ; simulation ; ⏳ rien de cela n'est testé en jeu).
+  (1/6 par heure de jeu, depuis sa dernière mise à jour) puis l'arrondit **vers le bas** en nombre entier
+  d'« utilisations » (au plus 1 / `UseDelta`). Jusqu'à la 0.1.5, la cellule n'en avait que 200 : à 60
+  images/s avec la journée de 1 h 30, le gain d'une image valait 0,0025 utilisation, ramené à 0 par
+  l'arrondi : la cellule ne se rechargeait pas tant que le joueur restait à côté. Depuis la 0.1.6 elle en
+  a 10 millions (`UseDelta = 0.0000001`) : 123 utilisations par image, l'arrondi ne coûte presque rien (le banc d'essai
+  simule une heure de charge depuis 25 % : 41,60 % au lieu de 41,67 %). Une batterie de voiture du jeu
+  (100 000 utilisations) ne se charge, elle, que jusqu'à environ 74 images/s. L'heure de la dernière mise à
+  jour est sauvegardée : les heures passées loin du chargeur (zone plus chargée par le jeu) comptent au
+  retour, s'il y a encore du courant à ce moment ; sinon le chargeur s'éteint et ces heures sont perdues
+  (vérifié : bytecode de `IsoCarBatteryCharger.update`, `save` et `load`, 42.22.2 ; ⏳ pas encore testé en
+  jeu).
+- **Cellules d'avant la 0.1.6.** Le jeu sauvegarde le nombre d'utilisations d'un objet, pas son
+  pourcentage (vérifié : `InventoryItem.save`, `DrainableComboItem.getCurrentUsesFloat`, 42.22.2) : une
+  ancienne cellule à 50 % (100 utilisations sur 200) paraîtrait vide. Le mod la reconnaît (1 à 200
+  utilisations, sans la marque `PSB_v` qu'il met sur les cellules qu'il crée) et lui rend sa charge quand on
+  l'insère, quand on la branche sur le chargeur (il enveloppe `ISConnectCarBatteryToChargerAction:complete`,
+  et marque la cellule), quand la case d'un chargeur où elle est déjà posée est chargée (`LoadGridsquare`,
+  que le jeu déclenche après avoir remis les objets de la case dans le monde et avant leur première mise à
+  jour : `IsoChunk.doLoadGridsquare` ; le chargeur est dans les « objets spéciaux » de la case, gardés par
+  `IsoGridSquare.save` et `load`), ou, en solo, quand le personnage la porte à l'ouverture de la partie
+  (`OnGameStart`). Vérifié par le banc d'essai ; ⏳ pas en jeu.
 - **Bourdonnement.** Le son `PSB_Hum` a `loop = true` : il boucle tout seul, même si c'est un fichier
   `.wav` (vérifié : `GameSoundScript.Load`, `FMODSoundEmitter$FileSound.tick` ; vérifié en jeu, v0.1.2). Son
   volume est réglé par `emitter:setVolume(id, v)`, qui ne vaut que pour ce joueur (vérifié :
-  `FMODSoundEmitter.setVolume`, `FMODSoundEmitter$Sound.getVolume`).
+  `FMODSoundEmitter.setVolume`, `FMODSoundEmitter$Sound.getVolume`). Depuis la 0.1.6, il est arrêté par
+  son identifiant (`emitter:stopSound(id)`), qui prévient aussi les autres joueurs en multijoueur ; l'arrêt
+  par nom ne le fait pas (vérifié : `FMODSoundEmitter.stopSound`, `sendStopSound`, 42.22.2 ; ⏳ multijoueur
+  pas testé).
 - **Triche « Invisible » du mode debug.** Elle coupe tous les sons du personnage :
   `CharacterSoundEmitter.playSound` renvoie 0 pour un personnage invisible. Le mod le détecte et l'écrit dans
   le journal. Pour tester les sons, décocher Invisible (God Mode suffit pour ne pas mourir).
@@ -267,7 +302,8 @@ la lame est allumée ou non.
   séparément : un poids *p* donne environ *p* % de chances par tirage, multiplié par le réglage de rareté
   de sa catégorie (*Armes de mêlée* pour le sabre, *Autres* pour la cellule) ; la cellule, contrairement au
   sabre, gagne un bonus dans les zones pleines de zombies si l'option du jeu le prévoit (nul avec
-  *Apocalypse*). Chaque meuble choisit d'abord une liste parmi plusieurs (vérifié :
+  *Apocalypse*). Chaque meuble choisit d'abord une liste parmi plusieurs : un meuble de laboratoire tire
+  `TestingLab` une fois sur trois environ (vérifié :
   `ItemPickerJava.rollProceduralItemInternal`, `doRollItemInternal`, `getActualSpawnChance`, 42.22.2 ;
   ⏳ butin pas encore vu en jeu).
 - **Lua du jeu.** Le jeu utilise Kahlua, un Lua 5.1 incomplet : il n'a pas `next()`, par exemple.
@@ -277,17 +313,16 @@ la lame est allumée ou non.
 
 | Problème | Ce qui se passe | Correction proposée |
 |---|---|---|
-| ⚠️ Le chargeur ne recharge pas la cellule | tant que tu restes à côté, la charge reste la même ; elle pourrait monter d'un coup après une absence (code du jeu, voir ci-dessus ; ⏳ à confirmer en jeu). L'info-bulle de la cellule, la description du mod et la page Workshop promettent encore une recharge en 6 heures | 0.1.6 : donner à la cellule beaucoup plus d'« utilisations » (comme une batterie de voiture ou plus), ou recharger la cellule par le mod ; corriger les textes |
-| ⚠️ Rien dans les laboratoires | la liste `LaboratoryLockers` n'est tirée par aucune pièce ; la page Workshop parle encore des laboratoires | 0.1.6 : liste `TestingLab` (bureaux et meubles des laboratoires) à la place |
+| Ancienne cellule rangée ailleurs | une cellule d'avant la 0.1.6 qui n'est ni sur le personnage à l'ouverture de la partie ni sur un chargeur (meuble, sol, véhicule) s'affiche presque vide dans les menus du jeu jusqu'à ce qu'on l'insère dans le sabre ou la branche ; elle retrouve alors sa charge | — |
+| Cellule neuve presque vide (très rare) | une cellule trouvée dont le jeu a tiré la charge au hasard entre 1 et 200 utilisations sur 10 millions (2 chances sur 100 000) est prise pour une ancienne et reçoit jusqu'à 100 % | — |
 | L'armoire à fusils du prêteur sur gages | n'existe qu'à un endroit de la carte (Louisville) | à décider |
-| Multijoueur | jamais testé. D'après le code, le bourdonnement peut ne pas s'arrêter chez les **autres** joueurs (l'arrêt par nom n'est pas envoyé sur le réseau) | 0.1.6 : arrêter le son par son identifiant (`emitter:stopSound`), qui prévient les autres |
-| Info-bulle « 10 minutes réelles » | avec la journée par défaut de la 42.22.2 (1 h 30), 240 minutes de jeu font 15 minutes réelles | 0.1.6 : corriger le texte |
+| Multijoueur | jamais testé ; la conversion des anciennes cellules à l'ouverture de la partie ne se fait qu'en solo | à tester |
 | Volume du bourdonnement | le réglage ne change que ce que tu entends ; les autres joueurs l'entendent au volume de base | — |
 | Couleur de la lumière | blanc chaud, fixée par le jeu pour les lumières tenues en main | — |
 
 Pas encore testé en jeu : le curseur de volume, la touche du clavier, la cellule qui se vide jusqu'au bout,
-le chargeur, les recettes, la réparation, le butin, le sabre posé au sol ou à la ceinture, le multijoueur
-(voir [CHANGELOG.md](CHANGELOG.md)).
+le chargeur (corrigé en 0.1.6), les anciennes cellules, les recettes, la réparation, le butin (laboratoires
+compris), le sabre posé au sol ou à la ceinture, le multijoueur (voir [CHANGELOG.md](CHANGELOG.md)).
 
 ## Questions fréquentes
 
@@ -299,19 +334,20 @@ cellule » ou « Cellule vide ».
 *OPTIONS > MODS > Sabre à plasma* (0 = coupé). En mode debug, la triche « Invisible » coupe tous les sons
 du personnage.
 
-**Ma cellule ne se recharge pas sur le chargeur.** C'est un problème connu (voir
-[Limites connues](#limites-connues)) : en attendant la correction, fabrique une nouvelle cellule (elle sort
-à 25 %) ou trouve-en une. Si tu veux essayer : laisse la cellule sur le chargeur allumé, pars loin quelques
-heures de jeu, puis reviens et regarde sa charge ; dis à l'auteur si elle a monté.
+**Ma cellule ne se recharge pas sur le chargeur.** Vérifie la version du mod : avant la 0.1.6, la cellule
+ne se rechargeait pas tant que tu restais à côté. Ensuite, le chargeur doit être **allumé** et avoir du courant : un générateur à
+portée, ou le secteur à l'intérieur d'une pièce. La charge monte d'environ 4 % par quart d'heure de jeu :
+regarde-la dans *Chargeur de batterie* > *Retirer la batterie (x %)*.
 
 **Le sabre se trouve où, le plus sûrement ?** Le fabriquer est plus sûr que le chercher : Électricité 5 et
 un passage dans un magasin d'électronique (voir [Le fabriquer](#le-fabriquer)). Sinon, les meubles les plus
 favorables sont l'armoire à fusils du prêteur sur gages de Louisville (≈ 1,2 %), les caisses militaires
-rangées dans un bureau (≈ 0,7 %), puis le comptoir des magasins de BD (≈ 0,5 %) et les entrepôts militaires.
+rangées dans un bureau (≈ 0,7 %), puis le comptoir des magasins de BD (≈ 0,5 %), les laboratoires (≈ 0,4 %
+par meuble, mais il y a beaucoup de meubles) et les entrepôts militaires.
 
 ## Signaler un bug
 
-Préviens l'auteur (la personne qui t'a donné le mod) en donnant la version du mod (0.1.5), celle du jeu, et
+Préviens l'auteur (la personne qui t'a donné le mod) en donnant la version du mod (0.1.6), celle du jeu, et
 ce que tu faisais. Le mieux :
 lance le jeu avec l'option `-debug`, refais le problème, puis envoie le fichier `Zomboid/console.txt` (dans
 ton dossier personnel). Le mod y écrit des lignes `[PlasmaSaber]` qui disent ce qu'il a fait.
@@ -328,8 +364,8 @@ auteur (voir [Sources et outils](#sources-et-outils)).
 |---|---|
 | `mod/` | le mod tel que le jeu le lit (`~/Zomboid/Workshop/PlasmaSaber` est un lien vers ce dossier) |
 | `mod/Contents/mods/PlasmaSaber/42/media/scripts/PlasmaSaber/` | objets, modèles, sons, recettes, réparation |
-| `.../media/lua/shared/PlasmaSaber/PSB_Core.lua` | état allumé/éteint, charge, consommation, recette de la cellule |
-| `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_CellActions.lua` | actions insérer / retirer la cellule |
+| `.../media/lua/shared/PlasmaSaber/PSB_Core.lua` | état allumé/éteint, charge, consommation, recette de la cellule, conversion des anciennes cellules |
+| `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_CellActions.lua` | actions insérer / retirer la cellule ; ancienne cellule branchée sur le chargeur |
 | `.../media/lua/client/PlasmaSaber/PSB_Client.lua` | menus, touche, bourdonnement, messages, options du joueur |
 | `.../media/lua/server/PlasmaSaber/PSB_Loot.lua` | butin |
 | `make_model.py` | génère les modèles 3D (`Saber.x`, `SaberLit.x`) et leur texture |
@@ -349,6 +385,13 @@ python3 -I -B make_model.py mod/Contents/mods/PlasmaSaber/42          # modèles
 python3 -I -B make_assets.py mod/Contents/mods/PlasmaSaber mod        # icônes, affiche, sons
 lua dev/test_saber.lua mod/Contents/mods/PlasmaSaber/42/media         # test hors jeu
 ```
+
+Cartes de ce README (outils du skill `pz-mod-docs`, voir [Outils](#outils)) : `pz_map.py --overview --point
+"x,y,étage,légende" … --out docs/images/ou_trouver.png` avec les 19 points de la légende de la carte, et
+`pz_map.py --point … --out docs/images/carte_<ville>.png` avec les points de chaque plan. Les adresses
+viennent de `pz_where.py --loot mod/.../PSB_Loot.lua --examples 20 --json` passé à `pz_map.py --from-where
+… --markdown`, et les chances de `loot_chance.py --item <Module.Objet> --mod-loot mod/.../PSB_Loot.lua
+--scripts mod/.../media/scripts`.
 
 ## Sources et outils
 
@@ -373,7 +416,12 @@ copié :
 
 | Comportement | Vérifié dans |
 |---|---|
-| Le chargeur accepte tout objet « drainable » ; vitesse 1/6 par heure, charge arrondie vers le bas en utilisations ; courant : générateur ou secteur dans une pièce | `IsoCarBatteryCharger.update` (`projectzomboid.jar`) |
+| Le chargeur accepte tout objet « drainable » ; vitesse 1/6 par heure, charge arrondie vers le bas en utilisations ; courant : générateur ou secteur dans une pièce ; heure de la dernière mise à jour sauvegardée | `IsoCarBatteryCharger.update`, `save`, `load` (`projectzomboid.jar`) |
+| Charge d'un objet « drainable » : un nombre entier d'utilisations (au plus 1 / `UseDelta`, lu tel quel dans le script), sauvegardé tel quel | `DrainableComboItem.getMaxUses`, `getCurrentUsesFloat`, `setCurrentUsesFloat` ; `InventoryItem.save`, `load` ; `Item.DoParam` (`UseDelta`) |
+| Brancher une batterie sur le chargeur (action enveloppée par le mod) | `media/lua/shared/TimedActions/ISConnectCarBatteryToChargerAction.lua` |
+| `LoadGridsquare` : après que les objets de la case sont remis dans le monde, avant leur première mise à jour ; chargeur gardé dans les « objets spéciaux » de sa case | `IsoChunk.doLoadGridsquare` ; `IsoGridSquare.save`, `load`, `AddSpecialObject` |
+| Son d'un coup porté au sol (`HitFloorSound`) | `CombatManager.attackCollisionCheck` |
+| Pièces de laboratoire : liste `TestingLab` ; `LaboratoryLockers` tirée par aucune pièce | `media/lua/server/Items/Distributions.lua` (`laboratory`) |
 | Son menu propose les objets qui ont le tag `base:carbattery` et ne sont pas pleins | `ISWorldObjectContextMenu.lua` (`handleCarBatteryCharger`) |
 | Menu *Allumer / Éteindre* d'un objet tenu en main | `ISInventoryPaneContextMenu.lua` (`onActivateItem`) |
 | Lumière d'un objet allumé tenu en main, couleur fixée | `IsoGameCharacter$TorchInfo.set`, `LightingJNI.checkTorch` |
@@ -395,8 +443,8 @@ copié :
 
 | Source | Rôle pour ce mod |
 |---|---|
-| [Umbrella](https://github.com/PZ-Umbrella/Umbrella) (42.22.2) | API Lua du jeu pour l'éditeur (extension EmmyLua de VS Code, via `.emmyrc.json`, non versionné). Les méthodes, fonctions et événements appelés par le mod y existent tous (vérifié par leur nom, v0.1.5). |
-| [PZ-API-Docs](https://pz-wiki-modding.github.io/PZ-API-Docs/) et [pz-scripts-data](https://github.com/PZ-Wiki-Modding/pz-scripts-data) | clés des scripts : toutes celles du mod existent ; `KnockdownMod` (copié du katana) est obsolète et sans effet (données 42.21.0 ; le site affiche la 42.22.2) |
+| [Umbrella](https://github.com/PZ-Umbrella/Umbrella) (42.22.2) | API Lua du jeu pour l'éditeur (extension EmmyLua de VS Code, via `.emmyrc.json`, non versionné). Les méthodes, fonctions et événements appelés par le mod y existent tous (vérifié par leur nom, v0.1.6 : `getCurrentUses`, `setHitFloorSound`, `getBattery`, `OnGameStart` compris). |
+| [PZ-API-Docs](https://pz-wiki-modding.github.io/PZ-API-Docs/) et [pz-scripts-data](https://github.com/PZ-Wiki-Modding/pz-scripts-data) | clés des scripts : toutes celles du mod existent ; `KnockdownMod` (copié du katana), obsolète et sans effet, est retiré depuis la 0.1.6 (données 42.21.0 ; le site affiche la 42.22.2) |
 | [ZomboidDecompiler](https://github.com/demiurgeQuantified/ZomboidDecompiler) | téléchargé, pas utilisé (dépôt archivé) : le code Java est lu avec de petits désassembleurs (`dev/disasm.py`) |
 
 Umbrella, PZ-API-Docs et ZomboidDecompiler sont téléchargés sur la machine de l'auteur, dans un dossier
