@@ -150,6 +150,45 @@ local humStarts = {}            -- par joueur : nombre de (re)lancements du bour
 local humNote = {}              -- par joueur : nil, "invisible" ou "failed" (voir plus bas)
 local humId = {}                -- par joueur : identifiant du son en cours (pour régler son volume)
 local humVol = {}               -- par joueur : volume (0 à 3) appliqué à ce son
+local ghost = {}                -- par joueur invisible : { e = émetteur libre du monde, id = son, vol = volume }
+
+-- Personnage invisible (triche « Invisible » du mode debug) : le jeu coupe tous les sons de SON émetteur.
+-- Le bourdonnement est alors joué sur un émetteur libre du monde, replacé sur le joueur à chaque passage
+-- (6 fois par seconde), et seulement chez ce joueur (playSoundImpl n'envoie rien sur le réseau : en
+-- multijoueur, les autres n'entendent de toute façon pas un joueur invisible). Test du 2026-11-28 : en
+-- invisible, l'utilisateur n'entendait que le bruit du zombie touché.
+local function ghostStop(num)
+    local g = ghost[num]
+    if not g then return end
+    ghost[num] = nil
+    if g.id then g.e:stopSound(g.id) end
+    PSB.log("hum (invisible) stop")
+end
+
+local function ghostHum(player, num, factor)
+    local x, y, z = player:getX(), player:getY(), player:getZ()
+    local g = ghost[num]
+    if g and g.id and g.e:isPlaying(g.id) then
+        g.e:setPos(x, y, z)
+        if g.vol ~= factor then
+            g.e:setVolume(g.id, factor)
+            g.vol = factor
+        end
+        return
+    end
+    if g then ghostStop(num) end
+    local e = getWorld():getFreeEmitter(x, y, z)
+    if not e then return end
+    local id = e:playSoundImpl("PSB_Hum", false, nil)
+    if not id or id == 0 then
+        PSB.log("hum (invisible) FAILED (sound id 0)")
+        humNote[num] = "failed"
+        return
+    end
+    e:setVolume(id, factor)
+    ghost[num] = { e = e, id = id, vol = factor }
+    PSB.log("hum (invisible player, world emitter) start, volume " .. PSB.percent(factor) .. "%")
+end
 
 local function watchCharge(player, saber)
     local id = saber:getID()
@@ -196,12 +235,22 @@ local function checkPlayer(player)
     local emitter = player:getEmitter()
     local factor = humFactor()
     if #litNow > 0 and factor > 0 then
+        if ghost[num] and not player:isInvisible() then          -- redevenu visible : émetteur du personnage
+            ghostStop(num)
+            if humNote[num] == "invisible" then humNote[num] = nil end
+        end
         if player:isInvisible() then
             if humNote[num] ~= "invisible" then
-                PSB.log("hum skipped: player invisible (the game mutes the character's sounds)")
+                PSB.log("player invisible: the game mutes the character's sounds, hum moved to a world emitter")
                 humNote[num] = "invisible"
+                -- le son de l'émetteur du personnage (muet) est arrêté : il reprendrait sinon en double
+                if humId[num] then emitter:stopSound(humId[num]) end
+                humId[num], humVol[num] = nil, nil
             end
+            ghostHum(player, num, factor)
         elseif humNote[num] ~= "failed" and not emitter:isPlaying("PSB_Hum") then
+            if humNote[num] == "invisible" then humNote[num] = nil end
+            ghostStop(num)
             humStarts[num] = (humStarts[num] or 0) + 1
             local id = emitter:playSound("PSB_Hum")
             if not id or id == 0 then
@@ -222,6 +271,7 @@ local function checkPlayer(player)
         -- arrêt : stopSound(id) prévient aussi les autres joueurs en multijoueur (stopSoundByName ne
         -- le fait pas : FMODSoundEmitter.sendStopSound n'est appelé que par stopSound) ; stopSoundByName
         -- reste en secours, pour un son dont on n'a pas l'identifiant.
+        ghostStop(num)
         local id = humId[num]
         humStarts[num] = 0
         humNote[num] = nil

@@ -329,8 +329,10 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
   par nom ne le fait pas (vérifié : `FMODSoundEmitter.stopSound`, `sendStopSound`, 42.22.2 ; ⏳ multijoueur
   pas testé).
 - **Triche « Invisible » du mode debug.** Elle coupe tous les sons du personnage :
-  `CharacterSoundEmitter.playSound` renvoie 0 pour un personnage invisible. Le mod le détecte et l'écrit dans
-  le journal. Pour tester les sons, décocher Invisible (God Mode suffit pour ne pas mourir).
+  `CharacterSoundEmitter.playSound` renvoie 0 pour un personnage invisible. Depuis la 0.1.7, le bourdonnement
+  est alors joué sur un émetteur libre du monde qui suit le joueur (`IsoWorld.getFreeEmitter`,
+  `BaseSoundEmitter.setPos`, `playSoundImpl`, son local seulement) : on l'entend même en invisible. Les autres
+  sons du personnage (coups dans le vide, allumage) restent coupés par la triche ⏳.
 - **Butin.** `PSB_Loot.lua` ajoute le sabre et la cellule aux listes du jeu (`ProceduralDistributions`) au
   chargement (`OnPreDistributionMerge`), avec un poids multiplié par l'option de butin, puis recalcule si
   l'option de la sauvegarde est différente (`OnInitGlobalModData`). Le jeu tire chaque objet d'une liste
@@ -417,7 +419,8 @@ cellule » ou « Cellule vide ».
 
 **Je n'entends pas le bourdonnement.** Regarde le réglage *Volume du bourdonnement de la lame* dans
 *OPTIONS > MODS > Sabre à plasma* (0 = coupé). En mode debug, la triche « Invisible » coupe tous les sons
-du personnage.
+du personnage ; depuis la 0.1.7, le bourdonnement s'entend quand même (joué par un point sonore qui suit le
+personnage), mais pas les coups dans le vide.
 
 **Ma cellule ne se recharge pas sur le chargeur.** Vérifie la version du mod : avant la 0.1.6, la cellule
 ne se rechargeait pas tant que tu restais à côté. Ensuite, le chargeur doit être **allumé** et avoir du courant : un générateur à

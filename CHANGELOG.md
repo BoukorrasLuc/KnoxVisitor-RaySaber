@@ -4,7 +4,15 @@ Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore tes
 
 ## 0.1.7 — 2026-11-28
 
-Demande du joueur : « le sabre laser devrait être très puissant : un coup et le zombie est mort ».
+Demande du joueur : « le sabre laser devrait être très puissant : un coup et le zombie est mort ». Et :
+« le bruit du sabre laser n'est pas très fort, j'ai juste entendu le bruit quand j'ai touché le zombie »
+(journal : `hum skipped: player invisible` — la triche « Invisible » du mode debug était cochée).
+
+- **Bourdonnement audible même en invisible** : la triche « Invisible » coupe tous les sons de l'émetteur du
+  personnage (`CharacterSoundEmitter.playSound` renvoie 0). Le bourdonnement est alors joué sur un émetteur
+  libre du monde (`getWorld():getFreeEmitter`), replacé sur le joueur 6 fois par seconde, en local seulement
+  (`playSoundImpl(nom, false, nil)` : rien n'est envoyé aux autres joueurs, qui n'entendent pas un joueur
+  invisible). Redevenu visible, le son revient sur le personnage, sans doublon. Banc d'essai : cas mis à jour.
 
 - **Un coup de lame allumée tue un zombie** : nouvelle option de partie « Un coup de lame allumée tue un
   zombie » (`PlasmaSaber.OneHitKill`), **activée par défaut**. Un coup porté lame allumée tue le zombie

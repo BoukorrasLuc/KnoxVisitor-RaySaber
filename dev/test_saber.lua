@@ -87,8 +87,23 @@ function emitter:playSound(n)
 function emitter:setVolume(id, v) self.vol = v; print("  emitter volume " .. tostring(id) .. " = " .. v) end
 function emitter:stopSoundByName(n) self.playing[n] = nil; print("  emitter stop " .. n) end
 function emitter:stopSound(id) self.playing["PSB_Hum"] = nil; self.stoppedId = id; print("  emitter stopSound " .. tostring(id)) end
-player = { isPlayer = true, prim = nil, sec = nil, invisible = false }
+player = { isPlayer = true, prim = nil, sec = nil, invisible = false, x = 100.5, y = 200.5, z = 0 }
 function player:isInvisible() return self.invisible end
+function player:getX() return self.x end
+function player:getY() return self.y end
+function player:getZ() return self.z end
+-- émetteur libre du monde (joueur invisible) : son local seulement (playSoundImpl), replacé sur le joueur
+local world = { plays = 0, ids = 0 }
+local wemit = { playing = {} }
+function wemit:playSoundImpl(n, doWorld, parent)
+  assert(doWorld == false and parent == nil, "playSoundImpl(nom, false, nil) : son local")
+  world.plays = world.plays + 1; world.ids = world.ids + 1
+  local id = 5000 + world.ids; self.playing[id] = n; print("  world emitter play " .. n .. " id " .. id); return id end
+function wemit:isPlaying(id) return self.playing[id] ~= nil end
+function wemit:setPos(x, y, z) self.pos = { x, y, z } end
+function wemit:setVolume(id, v) self.vol = v end
+function wemit:stopSound(id) self.playing[id] = nil; world.stopped = id; print("  world emitter stopSound " .. id) end
+function getWorld() return { getFreeEmitter = function(_, x, y, z) wemit.pos = { x, y, z }; return wemit end } end
 function player:getInventory() return inv end
 function player:getPrimaryHandItem() return self.prim end
 function player:getSecondaryHandItem() return self.sec end
@@ -171,14 +186,18 @@ m = menu(saber); click(m.opts[1].sub.opts[1]); runQueue()
 fire("OnKeyPressed", 40); ticks(10)
 player.prim, player.sec = nil, nil; ticks(10)
 assert(not saber:isActivated(), "should turn off when leaving hands")
-print("== joueur invisible : pas de bourdonnement, une seule ligne de journal")
+print("== joueur invisible : bourdonnement sur un émetteur du monde, local, qui suit le joueur")
 player.prim, player.sec = saber, saber; player.invisible = true
 local before = emitter.plays
 fire("OnKeyPressed", 40); ticks(60)
 assert(saber:isActivated(), "lit while invisible")
-assert(emitter.plays == before, "no hum attempt while invisible")
-print("== redevenu visible : le bourdonnement démarre une fois")
+assert(emitter.plays == before, "no attempt on the (muted) character emitter while invisible")
+assert(world.plays == 1 and wemit:isPlaying(5001), "hum started once on a world emitter, got " .. world.plays)
+player.x = 110.5; ticks(10)
+assert(wemit.pos[1] == 110.5 and world.plays == 1, "world emitter follows the player without restarting")
+print("== redevenu visible : émetteur du monde arrêté, le bourdonnement démarre une fois sur le personnage")
 player.invisible = false; ticks(60)
+assert(world.stopped == 5001 and not wemit:isPlaying(5001), "world hum stopped when visible again")
 assert(emitter.plays == before + 1 and emitter:isPlaying("PSB_Hum"), "hum once when visible")
 fire("OnKeyPressed", 40); ticks(10)
 assert(not emitter:isPlaying("PSB_Hum") and emitter.stoppedId == 1000 + emitter.plays, "hum stopped by its id (heard by other players too)")
