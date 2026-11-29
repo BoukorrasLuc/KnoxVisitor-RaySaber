@@ -1,4 +1,5 @@
 {
     "ContextMenu_PSB_InsertCell": "Insert Cell",
-    "ContextMenu_PSB_RemoveCell": "Remove Cell"
+    "ContextMenu_PSB_RemoveCell": "Remove Cell",
+    "ContextMenu_PSB_ConnectCell": "Connect a Plasma Saber Cell"
 }

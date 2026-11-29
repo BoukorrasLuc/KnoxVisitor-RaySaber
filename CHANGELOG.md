@@ -2,6 +2,42 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.1.8 — 2026-11-29
+
+Après le test en jeu du joueur : « j'ai testé de recharger la cellule du sabre laser, il y a eu des erreurs ; il
+y a écrit *Brancher la batterie de voiture* alors que c'est une cellule de sabre laser ».
+
+- **Menu du chargeur** : la cellule a maintenant ses propres choix, *Brancher une cellule de sabre à plasma* et
+  *Retirer la cellule (81 %)*. Avec des batteries de voiture dans l'inventaire, elles restent sous *Brancher une
+  batterie de voiture* et les cellules passent dans leur choix à part. Le mod renomme le menu du jeu après coup
+  (`OnFillWorldObjectContextMenu`) ; les actions restent celles du jeu (nouveau fichier
+  `client/PlasmaSaber/PSB_Charger.lua`, textes FR et EN).
+- **Erreur au clic droit près d'un chargeur** : `attempted index: getName of non-table: null` dans
+  `ISEntityUI.CanOpenWindowFor` (`ISEntityUI.lua:342`), 18 fois dans le journal du test. C'est une erreur du
+  jeu 42.22.2, avec ou sans ce mod : le chargeur posé est créé sans image (`IsoCarBatteryCharger`, sprite nil,
+  vérifié dans le code du jeu) et le menu des « entités » lit l'image de chaque objet de la case. Le mod répond
+  « non » pour un objet sans image avant le jeu, qui plantait de toute façon sur lui. Cette erreur arrêtait la
+  partie « entités » du menu à chaque clic droit près d'un chargeur.
+
+**Test en jeu de la 0.1.7** (2026-11-29, solo, `-debug`, jeu 42.22.2 ; lignes `[PlasmaSaber]` de
+`~/Zomboid/console.txt` et capture d'écran)
+- ✅ Un coup de lame allumée tue le zombie (`one-hit kill: health 1.67 -> 0.0001`), le coup consomme 0,5 %.
+- ✅ Triche « Invisible » cochée : le bourdonnement passe sur un émetteur du monde (`hum (invisible player,
+  world emitter) start`), puis s'arrête à l'extinction.
+- ✅ Cellule retirée du sabre (81 %), branchée sur le chargeur (deux fois, à 81 %).
+- ❌ Le menu disait *Brancher une batterie de voiture* pour la cellule : corrigé ici.
+- ❌ Erreur du jeu au clic droit près du chargeur (voir plus haut) : contournée ici.
+- ⏳ La recharge elle-même : aucune hausse de charge dans le journal (le chargeur était-il allumé, avec du
+  courant ?).
+
+Tests :
+- ✅ banc d'essai hors jeu (`dev/test_saber.lua`, ALL OK) : nouveaux cas du menu (cellule seule renommée,
+  batterie de voiture seule inchangée, mélange séparé en deux choix avec les mêmes actions du jeu, « Retirer
+  la cellule » seulement quand c'est une cellule) et de la garde (objet sans image : « non » sans erreur ;
+  objet avec image et nil : décision du jeu ; garde posée une seule fois) ; tous les cas précédents passent
+- ⏳ en jeu : le menu du chargeur avec une cellule, avec une cellule et une batterie de voiture ; plus d'erreur
+  au clic droit près du chargeur ; la cellule qui se recharge (chargeur allumé, avec du courant)
+
 ## 0.1.7 — 2026-11-28
 
 Demande du joueur : « le sabre laser devrait être très puissant : un coup et le zombie est mort ». Et :

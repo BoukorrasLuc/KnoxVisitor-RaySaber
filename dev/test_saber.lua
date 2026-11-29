@@ -66,6 +66,7 @@ function instanceof(o, cls)
   if cls == "HandWeapon" then return o.weapon == true end
   if cls == "IsoPlayer" then return o.isPlayer == true end
   if cls == "IsoCarBatteryCharger" then return o.isCharger == true end
+  if cls == "IsoObject" then return o.isCharger == true or o.isIsoObject == true end
   if cls == "IsoZombie" then return o.isZombie == true end
   return false
 end
@@ -368,4 +369,97 @@ assert(PlasmaSaber.getCharge(saber) < 1.0, "option off: the hit still drains")
 SandboxVars.PlasmaSaber.OneHitKill = nil
 PlasmaSaber.setLit(player, saber, false, false, "test"); player.prim, player.sec = nil, nil; ticks(10)
 print("  ok : option désactivée : 3,8 → 2,4, zombie vivant, le coup consomme toujours")
+
+print("== chargeur de batterie : noms des choix du menu (PSB_Charger.lua)")
+-- menu du clic droit simplifié, mêmes règles que ISContextMenu du jeu 42.22.2 (options, sous-menus numérotés,
+-- insertOptionAfter, removeOptionByName, addGetUpOption → param1 = action, param2 = chargeur, param4 = batterie)
+local subMenus = {}
+local function newCtx()
+  local c = { options = {} }
+  function c:addOption(name, target, onSelect, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10)
+    local o = { name = name, target = target, onSelect = onSelect, param1 = p1, param2 = p2, param3 = p3, param4 = p4,
+                param5 = p5, param6 = p6, param7 = p7, param8 = p8, param9 = p9, param10 = p10 }
+    table.insert(self.options, o); return o
+  end
+  function c:addGetUpOption(text, target, onSelect, p2, p3) return self:addOption(text, self, "onGetUpAndThen", onSelect, target, p2, p3) end
+  function c:getOptionFromName(n) for _, o in ipairs(self.options) do if o.name == n then return o end end end
+  function c:getNew() local m = newCtx(); table.insert(subMenus, m); m.num = #subMenus; return m end
+  function c:addSubMenu(o, m) o.subOption = m.num end
+  function c:getSubMenu(n) return subMenus[n] end
+  function c:insertOptionAfter(prev, name, target, onSelect)
+    for i, o in ipairs(self.options) do
+      if o.name == prev then local n = { name = name, target = target, onSelect = onSelect }; table.insert(self.options, i + 1, n); return n end
+    end
+    return self:addOption(name, target, onSelect)
+  end
+  function c:removeOptionByName(n)
+    for i, o in ipairs(self.options) do if o.name == n then table.remove(self.options, i); return end end
+  end
+  return c
+end
+dofile(MOD .. "/lua/client/PlasmaSaber/PSB_Charger.lua")
+local chargerObj = { isCharger = true, bat = nil }
+function chargerObj:getBattery() return self.bat end
+ISWorldObjectContextMenu = { fetchVars = { carBatteryCharger = chargerObj } }
+local function battery(ft, uses) local b = newItem(ft, false); b:setCurrentUsesFloat(uses); return b end
+-- ce que fait ISWorldObjectContextMenu.handleCarBatteryCharger (sans batterie sur le chargeur)
+local function vanillaMenu(list)
+  subMenus = {}
+  local ctx = newCtx()
+  local top = ctx:addOption("ContextMenu_CarBatteryCharger")
+  local sub = ctx:getNew(); ctx:addSubMenu(top, sub)
+  if chargerObj.bat then
+    sub:addGetUpOption("ContextMenu_Turn_On", chargerObj, "activate", player)
+    sub:addGetUpOption("ContextMenu_CarBatteryCharger_RemoveBattery (81%)", chargerObj, "remove", player)
+  else
+    local conn = sub:addOption("ContextMenu_CarBatteryCharger_ConnectBattery")
+    local sc = sub:getNew(); sub:addSubMenu(conn, sc)
+    for _, b in ipairs(list) do sc:addGetUpOption(b:getFullType() .. " (" .. math.floor(b:getCurrentUsesFloat() * 100) .. "%)", chargerObj, "connect", player, b) end
+    sub:addGetUpOption("ContextMenu_CarBatteryCharger_Take", chargerObj, "take", player)
+  end
+  fire("OnFillWorldObjectContextMenu", 0, ctx, {}, false)
+  return ctx, sub
+end
+local function names(m) local t = {}; for _, o in ipairs(m.options) do table.insert(t, o.name) end; return table.concat(t, " | ") end
+-- (a) seulement une cellule : le choix est renommé
+local _, sub = vanillaMenu({ battery(PlasmaSaber.CELL, 0.8) })
+assert(sub.options[1].name == "ContextMenu_PSB_ConnectCell", "cell only: renamed, got " .. names(sub))
+assert(#sub:getSubMenu(sub.options[1].subOption).options == 1, "cell only: the cell is still listed")
+-- (b) une batterie de voiture seule : rien ne change
+_, sub = vanillaMenu({ battery("Base.CarBattery1", 0.5) })
+assert(names(sub) == "ContextMenu_CarBatteryCharger_ConnectBattery | ContextMenu_CarBatteryCharger_Take", "car battery only: " .. names(sub))
+-- (c) les deux : deux choix, chacun sa liste, mêmes actions que le jeu
+local c1, c2 = battery(PlasmaSaber.CELL, 0.8), battery(PlasmaSaber.CELL, 0.8)
+_, sub = vanillaMenu({ battery("Base.CarBattery1", 0.5), c1, c2 })
+assert(names(sub) == "ContextMenu_CarBatteryCharger_ConnectBattery | ContextMenu_PSB_ConnectCell | ContextMenu_CarBatteryCharger_Take", "mixed: " .. names(sub))
+local carList = sub:getSubMenu(sub.options[1].subOption)
+local cellList = sub:getSubMenu(sub.options[2].subOption)
+assert(#carList.options == 1 and carList.options[1].param4:getFullType() == "Base.CarBattery1", "mixed: car list = " .. names(carList))
+assert(#cellList.options == 2 and cellList.options[1].param4 == c1 and cellList.options[2].param4 == c2, "mixed: cell list = " .. names(cellList))
+local o = cellList.options[1]
+assert(o.onSelect == "onGetUpAndThen" and o.param1 == "connect" and o.param2 == chargerObj and o.param3 == player, "mixed: same vanilla action")
+-- (d) une cellule sur le chargeur : « Retirer la cellule (81%) »
+chargerObj.bat = battery(PlasmaSaber.CELL, 0.81)
+_, sub = vanillaMenu({})
+assert(sub.options[2].name == "ContextMenu_PSB_RemoveCell (81%)", "cell on charger: " .. names(sub))
+chargerObj.bat = battery("Base.CarBattery2", 0.81)
+_, sub = vanillaMenu({})
+assert(sub.options[2].name == "ContextMenu_CarBatteryCharger_RemoveBattery (81%)", "car battery on charger unchanged: " .. names(sub))
+chargerObj.bat = nil
+print("  ok : cellule seule renommée, batterie seule inchangée, mélange séparé en deux choix, « Retirer la cellule »")
+print("== chargeur : plus d'erreur du jeu au clic droit (objet sans image)")
+local vanillaCalls = 0
+ISEntityUI = { CanOpenWindowFor = function(p, e)
+  vanillaCalls = vanillaCalls + 1
+  if e == nil then return false end
+  return e:getSprite():getName() == "ok"     -- comme ISEntityUI.lua:342 : plante si getSprite() est nil
+end }
+local gs = handlers.OnGameStart; gs[#gs]()
+gs[#gs]()                                    -- deux fois : une seule enveloppe
+local noSprite = { isCharger = true, getSprite = function() return nil end }
+local withSprite = { isIsoObject = true, getSprite = function() return { getName = function() return "ok" end } end }
+assert(ISEntityUI.CanOpenWindowFor(player, noSprite) == false and vanillaCalls == 0, "no sprite: false without calling the game")
+assert(ISEntityUI.CanOpenWindowFor(player, withSprite) == true and vanillaCalls == 1, "with sprite: the game decides")
+assert(ISEntityUI.CanOpenWindowFor(player, nil) == false and vanillaCalls == 2, "nil: the game decides")
+print("  ok : chargeur sans image → « non » sans erreur ; les autres objets passent par le jeu")
 print("ALL OK")

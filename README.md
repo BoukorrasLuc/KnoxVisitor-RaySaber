@@ -7,7 +7,7 @@ lame allumée tue un zombie** (option de partie, activée par défaut), et la la
 éteint, ce n'est qu'une poignée en métal. Il fonctionne avec une **cellule** qu'on insère dans la poignée
 et qu'on recharge sur le **chargeur de batterie** du jeu.
 
-Version **0.1.7** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
+Version **0.1.8** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
 [Multijoueur](#multijoueur)).
 L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
@@ -208,9 +208,10 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
       dépanneuses et des camions de pompiers ou de l'armée (pas dans les quincailleries) ;
    2. clic droit dessus dans l'inventaire > *Placer le chargeur de batterie* : il est posé sur ta case ;
    3. il faut du courant : un générateur à portée, ou le secteur **à l'intérieur d'une pièce** ;
-   4. clic droit sur le chargeur > *Chargeur de batterie* > *Brancher une batterie de voiture* > ta cellule
-      (seules les cellules pas pleines sont proposées), puis *Allumer* ;
-   5. pour la reprendre : *Chargeur de batterie* > *Retirer la batterie*.
+   4. clic droit sur le chargeur > *Chargeur de batterie* > *Brancher une cellule de sabre à plasma* > ta
+      cellule (seules les cellules pas pleines sont proposées ; tes batteries de voiture restent sous
+      *Brancher une batterie de voiture*), puis *Allumer* ;
+   5. pour la reprendre : *Chargeur de batterie* > *Retirer la cellule*.
 
    La charge monte de **1/6 par heure de jeu** (environ 17 %) : 6 heures de jeu de 0 à 100 % (22 minutes
    réelles avec la journée par défaut), 4 h 30 pour une cellule fabriquée, qui sort à 25 %. Tu peux
@@ -311,6 +312,18 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
   retour, s'il y a encore du courant à ce moment ; sinon le chargeur s'éteint et ces heures sont perdues
   (vérifié : bytecode de `IsoCarBatteryCharger.update`, `save` et `load`, 42.22.2 ; ⏳ pas encore testé en
   jeu).
+- **Le menu du chargeur** (0.1.8). Le jeu range la cellule sous *Brancher une batterie de voiture* et propose
+  *Retirer la batterie* (`ISWorldObjectContextMenu.handleCarBatteryCharger`). Après le jeu (événement
+  `OnFillWorldObjectContextMenu`), le mod renomme ces choix pour la cellule (*Brancher une cellule de sabre à
+  plasma*, *Retirer la cellule*) ; s'il y a aussi des batteries de voiture, les cellules sortent de leur liste
+  dans un choix à part. Les actions restent celles du jeu. ⏳ à revoir en jeu.
+- **Erreur du jeu au clic droit près d'un chargeur** (0.1.8). Le chargeur posé est un objet sans image propre
+  (`IsoCarBatteryCharger` est créé avec un sprite nil et se dessine lui-même) ; au clic droit, le menu des
+  « entités » du jeu lit `getSprite():getName()` sur chaque objet de la case (`ISEntityUI.CanOpenWindowFor`,
+  `ISEntityUI.lua:342`, appelé par `ISContextEntity.lua:18`) : erreur `attempted index: getName of non-table`
+  à chaque clic droit (❌ vu en jeu le 2026-11-29, 18 fois), avec ou sans ce mod. Le mod répond « non » pour un
+  objet sans image avant le jeu (qui plantait de toute façon sur lui) ; rien d'autre ne change. ⏳ à revoir en
+  jeu.
 - **Cellules d'avant la 0.1.6.** Le jeu sauvegarde le nombre d'utilisations d'un objet, pas son
   pourcentage (vérifié : `InventoryItem.save`, `DrainableComboItem.getCurrentUsesFloat`, 42.22.2) : une
   ancienne cellule à 50 % (100 utilisations sur 200) paraîtrait vide. Le mod la reconnaît (1 à 200
@@ -519,7 +532,8 @@ copié :
 | En multijoueur, chez un joueur, les dégâts d'un zombie qu'il ne contrôle pas sont ignorés ; la mort envoyée par le serveur tue le zombie quelle que soit sa santé | `IsoZombie.hitConsequences`, `DeadCharacterPacket.processClient`, `IsoGameCharacter.dieNetwork` |
 | Au chargement d'une sauvegarde, le jeu ne change que les options qu'elle contient : une option ajoutée depuis garde sa valeur par défaut (⏳ pas testé en jeu pour ce mod ; le mod prend aussi « activée » si la valeur manque) | `SandboxOptions.load` |
 | Pièces de laboratoire : liste `TestingLab` ; `LaboratoryLockers` tirée par aucune pièce | `media/lua/server/Items/Distributions.lua` (`laboratory`) |
-| Son menu propose les objets qui ont le tag `base:carbattery` et ne sont pas pleins | `ISWorldObjectContextMenu.lua` (`handleCarBatteryCharger`) |
+| Son menu propose les objets qui ont le tag `base:carbattery` et ne sont pas pleins, sous « Brancher une batterie de voiture » ; options et sous-menus du clic droit | `ISWorldObjectContextMenu.lua` (`handleCarBatteryCharger`, événement `OnFillWorldObjectContextMenu` après le menu du jeu), `ISContextMenu.lua` (`addGetUpOption`, `getOptionFromName`, `getSubMenu`, `insertOptionAfter`, `removeOptionByName`) |
+| Le chargeur posé n'a pas d'image (sprite nil) ; le menu des entités lit l'image de chaque objet de la case | `IsoCarBatteryCharger.<init>(InventoryItem, IsoCell, IsoGridSquare)` (bytecode), `ISEntityUI.CanOpenWindowFor` (`ISEntityUI.lua:342`), `ISContextEntity.lua:18` |
 | Menu *Allumer / Éteindre* d'un objet tenu en main | `ISInventoryPaneContextMenu.lua` (`onActivateItem`) |
 | Lumière d'un objet allumé tenu en main, couleur fixée | `IsoGameCharacter$TorchInfo.set`, `LightingJNI.checkTorch` |
 | Modèle, état allumé et `modData` sauvegardés | `HandWeapon.save`, `InventoryItem.save` |
