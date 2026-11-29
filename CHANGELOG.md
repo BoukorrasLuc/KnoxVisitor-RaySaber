@@ -39,8 +39,15 @@ Tests :
   batterie de voiture seule inchangée, mélange séparé en deux choix avec les mêmes actions du jeu, « Retirer
   la cellule » seulement quand c'est une cellule) et de la garde (objet sans image : « non » sans erreur ;
   objet avec image et nil : décision du jeu ; garde posée une seule fois) ; tous les cas précédents passent
-- ⏳ en jeu : le menu du chargeur avec une cellule, avec une cellule et une batterie de voiture ; plus d'erreur
-  au clic droit près du chargeur ; la cellule qui se recharge (chargeur allumé, avec du courant)
+- Test en jeu du 2026-11-29 (42.22.2, solo, `-debug` ; `console.txt`) :
+  - ✅ plus aucune erreur au clic droit près du chargeur (garde posée au lancement de la partie, 0 erreur
+    `ISEntityUI` contre 18 au test précédent)
+  - ✅ la cellule se recharge : posée à 94 % à 11:06:52, reprise à 97 % à 11:07:55 (63 s réelles, environ
+    0,36 heure de jeu dans cette partie : 6 % au plus si le chargeur était allumé tout du long)
+  - ✅ un coup de lame allumée tue (santé 3,30 puis 1,99 → 0,0001) ; bourdonnement sur l'émetteur du monde en
+    invisible
+  - ⏳ à confirmer par le joueur : le nom des choix du menu du chargeur (le journal ne le montre pas) ; avec une
+    cellule et une batterie de voiture
 
 ## 0.1.7 — 2026-11-28
 
