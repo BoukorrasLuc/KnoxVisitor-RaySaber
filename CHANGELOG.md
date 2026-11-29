@@ -27,8 +27,12 @@ y a écrit *Brancher la batterie de voiture* alors que c'est une cellule de sabr
 - ✅ Cellule retirée du sabre (81 %), branchée sur le chargeur (deux fois, à 81 %).
 - ❌ Le menu disait *Brancher une batterie de voiture* pour la cellule : corrigé ici.
 - ❌ Erreur du jeu au clic droit près du chargeur (voir plus haut) : contournée ici.
-- ⏳ La recharge elle-même : aucune hausse de charge dans le journal (le chargeur était-il allumé, avec du
-  courant ?).
+- ✅ (en partie) La recharge : chargeur allumé, avec du courant, la cellule a pris environ 1 % (avis du joueur).
+  C'est normal pour la durée : la cellule a été reposée sur le chargeur à 10:41:23 et la partie a été quittée
+  vers 10:42, soit moins de 40 s réelles, environ 11 minutes de jeu (1 heure de jeu = 3 min 45 s réelles dans
+  cette partie, mesuré sur la consommation de la lame : 5 % toutes les 45 s) : 3 % au plus attendus, moins si
+  le chargeur a été allumé un peu après. La première pose (10:39:23 à 10:41:23) n'a rien changé (81 % à la
+  reprise) : chargeur pas encore allumé. ⏳ une heure de jeu entière sur le chargeur (+17 % attendus).
 
 Tests :
 - ✅ banc d'essai hors jeu (`dev/test_saber.lua`, ALL OK) : nouveaux cas du menu (cellule seule renommée,
