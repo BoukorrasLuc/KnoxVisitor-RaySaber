@@ -46,8 +46,8 @@ Tests :
     0,36 heure de jeu dans cette partie : 6 % au plus si le chargeur était allumé tout du long)
   - ✅ un coup de lame allumée tue (santé 3,30 puis 1,99 → 0,0001) ; bourdonnement sur l'émetteur du monde en
     invisible
-  - ⏳ à confirmer par le joueur : le nom des choix du menu du chargeur (le journal ne le montre pas) ; avec une
-    cellule et une batterie de voiture
+  - ✅ le menu du chargeur affiche « Brancher une cellule de sabre à plasma » (confirmé par le joueur)
+  - ⏳ avec une cellule et une batterie de voiture dans l'inventaire (deux choix séparés)
 
 ## 0.1.7 — 2026-11-28
 
