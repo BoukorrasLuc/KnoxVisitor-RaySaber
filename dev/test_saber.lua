@@ -1,9 +1,9 @@
--- Banc d'essai hors jeu du Plasma Saber (Lua 5.4+ : /opt/homebrew/bin/lua).
--- Usage, depuis la racine du dépôt : lua dev/test_saber.lua mod/Contents/mods/PlasmaSaber/42/media
+-- Banc d'essai hors jeu du Ray Saber (Lua 5.4+ : /opt/homebrew/bin/lua).
+-- Usage, depuis la racine du dépôt : lua dev/test_saber.lua [mod/Contents/mods/PlasmaSaber/42/media]
 -- Doit finir par « ALL OK ». Les fonctions du jeu sont simulées : ce test vérifie la logique du mod,
 -- pas le comportement du jeu (celui-ci se vérifie en jeu, voir CHANGELOG.md).
 -- Faux environnement Project Zomboid, juste assez pour exécuter le mod en solo.
-local MOD = arg[1]
+local MOD = arg[1] or "mod/Contents/mods/PlasmaSaber/42/media"
 local handlers = {}
 Events = setmetatable({}, {__index = function(t, k)
   local e = {Add = function(f) handlers[k] = handlers[k] or {}; table.insert(handlers[k], f) end, Remove = function() end}
@@ -462,4 +462,59 @@ assert(ISEntityUI.CanOpenWindowFor(player, noSprite) == false and vanillaCalls =
 assert(ISEntityUI.CanOpenWindowFor(player, withSprite) == true and vanillaCalls == 1, "with sprite: the game decides")
 assert(ISEntityUI.CanOpenWindowFor(player, nil) == false and vanillaCalls == 2, "nil: the game decides")
 print("  ok : chargeur sans image → « non » sans erreur ; les autres objets passent par le jeu")
+print("== textes : le sabre s'appelle Ray Saber (0.2.0), les identifiants ne changent pas")
+local function readFile(path) local f = assert(io.open(path)); local txt = f:read("a"); f:close(); return txt end
+-- Fichiers de traduction du mod : une clé par ligne, sans guillemet échappé dans les textes.
+local function readJson(lang, name)
+  local t, n = {}, 0
+  for k, v in readFile(MOD .. "/lua/shared/Translate/" .. lang .. "/" .. name .. ".json"):gmatch('"([^"]+)"%s*:%s*"([^"]*)"') do
+    t[k] = v; n = n + 1
+  end
+  assert(n > 0, lang .. "/" .. name .. ".json vide")
+  return t
+end
+local expected = {
+  EN = { ItemName = { ["PlasmaSaber.PlasmaSaber"] = "Ray Saber", ["PlasmaSaber.SaberCell"] = "Ray Saber Cell" },
+         Recipes = { PSB_AssembleSaber = "Assemble Ray Saber", PSB_MakeSaberCell = "Make Ray Saber Cell" },
+         ContextMenu = { ContextMenu_PSB_ConnectCell = "Connect a Ray Saber Cell" },
+         Sandbox = { Sandbox_PlasmaSaber = "Ray Saber" },
+         UI = { UI_PSB_ModOptions = "Ray Saber" } },
+  FR = { ItemName = { ["PlasmaSaber.PlasmaSaber"] = "Sabre à rayons", ["PlasmaSaber.SaberCell"] = "Cellule de sabre à rayons" },
+         Recipes = { PSB_AssembleSaber = "Assembler un sabre à rayons", PSB_MakeSaberCell = "Fabriquer une cellule de sabre à rayons" },
+         ContextMenu = { ContextMenu_PSB_ConnectCell = "Brancher une cellule de sabre à rayons" },
+         Sandbox = { Sandbox_PlasmaSaber = "Sabre à rayons" },
+         UI = { UI_PSB_ModOptions = "Sabre à rayons" } },
+}
+for lang, files in pairs(expected) do
+  for name, keys in pairs(files) do
+    local t = readJson(lang, name)
+    for k, v in pairs(keys) do assert(t[k] == v, lang .. "/" .. name .. " " .. k .. " = " .. tostring(t[k]) .. ", attendu " .. v) end
+  end
+end
+for _, name in ipairs({ "ContextMenu", "IG_UI", "ItemName", "Recipes", "Sandbox", "Tooltip", "UI" }) do
+  local en, fr = readJson("EN", name), readJson("FR", name)
+  for k, v in pairs(en) do
+    assert(fr[k], "FR/" .. name .. " : clé absente " .. k)
+    assert(not v:lower():find("plasma") and not fr[k]:lower():find("plasma"), name .. " " .. k .. " parle encore de plasma")
+  end
+  for k in pairs(fr) do assert(en[k], "EN/" .. name .. " : clé absente " .. k) end
+end
+-- Identifiants gardés : les sauvegardes retrouvent leurs sabres et leurs cellules.
+local info = readFile(MOD .. "/../mod.info")
+assert(info:find("\nid=PlasmaSaber\n", 1, true) and info:find("name=Ray Saber\n", 1, true), "mod.info : nom Ray Saber, id PlasmaSaber")
+local items = readFile(MOD .. "/scripts/PlasmaSaber/PSB_Items.txt")
+assert(items:find("module PlasmaSaber", 1, true) and items:find("item PlasmaSaber%s*{") and items:find("item SaberCell%s*{"), "module et objets inchangés")
+assert(PlasmaSaber.CELL == "PlasmaSaber.SaberCell", "nom complet de la cellule inchangé")
+-- Le jeu affiche « ? » pour un caractère non ASCII dans une chaîne Lua : les textes accentués sont dans les JSON.
+for _, f in ipairs({ "shared/PlasmaSaber/PSB_Core.lua", "shared/TimedActions/PlasmaSaber/PSB_CellActions.lua",
+                     "client/PlasmaSaber/PSB_Client.lua", "client/PlasmaSaber/PSB_Charger.lua", "server/PlasmaSaber/PSB_Loot.lua" }) do
+  local n = 0
+  for line in (readFile(MOD .. "/lua/" .. f) .. "\n"):gmatch("(.-)\n") do
+    n = n + 1
+    local code = line:gsub("%-%-.*$", "")
+    for s in code:gmatch('"[^"]*"') do assert(not s:find("[\128-\255]"), f .. ":" .. n .. " chaîne non ASCII " .. s) end
+    for s in code:gmatch("'[^']*'") do assert(not s:find("[\128-\255]"), f .. ":" .. n .. " chaîne non ASCII " .. s) end
+  end
+end
+print("  ok : noms Ray Saber / Sabre à rayons (objets, recettes, menu du chargeur, options), plus de « plasma », FR = EN, identifiants gardés, chaînes Lua ASCII")
 print("ALL OK")

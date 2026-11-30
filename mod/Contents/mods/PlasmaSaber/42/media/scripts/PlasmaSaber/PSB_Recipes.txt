@@ -1,5 +1,5 @@
 /*
-    Plasma Saber : les recettes (catégorie Électricité). La réparation est dans PSB_Fixing.txt.
+    Ray Saber : les recettes (catégorie Électricité). La réparation est dans PSB_Fixing.txt.
 
     - Assembler le sabre : Électricité 5, un tournevis (gardé), un tuyau en métal pour la poignée,
       une ampoule bleue pour la lame, de l'électronique. Le sabre sort SANS cellule.

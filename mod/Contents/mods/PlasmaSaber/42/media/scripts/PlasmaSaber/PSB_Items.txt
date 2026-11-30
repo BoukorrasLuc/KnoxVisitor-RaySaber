@@ -1,5 +1,5 @@
 /*
-    Plasma Saber : les objets.
+    Ray Saber : les objets.
 
     1. Le sabre (PlasmaSaber.PlasmaSaber), calqué sur le katana du jeu (lame longue, à deux mains).
        Les valeurs ci-dessous sont celles du sabre ÉTEINT : une poignée en métal qui frappe à peine.

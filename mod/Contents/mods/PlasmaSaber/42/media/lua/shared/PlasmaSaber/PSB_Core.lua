@@ -1,4 +1,4 @@
--- Plasma Saber : le cœur du mod (fichier partagé : chargé en solo, sur le serveur et chez les clients).
+-- Ray Saber : le cœur du mod (fichier partagé : chargé en solo, sur le serveur et chez les clients).
 --
 -- La cellule insérée n'existe plus comme objet : sa charge est gardée dans le sabre
 -- (modData.PSB_cell = { type = "PlasmaSaber.SaberCell", charge = 0..1 }). En la retirant,
@@ -41,7 +41,7 @@ function PSB.log(msg)
     end
 end
 
--- Lit une option de partie (page « Sabre à plasma »), avec une valeur par défaut.
+-- Lit une option de partie (page « Sabre à rayons »), avec une valeur par défaut.
 function PSB.sandbox(name, default)
     local vars = SandboxVars and SandboxVars.PlasmaSaber
     if vars and vars[name] ~= nil then return vars[name] end

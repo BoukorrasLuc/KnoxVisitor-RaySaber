@@ -1,10 +1,10 @@
 /*
-    Plasma Saber : les sons (fichiers .wav générés par make_assets.py, dossier du projet).
+    Ray Saber : les sons (fichiers .wav générés par make_assets.py, dossier du projet).
     Le coup et le mouvement ont plusieurs variantes : le jeu en tire une au hasard.
     distanceMax = distance (en cases) jusqu'où le son s'entend.
     PSB_Hum (bourdonnement de la lame allumée) est lancé et arrêté par le Lua. Il reste discret :
     c'est un bruit de fond permanent (0.6 → 0.2 en v0.1.4, → 0.06 en v0.1.5, à la demande du joueur).
-    Chaque joueur peut le régler de 0 à 300 % dans Options > Mods > Sabre à plasma ; les autres
+    Chaque joueur peut le régler de 0 à 300 % dans Options > Mods > Sabre à rayons ; les autres
     joueurs l'entendent à ce volume de base.
 */
 module Base

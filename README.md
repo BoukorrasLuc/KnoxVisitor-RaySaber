@@ -1,17 +1,25 @@
-# Plasma Saber — mod Project Zomboid (Build 42)
+# Ray Saber — mod Project Zomboid (Build 42)
 
-![Affiche du mod Plasma Saber : le sabre allumé, lame bleue](docs/images/affiche.png)
+![Affiche du mod Ray Saber : le sabre allumé, lame bleue](docs/images/affiche.png)
 
-Un sabre à lame de plasma, façon chevalier de l'espace. Allumé, il tranche presque tout : **un coup de
-lame allumée tue un zombie** (option de partie, activée par défaut), et la lame éclaire autour de toi ;
-éteint, ce n'est qu'une poignée en métal. Il fonctionne avec une **cellule** qu'on insère dans la poignée
+Un sabre à rayons, à lame d'énergie bleue, façon chevalier de l'espace. Allumé, il tranche presque tout :
+**un coup de lame allumée tue un zombie** (option de partie, activée par défaut), et la lame éclaire autour
+de toi ; éteint, ce n'est qu'une poignée en métal. Il fonctionne avec une **cellule** qu'on insère dans la poignée
 et qu'on recharge sur le **chargeur de batterie** du jeu.
 
-Version **0.1.8** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
+Dans l'histoire de la série [Knox Visitor](#knox-visitor), ce sabre est la copie humaine de la Lame du Visiteur,
+trouvée sur le site du crash de Knox Visitor (mod facultatif).
+
+Version **0.2.0** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
 [Multijoueur](#multijoueur)).
 L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
-> **Nouveau en 0.1.7** : un coup de lame allumée tue le zombie touché, quelle que soit sa santé (option
+> **Nouveau en 0.2.0** : le mod s'appelle **Ray Saber** (« Sabre à rayons » en français ; avant : Plasma
+> Saber, « Sabre à plasma »). Seuls les noms affichés changent : le Mod ID `PlasmaSaber` et les noms internes
+> des objets restent, donc une partie existante garde ses sabres, ses cellules et ses options. ⏳ Pas encore
+> vérifié en jeu.
+>
+> **En 0.1.7** : un coup de lame allumée tue le zombie touché, quelle que soit sa santé (option
 > « Un coup de lame allumée tue un zombie », activée par défaut). Éteint, le sabre reste faible. ⏳ Pas
 > encore vérifié en jeu.
 >
@@ -23,8 +31,8 @@ L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md)
 
 | | Objet | Ce que c'est |
 |---|---|---|
-| <img src="docs/images/icone_sabre_plasma.png" width="64" alt="Icône du sabre à plasma"> | **Sabre à plasma** | arme à deux mains (*Armes tranchantes longues*) : allumé, un coup tue un zombie (option). Il est livré **sans cellule**. |
-| <img src="docs/images/icone_cellule_sabre.png" width="64" alt="Icône de la cellule de sabre à plasma"> | **Cellule de sabre à plasma** | la « pile » du sabre. Sa charge s'affiche en % dans les menus. |
+| <img src="docs/images/icone_sabre.png" width="64" alt="Icône du sabre à rayons"> | **Sabre à rayons** | arme à deux mains (*Armes tranchantes longues*) : allumé, un coup tue un zombie (option). Il est livré **sans cellule**. |
+| <img src="docs/images/icone_cellule_sabre.png" width="64" alt="Icône de la cellule de sabre à rayons"> | **Cellule de sabre à rayons** | la « pile » du sabre. Sa charge s'affiche en % dans les menus. |
 
 Noms internes (pour les commandes d'administrateur) : `PlasmaSaber.PlasmaSaber` et `PlasmaSaber.SaberCell`.
 
@@ -33,6 +41,16 @@ Noms internes (pour les commandes d'administrateur) : `PlasmaSaber.PlasmaSaber` 
 
 ![Le sabre allumé vu de côté, de dessus et de trois quarts : la même poignée avec une longue lame bleue](docs/images/rendu_sabre_allume.png)
 *Sabre allumé : la lame bleue apparaît (rendu sans le jeu, pas encore de capture en jeu).*
+
+## Knox Visitor
+
+Ray Saber fait partie d'une petite série autour du mod **Knox Visitor**, avec Retro Ray Gun. Knox Visitor est
+**facultatif** : Ray Saber marche seul, et rien n'y manque sans lui.
+
+- **L'histoire.** En juillet 1993, une soucoupe tombe dans les bois du comté de Knox. Sur le site du crash de
+  Knox Visitor, on trouve la **Lame du Visiteur**, l'arme d'origine. Ce sabre en est la **copie humaine**.
+- **Les deux mods ensemble.** D'après le plan de Knox Visitor 0.1.0, la caisse du site du crash y donne aussi
+  quelques cellules de sabre quand Ray Saber est actif (⏳ prévu dans Knox Visitor, pas encore testé).
 
 ## Où le trouver
 
@@ -44,12 +62,12 @@ l'objet, avec le préréglage *Apocalypse* et l'option du mod à 1.
 
 | Objet | Où chercher (pièce, meuble) | Villes | Chance par meuble |
 |---|---|---|---|
-| Sabre à plasma | **comptoir des magasins de BD** (un par magasin) | Muldraugh, West Point, Louisville, loin au sud-ouest d'Irvington | ≈ 0,5 % |
-| Sabre à plasma | caisses militaires rangées dans un bureau | rares, surtout autour des bases militaires ⏳ | ≈ 0,7 % |
-| Sabre à plasma | **entrepôts militaires** (étagères métalliques, caisses militaires) | Knox Boundary Camp (au nord-ouest de Valley Station), au nord et au nord-est de Valley Station, au nord-ouest de Brandenburg, à l'ouest et loin au sud-est d'Echo Creek, Louisville | ≈ 0,3 % |
-| Sabre à plasma | armoire à fusils du bureau du prêteur sur gages (près du Havisham Hotel), seulement si c'est le bon modèle d'armoire | Louisville | ≈ 1,2 % |
-| Sabre à plasma | **prêteurs sur gages** (comptoir, étagères, réserve) | Louisville, Rosewood, Brandenburg, Muldraugh | ≈ 0,03 à 0,1 % |
-| Sabre à plasma | **laboratoires** (bureaux et autres meubles) | 13 bâtiments en tout : Louisville (5), près de l'aéroport de Louisville, Riverside, Fallas Lake, Rosewood, West Point (sous-sol), à l'est d'Irvington, et loin au sud-est d'Echo Creek un bâtiment avec un complexe souterrain | ≈ 0,4 % |
+| Sabre à rayons | **comptoir des magasins de BD** (un par magasin) | Muldraugh, West Point, Louisville, loin au sud-ouest d'Irvington | ≈ 0,5 % |
+| Sabre à rayons | caisses militaires rangées dans un bureau | rares, surtout autour des bases militaires ⏳ | ≈ 0,7 % |
+| Sabre à rayons | **entrepôts militaires** (étagères métalliques, caisses militaires) | Knox Boundary Camp (au nord-ouest de Valley Station), au nord et au nord-est de Valley Station, au nord-ouest de Brandenburg, à l'ouest et loin au sud-est d'Echo Creek, Louisville | ≈ 0,3 % |
+| Sabre à rayons | armoire à fusils du bureau du prêteur sur gages (près du Havisham Hotel), seulement si c'est le bon modèle d'armoire | Louisville | ≈ 1,2 % |
+| Sabre à rayons | **prêteurs sur gages** (comptoir, étagères, réserve) | Louisville, Rosewood, Brandenburg, Muldraugh | ≈ 0,03 à 0,1 % |
+| Sabre à rayons | **laboratoires** (bureaux et autres meubles) | 13 bâtiments en tout : Louisville (5), près de l'aéroport de Louisville, Riverside, Fallas Lake, Rosewood, West Point (sous-sol), à l'est d'Irvington, et loin au sud-est d'Echo Creek un bâtiment avec un complexe souterrain | ≈ 0,4 % |
 | Cellule | caisses militaires rangées dans un bureau | voir le sabre | ≈ 6 % |
 | Cellule | **laboratoires** (bureaux et autres meubles) | voir le sabre | ≈ 3 % |
 | Cellule | **usine de radios** et entrepôts radio (armoires à outils, autres meubles) | Louisville, West Point, près de l'aéroport de Louisville | ≈ 3 % |
@@ -134,8 +152,8 @@ s'user un peu) : *Tournevis*, *Tournevis improvisé*, *Outil multifonction* ou *
 
 | Recette | Compétence | Ingrédients | Résultat |
 |---|---|---|---|
-| *Assembler un sabre à plasma* | Électricité 5 | 1 *Tuyau en métal*, 1 *Ampoule - Bleue*, 1 *Amplificateur* (pas cassé), 2 *Fil électrique*, 10 *Pièces électroniques* | un sabre **sans cellule** (+40 XP Électricité) |
-| *Fabriquer une cellule de sabre à plasma* | Électricité 3 | 4 *Pile* (même vides), 1 *Fil électrique*, 3 *Pièces électroniques* | une cellule **chargée à 25 %** (+10 XP Électricité) |
+| *Assembler un sabre à rayons* | Électricité 5 | 1 *Tuyau en métal*, 1 *Ampoule - Bleue*, 1 *Amplificateur* (pas cassé), 2 *Fil électrique*, 10 *Pièces électroniques* | un sabre **sans cellule** (+40 XP Électricité) |
+| *Fabriquer une cellule de sabre à rayons* | Électricité 3 | 4 *Pile* (même vides), 1 *Fil électrique*, 3 *Pièces électroniques* | une cellule **chargée à 25 %** (+10 XP Électricité) |
 
 Où trouver les ingrédients :
 
@@ -160,7 +178,7 @@ d'emploi `LISEZ-MOI.txt`).
 1. Ferme le jeu et copie le dossier `PlasmaSaber` dans le dossier des mods :
    `C:\Users\<ton nom>\Zomboid\mods\` sous Windows, `~/Zomboid/mods/` sous Mac et Linux. Tu dois obtenir
    `Zomboid/mods/PlasmaSaber/42/mod.info`.
-2. Lance le jeu : menu principal > *Mods*, coche **Plasma Saber**.
+2. Lance le jeu : menu principal > *Mods*, coche **Ray Saber**.
 3. Crée une nouvelle partie, ou active le mod pour ta partie en la chargeant.
 
 ## Compatibilité
@@ -169,9 +187,13 @@ d'emploi `LISEZ-MOI.txt`).
 - **Mod ID** : `PlasmaSaber`. Pas encore publié sur le Workshop (pas de Workshop ID).
 - **Solo** : testé. **Multijoueur** : prévu, jamais testé : voir [Multijoueur](#multijoueur). Le serveur et
   chaque joueur doivent avoir le mod.
+- **Partie d'avant la 0.2.0** (mod encore appelé Plasma Saber) : rien à faire. Le Mod ID `PlasmaSaber`, les
+  noms internes des objets et des options ne changent pas : la partie garde ses sabres, ses cellules et ses
+  réglages ; seuls les noms affichés deviennent *Sabre à rayons* et *Cellule de sabre à rayons* (⏳ pas testé).
 - **Partie d'avant la 0.1.7** : elle reçoit l'option « Un coup de lame allumée tue un zombie » activée (le
   jeu donne leur valeur par défaut aux options absentes de la sauvegarde, ⏳ pas testé).
-- **Autres mods** : testé avec le Retro Ray Gun (même auteur), sans conflit. Le mod ajoute des objets aux
+- **Autres mods** : testé avec le Retro Ray Gun (même auteur), sans conflit. Fait pour aller avec Knox Visitor,
+  facultatif (⏳ jamais testés ensemble). Le mod ajoute des objets aux
   listes de butin du jeu sans en retirer, et passe la main au jeu pour tous les autres objets du menu
   *Allumer / Éteindre*.
 - **Ce que le mod change dans le jeu de base** : aucun fichier remplacé. Deux fonctions du jeu sont
@@ -188,7 +210,7 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
 1. **Insérer une cellule** : clic droit sur le sabre (dans l'inventaire) > *Insérer une cellule* > choisis
    la cellule ; chacune est affichée avec sa charge. Sans cellule sur toi, l'option est grisée.
 2. **Allumer** : prends le sabre en main, clic droit dessus > *Allumer*, ou la touche **ù** (clavier
-   AZERTY ; `'` en QWERTY ; joueur 1 en écran partagé), réglable dans *OPTIONS > MODS > Sabre à plasma*. Un message
+   AZERTY ; `'` en QWERTY ; joueur 1 en écran partagé), réglable dans *OPTIONS > MODS > Sabre à rayons*. Un message
    « Cellule : 87 % » s'affiche, la lame apparaît et éclaire autour de toi. Sans cellule ou cellule vide :
    grésillement et message « Pas de cellule » / « Cellule vide ».
 3. **Se battre** : allumé, **un coup de lame tue le zombie touché**, quelle que soit sa santé (jusqu'à 3
@@ -208,7 +230,7 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
       dépanneuses et des camions de pompiers ou de l'armée (pas dans les quincailleries) ;
    2. clic droit dessus dans l'inventaire > *Placer le chargeur de batterie* : il est posé sur ta case ;
    3. il faut du courant : un générateur à portée, ou le secteur **à l'intérieur d'une pièce** ;
-   4. clic droit sur le chargeur > *Chargeur de batterie* > *Brancher une cellule de sabre à plasma* > ta
+   4. clic droit sur le chargeur > *Chargeur de batterie* > *Brancher une cellule de sabre à rayons* > ta
       cellule (seules les cellules pas pleines sont proposées ; tes batteries de voiture restent sous
       *Brancher une batterie de voiture*), puis *Allumer* ;
    5. pour la reprendre : *Chargeur de batterie* > *Retirer la cellule*.
@@ -220,8 +242,8 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
    d'une version précédente du mod garde sa charge : le mod la convertit quand tu l'insères dans le sabre,
    quand tu la branches sur le chargeur, quand la zone du chargeur où elle est déjà posée se charge, ou, en
    solo, quand tu la portes en ouvrant la partie.
-7. **Réparer** : clic droit sur le sabre abîmé > *Réparer Sabre à plasma* > 3 *Pièces électroniques* ou
-   1 *Sabre à plasma*, avec Électricité 4. La réparation peut rater (l'info-bulle donne la chance de succès).
+7. **Réparer** : clic droit sur le sabre abîmé > *Réparer Sabre à rayons* > 3 *Pièces électroniques* ou
+   1 *Sabre à rayons*, avec Électricité 4. La réparation peut rater (l'info-bulle donne la chance de succès).
    Réparer avec un autre sabre **détruit** ce sabre, et la cellule qui est dedans : retire-la d'abord. Un sabre
    **cassé** ne se répare plus (règle du jeu).
 
@@ -239,7 +261,7 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
 Dans les deux états : arme à deux mains (*Armes tranchantes longues*), jusqu'à 3 cibles par coup, poids 1,2,
 s'accroche comme un couteau.
 
-**Options de partie** (page *Sabre à plasma*, à la création de la partie) :
+**Options de partie** (page *Sabre à rayons*, à la création de la partie) :
 
 | Option | Défaut | Bornes | Effet |
 |---|---|---|---|
@@ -249,7 +271,7 @@ s'accroche comme un couteau.
 | *Multiplicateur de dégâts du sabre* | 1 | 0,25 – 3 | dégâts de la lame allumée ; avec l'option du dessus, ne change rien contre les zombies |
 | *Multiplicateur de butin du sabre* | 1 | 0 – 5 | |
 
-**Options du joueur** (*OPTIONS > MODS > Sabre à plasma*) : la touche *Allumer / éteindre le sabre*
+**Options du joueur** (*OPTIONS > MODS > Sabre à rayons*) : la touche *Allumer / éteindre le sabre*
 (ù par défaut) et le *Volume du bourdonnement de la lame* (100 = normal, 0 = coupé, jusqu'à 300 ; ne change
 que ce que tu entends).
 
@@ -315,7 +337,7 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
 - **Le menu du chargeur** (0.1.8). Le jeu range la cellule sous *Brancher une batterie de voiture* et propose
   *Retirer la batterie* (`ISWorldObjectContextMenu.handleCarBatteryCharger`). Après le jeu (événement
   `OnFillWorldObjectContextMenu`), le mod renomme ces choix pour la cellule (*Brancher une cellule de sabre à
-  plasma*, *Retirer la cellule*) ; s'il y a aussi des batteries de voiture, les cellules sortent de leur liste
+  rayons*, *Retirer la cellule*) ; s'il y a aussi des batteries de voiture, les cellules sortent de leur liste
   dans un choix à part. Les actions restent celles du jeu. ⏳ à revoir en jeu.
 - **Erreur du jeu au clic droit près d'un chargeur** (0.1.8). Le chargeur posé est un objet sans image propre
   (`IsoCarBatteryCharger` est créé avec un sprite nil et se dessine lui-même) ; au clic droit, le menu des
@@ -431,7 +453,7 @@ touche ne fait rien. Il doit aussi contenir une cellule chargée : sinon un gré
 cellule » ou « Cellule vide ».
 
 **Je n'entends pas le bourdonnement.** Regarde le réglage *Volume du bourdonnement de la lame* dans
-*OPTIONS > MODS > Sabre à plasma* (0 = coupé). En mode debug, la triche « Invisible » coupe tous les sons
+*OPTIONS > MODS > Sabre à rayons* (0 = coupé). En mode debug, la triche « Invisible » coupe tous les sons
 du personnage ; depuis la 0.1.7, le bourdonnement s'entend quand même (joué par un point sonore qui suit le
 personnage), mais pas les coups dans le vide.
 
@@ -475,7 +497,7 @@ auteur (voir [Sources et outils](#sources-et-outils)).
 | `make_model.py` | génère les modèles 3D (`Saber.x`, `SaberLit.x`) et leur texture |
 | `make_assets.py` | génère icônes, affiche, texture de la cellule et sons |
 | `preview_model.py` | dessine un modèle `.x` en PNG pour le vérifier sans Blender |
-| `dev/test_saber.lua` | banc d'essai hors jeu (faux objets du jeu) : doit finir par « ALL OK » ; Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) |
+| `dev/test_saber.lua` | banc d'essai hors jeu (faux objets du jeu), qui vérifie aussi les noms affichés (Ray Saber / Sabre à rayons, plus de « plasma ») et les identifiants gardés : doit finir par « ALL OK » ; Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) |
 | `dev/disasm.py` | désassemble une méthode d'une classe Java du jeu (`projectzomboid.jar`) |
 | `dev/hum_variants.py` | prototypes du bourdonnement et mesures (v0.1.3) |
 | `docs/images/` | images de ce README |

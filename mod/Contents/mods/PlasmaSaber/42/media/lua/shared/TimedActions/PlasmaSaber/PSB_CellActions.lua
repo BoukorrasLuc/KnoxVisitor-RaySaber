@@ -1,4 +1,4 @@
--- Plasma Saber : insérer / retirer la cellule du sabre (actions avec une barre de progression).
+-- Ray Saber : insérer / retirer la cellule du sabre (actions avec une barre de progression).
 --
 -- Même schéma que les actions du jeu en Build 42 (ex. ISConnectCarBatteryToChargerAction) :
 --   start / update / perform : chez le joueur (animation, son) ;

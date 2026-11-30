@@ -2,6 +2,40 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.2.0 — 2026-11-30
+
+Décision du joueur : le sabre change de nom pour aller avec Retro Ray Gun, dans la nouvelle série du mod
+**Knox Visitor**. Le dépôt s'appelle maintenant `fb1cc8d3/KnoxVisitor-RaySaber` (dossier local
+`KnoxVisitor-RaySaber`).
+
+- **Nouveaux noms affichés** : le mod s'appelle **Ray Saber** ; le sabre, *Ray Saber* en anglais et *Sabre à
+  rayons* en français ; la cellule, *Ray Saber Cell* et *Cellule de sabre à rayons*. Changés partout où le
+  joueur les lit : `mod.info` (nom et description), `workshop.txt` (titre et texte), noms des objets, recettes
+  (*Assembler un sabre à rayons*, *Fabriquer une cellule de sabre à rayons*), infobulles, menu du chargeur
+  (*Brancher une cellule de sabre à rayons*), page des options de partie, options du joueur (*OPTIONS > MODS >
+  Sabre à rayons*). Plus aucun texte ne parle de « plasma ».
+- **Gardés** : le Mod ID `PlasmaSaber`, le module `PlasmaSaber`, les noms internes des objets
+  (`PlasmaSaber.PlasmaSaber`, `PlasmaSaber.SaberCell`), des options et des clés de traduction. Une partie
+  existante garde ses sabres, ses cellules et ses réglages.
+- **Histoire** : une ligne dans `mod.info`, `workshop.txt` et le README : dans la série, ce sabre est la copie
+  humaine de la Lame du Visiteur, trouvée sur le site du crash de Knox Visitor (mod facultatif).
+- **Images** : l'affiche, l'aperçu et les icônes ne portent aucun texte (`make_assets.py` ne dessine pas de
+  lettres) : rien à refaire. L'icône du README s'appelle maintenant `docs/images/icone_sabre.png`.
+- **README** : nouveau nom partout, paragraphe « Knox Visitor », note sur les parties d'avant la 0.2.0.
+- Commentaires du code et des scripts : « Ray Saber » / « sabre à rayons ».
+- **Banc d'essai** : `dev/test_saber.lua` vérifie aussi les textes (noms attendus en FR et EN pour les objets,
+  les recettes, le menu du chargeur, la page des options et les options du joueur ; plus de « plasma » ; mêmes
+  clés en FR et en EN ; Mod ID et noms internes gardés ; chaînes Lua en ASCII). Il se lance aussi sans argument.
+
+Tests :
+- ✅ banc d'essai hors jeu (`lua dev/test_saber.lua`, ALL OK) ; trois textes remis exprès à « plasma » et un
+  caractère accentué mis dans une chaîne Lua : chacun fait échouer le banc ;
+- ✅ `luac -p` sur les fichiers Lua du mod ; JSON des traductions valides ;
+- ✅ `check_readme.py` : 0 erreur, 0 avertissement ;
+- ⏳ en jeu : le nom *Ray Saber* dans la liste des mods ; *Sabre à rayons* et *Cellule de sabre à rayons* dans
+  l'inventaire, les recettes, le menu du chargeur et la page des options ; une partie de la 0.1.8 garde ses
+  sabres, ses cellules (et leur charge) et ses réglages.
+
 ## 0.1.8 — 2026-11-29
 
 Après le test en jeu du joueur : « j'ai testé de recharger la cellule du sabre laser, il y a eu des erreurs ; il

@@ -1,4 +1,4 @@
-"""Génère les images et les sons du mod Plasma Saber (Python standard, sans dépendance).
+"""Génère les images et les sons du mod Ray Saber (Python standard, sans dépendance).
 
 Usage (après make_model.py, dont il utilise les modèles 3D) :
     python3 -I make_assets.py <dossier Contents/mods/PlasmaSaber> <dossier racine Workshop/PlasmaSaber>

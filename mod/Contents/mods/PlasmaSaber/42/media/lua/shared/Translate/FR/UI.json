@@ -1,7 +1,7 @@
 {
-    "UI_PSB_ModOptions": "Sabre à plasma",
+    "UI_PSB_ModOptions": "Sabre à rayons",
     "UI_PSB_KeyToggle": "Allumer / éteindre le sabre",
-    "UI_PSB_KeyToggle_tooltip": "Allume ou éteint le sabre à plasma tenu en main.",
+    "UI_PSB_KeyToggle_tooltip": "Allume ou éteint le sabre à rayons tenu en main.",
     "UI_PSB_HumVolume": "Volume du bourdonnement de la lame",
     "UI_PSB_HumVolume_tooltip": "Bruit de fond de la lame allumée. 100 = normal, 0 = coupé. Ne change que ce que vous entendez, pas les autres joueurs."
 }

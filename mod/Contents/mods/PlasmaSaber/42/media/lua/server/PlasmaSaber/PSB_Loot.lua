@@ -1,4 +1,4 @@
--- Plasma Saber : où trouver le sabre et ses cellules sur la carte.
+-- Ray Saber : où trouver le sabre et ses cellules sur la carte.
 -- Chaque ligne : { poids, "NomDeLaListe" }. Plus le poids est grand, plus l'objet est fréquent.
 -- Pour comparer : dans "PawnShopGunsSpecial", les armes du jeu ont un poids de 1 à 10.
 -- Le sabre trouvé n'a pas de cellule : il faut en trouver ou en fabriquer une.

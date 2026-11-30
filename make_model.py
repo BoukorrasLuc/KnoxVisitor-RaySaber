@@ -1,4 +1,4 @@
-"""Génère les modèles 3D du sabre à plasma : deux fichiers DirectX .x et leur texture (Python standard).
+"""Génère les modèles 3D du sabre à rayons : deux fichiers DirectX .x et leur texture (Python standard).
 Usage : python3 -I make_model.py <dossier .../Contents/mods/PlasmaSaber/42>
 
   Saber.x     = la poignée seule (sabre éteint)
