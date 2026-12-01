@@ -1,7 +1,9 @@
 """Dessine un modèle DirectX .x texturé en PNG (Python standard, sans dépendance), pour vérifier
 un modèle sans Blender. Trois vues : côté, dessus, trois-quarts.
 Repère des armes de Project Zomboid : +Y = vers l'avant (canon), +Z = vers le bas (crosse).
-Usage : python3 -I preview_model.py <modele.x> <texture.png> <sortie.png> [--flipv]"""
+Usage : python3 -I preview_model.py <modele.x> <texture.png> <sortie.png> [--flipv]
+La texture est lue lissée (bilinéaire), comme le jeu la filtre : un rendu agrandi ne montre pas les texels
+en gros carrés (depuis la 0.2.1, texture peinte de 128 x 128)."""
 import math, re, struct, sys, zlib
 
 
@@ -90,10 +92,19 @@ def apply(m, v):
     return tuple(sum(m[i][k] * v[k] for k in range(3)) for i in range(3))
 
 
+def sample(tex, u, v):
+    """Couleur de la texture en (u, v), lissée (bilinéaire) entre les quatre texels voisins."""
+    th, tw = len(tex), len(tex[0])
+    x = min(tw - 1.0, max(0.0, u * tw - 0.5)); y = min(th - 1.0, max(0.0, v * th - 0.5))
+    x0, y0 = int(x), int(y); x1, y1 = min(tw - 1, x0 + 1), min(th - 1, y0 + 1)
+    fx, fy = x - x0, y - y0
+    a, b, c, d = tex[y0][x0], tex[y0][x1], tex[y1][x0], tex[y1][x1]
+    return tuple((a[k] * (1 - fx) + b[k] * fx) * (1 - fy) + (c[k] * (1 - fx) + d[k] * fx) * fy for k in range(3))
+
+
 def render(mesh, tex, view, size, extent, flipv=False, bg=(46, 48, 56)):
     """view : matrice qui envoie le repère du modèle vers (écran x→droite, écran y→bas, profondeur→vers l'œil)."""
     verts, faces, normals, nfaces, uv = mesh
-    th, tw = len(tex), len(tex[0])
     img = [[bg] * size for _ in range(size)]
     zb = [[-1e9] * size for _ in range(size)]
     pv = [apply(view, v) for v in verts]
@@ -134,7 +145,7 @@ def render(mesh, tex, view, size, extent, flipv=False, bg=(46, 48, 56)):
                         v = w0 * uv[ids[0]][1] + w1 * uv[ids[1]][1] + w2 * uv[ids[2]][1]
                         if flipv:
                             v = 1 - v
-                        col = tex[min(th - 1, max(0, int(v * th)))][min(tw - 1, max(0, int(u * tw)))]
+                        col = sample(tex, u, v)
                     else:
                         col = (200, 200, 200)
                     img[y][x] = tuple(min(255, int(c * shade)) for c in col)

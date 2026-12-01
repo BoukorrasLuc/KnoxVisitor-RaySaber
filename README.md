@@ -1,8 +1,8 @@
 # Ray Saber — mod Project Zomboid (Build 42)
 
-![Affiche du mod Ray Saber : le sabre allumé, lame bleue](docs/images/affiche.png)
+![Affiche du mod Ray Saber : le sabre allumé, poignée d'acier et de caoutchouc noir, lame blanc chaud](docs/images/affiche.png)
 
-Un sabre à rayons, à lame d'énergie bleue, façon chevalier de l'espace. Allumé, il tranche presque tout :
+Un sabre à rayons, à lame d'énergie blanc chaud, façon chevalier de l'espace ; sa poignée d'acier usé ressemble à une vieille lampe torche des années 50. Allumé, il tranche presque tout :
 **un coup de lame allumée tue un zombie** (option de partie, activée par défaut), et la lame éclaire autour
 de toi ; éteint, ce n'est qu'une poignée en métal. Il fonctionne avec une **cellule** qu'on insère dans la poignée
 et qu'on recharge sur le **chargeur de batterie** du jeu.
@@ -10,11 +10,16 @@ et qu'on recharge sur le **chargeur de batterie** du jeu.
 Dans l'histoire de la [série Knox Visitor](#la-série-knox-visitor), ce sabre est la copie humaine de la Lame du Visiteur,
 trouvée sur le site du crash de Knox Visitor (mod facultatif).
 
-Version **0.2.0** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
+Version **0.2.1** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
 [Multijoueur](#multijoueur)).
 L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
-> **Nouveau en 0.2.0** : le mod s'appelle **Ray Saber** (« Sabre à rayons » en français ; avant : Plasma
+> **Nouveau en 0.2.1** : nouvelle peinture, dans l'esprit du jeu (choix du joueur du 01/12/2026, version A) :
+> poignée d'acier rayé, manchon de caoutchouc noir usé, bague de laiton terni, bouton rouge sombre, et une lame
+> **blanc chaud** au lieu de bleue. Nouveau modèle 3D (plus léger), nouvelle texture peinte, nouvelle icône. Les
+> noms et la prise en main ne changent pas. ⏳ Pas encore vu en jeu.
+>
+> **En 0.2.0** : le mod s'appelle **Ray Saber** (« Sabre à rayons » en français ; avant : Plasma
 > Saber, « Sabre à plasma »). Seuls les noms affichés changent : le Mod ID `PlasmaSaber` et les noms internes
 > des objets restent, donc une partie existante garde ses sabres, ses cellules et ses options. ⏳ Pas encore
 > vérifié en jeu.
@@ -36,18 +41,18 @@ L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md)
 
 Noms internes (pour les commandes d'administrateur) : `PlasmaSaber.PlasmaSaber` et `PlasmaSaber.SaberCell`.
 
-![Le sabre éteint vu de côté, de dessus et de trois quarts : poignée chromée, anneaux noirs, bouton rouge](docs/images/rendu_sabre_eteint.png)
-*Sabre éteint : la poignée seule (modèle 3D du mod, rendu sans le jeu, agrandi : elle est plus courte que la lame).*
+![Le sabre éteint vu de côté, de dessus et de trois quarts : poignée d'acier rayé, manchon de caoutchouc noir, bague de laiton, bouton rouge sombre](docs/images/rendu_sabre_eteint.png)
+*Sabre éteint : la poignée seule, peinture de la 0.2.1 (modèle 3D du mod, rendu sans le jeu par `preview_model.py`, agrandi : elle est plus courte que la lame).*
 
-![Le sabre allumé vu de côté, de dessus et de trois quarts : la même poignée avec une longue lame bleue](docs/images/rendu_sabre_allume.png)
-*Sabre allumé : la lame bleue apparaît (rendu sans le jeu, pas encore de capture en jeu).*
+![Le sabre allumé vu de côté, de dessus et de trois quarts : la même poignée avec une longue lame blanc chaud](docs/images/rendu_sabre_allume.png)
+*Sabre allumé : la lame blanc chaud apparaît (rendu sans le jeu, éclairé comme un objet ; pas encore de capture en jeu). L'affiche montre la lame comme une lumière.*
 
 ## La série Knox Visitor
 
 Ray Saber fait partie d'une série de **quatre mods liés par la même histoire**, autour du mod **Knox Visitor**
 ([fb1cc8d3/KnoxVisitor](https://github.com/fb1cc8d3/KnoxVisitor)) : les visiteurs sont arrivés avec
 trois objets, et les humains les ont copiés. **Ce mod est la copie humaine de la Lame du Visiteur** : le sabre à
-rayons, à lame bleue et à cellule. L'original, une poignée de métal terne à lame vert pâle, ne se trouve qu'au site
+rayons, à lame blanc chaud et à cellule. L'original, une poignée de métal terne à lame vert pâle, ne se trouve qu'au site
 du crash de Knox Visitor.
 
 | Original du Visiteur (Knox Visitor) | Copie humaine | Mod de la copie (dépôt) | Comment on obtient la copie |
@@ -320,6 +325,27 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
   jeu, v0.1.2 : une partie quittée sabre allumé le retrouve allumé).
 - **Prise en main.** Le modèle est construit dans le repère du katana du jeu (`Katana.x`) et reprend ses
   points d'attache : le sabre se tient et frappe comme un katana (vérifié en jeu, v0.1.0).
+- **Modèle 3D, texture et icône** (refaits en 0.2.1, ⏳ pas encore vus en jeu).
+  1. `make_model.py` construit la poignée (`Saber.x`) et la poignée avec sa lame (`SaberLit.x`) dans le même
+     repère qu'avant, avec les mêmes pièces aux mêmes endroits : les points d'attache de `PSB_Models.txt`
+     (`Bip01_Prop2`, `world`) restent bons (vérifié : même boîte autour de chaque modèle, au dixième de
+     millimètre près).
+  2. Avant la 0.2.1, la texture était une palette : chaque couleur dépendait seulement de l'orientation de la
+     face. Maintenant, chaque pièce a sa propre place dans la texture, à l'échelle (`texkit.py`, 330 pixels par
+     mètre pour la poignée dans une texture de 128 x 128), et elle est peinte pixel par pixel : acier rayé,
+     caoutchouc usé aux nervures peintes, laiton terni, crasse dans les creux (occlusion ambiante), grain.
+  3. La lame est une lumière : cœur clair et chaud, halo pâle, jamais de blanc pur. En jeu, la texture d'un
+     modèle est éclairée par la scène (elle n'émet pas de lumière) : c'est la lumière du jeu, tenue en main, qui
+     éclaire autour (voir « Allumé / éteint »).
+  4. Maillage allégé : 508 triangles éteint et 688 allumé, au lieu de 2 016 et 2 304 (12 côtés au lieu de 16,
+     faces cachées retirées ; les neuf bagues noires de moins de 2 mm de relief deviennent un manchon de
+     caoutchouc aux nervures peintes). Les armes du jeu en ont le plus souvent de 80 à 558, et 936 au plus.
+  5. L'icône est dessinée en pixel art à partir du modèle allumé (`icone.py`) : 3 ou 4 tons par matière pris
+     dans la texture, contour sombre de 1 pixel, pas de pixel à moitié transparent. `icon.png` (64 x 64, l'image
+     du mod dans le menu Mods) est cette icône agrandie deux fois, sans flou.
+  6. Chaque image est mesurée par `pz_style.py` (skill `pz-mod-docs`), qui la compare aux fichiers du jeu
+     42.22.2 (couleurs, pixels fluo, blanc pur, grain, aplats) : le sabre allumé au sol passe de 80 à 99 sur 100 ;
+     toutes les mesures sont dans le [CHANGELOG](CHANGELOG.md) de la 0.2.1. La cellule n'a pas changé.
 - **La cellule.** Une fois insérée, elle n'existe plus comme objet : sa charge (de 0 à 1) est gardée dans
   les données du sabre (`modData.PSB_cell`), et une cellule identique est recréée quand on la retire. Insérer
   et retirer sont des actions du Build 42 dont la fonction `complete()` fait le travail, en solo comme sur
@@ -409,7 +435,7 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
 
 ## Multijoueur
 
-**État : jamais testé à plusieurs** (⏳, version 0.1.7). Le mod est écrit pour marcher sur un serveur dédié
+**État : jamais testé à plusieurs** (⏳, version 0.2.1). Le mod est écrit pour marcher sur un serveur dédié
 comme dans une partie hébergée, mais rien n'a encore été vérifié en jeu à plusieurs. Les risques connus sont
 listés plus bas.
 
@@ -427,6 +453,7 @@ Pour les joueurs, rien ne change : tout le monde doit avoir le mod, à la même 
 | Bourdonnement | le joueur qui tient le sabre (`client/`) | `emitter:playSound` est relayé aux voisins ; arrêt par identifiant, envoyé aux autres (`sendStopSound`) ⏳ |
 | Volume du bourdonnement, touche | chaque joueur, pour lui | les autres entendent le bourdonnement au volume de base |
 | Lumière de la lame | chaque joueur | lumière d'un objet tenu en main allumé, calculée par le jeu ⏳ |
+| Modèle, texture et icône (0.2.1) | chaque joueur, depuis ses propres fichiers du mod | chacun voit la peinture de sa version du mod : tout le monde doit avoir la 0.2.1 pour voir la même chose. Rien ne passe par le réseau ⏳ |
 | Butin | le serveur (`server/`, sous `if not isClient()`) | les meubles se remplissent sur le serveur |
 | Conversion des anciennes cellules | là où le jeu décide (solo, serveur) | à l'insertion, au branchement sur le chargeur et au chargement de la case d'un chargeur ; à l'ouverture de la partie, en solo seulement (`OnGameStart` ne part pas sur un serveur) |
 
@@ -467,7 +494,7 @@ Pour les joueurs, rien ne change : tout le monde doit avoir le mod, à la même 
 | L'armoire à fusils du prêteur sur gages | n'existe qu'à un endroit de la carte (Louisville) | à décider |
 | Couleur de la lumière | blanc chaud, fixée par le jeu pour les lumières tenues en main | — |
 
-Pas encore testé en jeu : le coup qui tue un zombie (0.1.7), le curseur de volume, la touche du clavier, la cellule qui se vide jusqu'au bout,
+Pas encore testé en jeu : la nouvelle peinture de la 0.2.1 (en main, au sol, allumé et éteint, de jour et de nuit, icône), le coup qui tue un zombie (0.1.7), le curseur de volume, la touche du clavier, la cellule qui se vide jusqu'au bout,
 le chargeur (corrigé en 0.1.6), les anciennes cellules, les recettes, la réparation, le butin (laboratoires
 compris), le sabre posé au sol ou à la ceinture (voir [CHANGELOG.md](CHANGELOG.md)), et le multijoueur (voir
 [Multijoueur](#multijoueur)).
@@ -520,9 +547,10 @@ auteur (voir [Sources et outils](#sources-et-outils)).
 | `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_CellActions.lua` | actions insérer / retirer la cellule ; ancienne cellule branchée sur le chargeur |
 | `.../media/lua/client/PlasmaSaber/PSB_Client.lua` | menus, touche, bourdonnement, messages, options du joueur |
 | `.../media/lua/server/PlasmaSaber/PSB_Loot.lua` | butin |
-| `make_model.py` | génère les modèles 3D (`Saber.x`, `SaberLit.x`) et leur texture |
-| `make_assets.py` | génère icônes, affiche, texture de la cellule et sons |
-| `preview_model.py` | dessine un modèle `.x` en PNG pour le vérifier sans Blender |
+| `make_model.py` | le constructeur du sabre : génère les modèles 3D (`Saber.x`, `SaberLit.x`), leur texture peinte et l'icône du sabre ; style A « acier, caoutchouc noir, lame blanc chaud » par défaut (`--style=B` ou `--style=C` pour les deux autres variantes montrées au joueur) |
+| `texkit.py`, `icone.py`, `rendu3d.py` | utilisés par `make_model.py` : uv dépliées et peinture de la texture ; icône en pixel art ; petit moteur de rendu de l'icône |
+| `make_assets.py` | génère l'icône et la texture de la cellule, `icon.png`, l'affiche, l'aperçu et les sons |
+| `preview_model.py` | dessine un modèle `.x` en PNG, texture lissée comme en jeu, pour le vérifier sans Blender |
 | `dev/test_saber.lua` | banc d'essai hors jeu (faux objets du jeu), qui vérifie aussi les noms affichés (Ray Saber / Sabre à rayons, plus de « plasma ») et les identifiants gardés : doit finir par « ALL OK » ; Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) |
 | `dev/disasm.py` | désassemble une méthode d'une classe Java du jeu (`projectzomboid.jar`) |
 | `dev/hum_variants.py` | prototypes du bourdonnement et mesures (v0.1.3) |
@@ -533,9 +561,27 @@ de ce dépôt, puis activer le mod dans le jeu. Lancer le jeu avec `-debug` pour
 `[PlasmaSaber]` dans `~/Zomboid/console.txt`.
 
 ```sh
-python3 -I -B make_model.py mod/Contents/mods/PlasmaSaber/42          # modèles 3D
-python3 -I -B make_assets.py mod/Contents/mods/PlasmaSaber mod        # icônes, affiche, sons
+python3 -I -B make_model.py mod/Contents/mods/PlasmaSaber/42          # modèles 3D, texture, icône du sabre (style A)
+python3 -I -B make_assets.py mod/Contents/mods/PlasmaSaber mod        # cellule, icon.png, affiche, sons
 lua dev/test_saber.lua mod/Contents/mods/PlasmaSaber/42/media         # test hors jeu
+```
+
+Options du constructeur `make_model.py` :
+- `--style=A` (par défaut), `--style=B` (« laiton, cuir, lame vert pâle ») ou `--style=C` (« peinture noire,
+  lame bleu pâle ») : les trois variantes montrées au joueur le 01/12/2026. Seule A est dans le mod.
+- `--sortie=<dossier>` : écrit les deux modèles et la texture dans ce dossier, pour un essai, sans toucher au mod.
+- `--sans-icones` : refait les modèles et la texture, pas l'icône.
+
+Images de ce README (`docs/images/`), refaites en 0.2.1 :
+
+```sh
+M=mod/Contents/mods/PlasmaSaber/42; X=$M/media/models_X/PlasmaSaber; T=$M/media/textures
+PNG=~/.claude/skills/pz-mod-docs/scripts/png_tools.py
+cp $M/poster.png docs/images/affiche.png
+python3 -I -B $PNG upscale $T/Item_PSB_PlasmaSaber.png docs/images/icone_sabre.png 4
+python3 -I -B $PNG upscale $T/Item_PSB_SaberCell.png docs/images/icone_cellule_sabre.png 4
+python3 -I -B preview_model.py $X/Saber.x $T/PlasmaSaber/Saber.png docs/images/rendu_sabre_eteint.png
+python3 -I -B preview_model.py $X/SaberLit.x $T/PlasmaSaber/Saber.png docs/images/rendu_sabre_allume.png
 ```
 
 Cartes de ce README (outils du skill `pz-mod-docs`, voir [Outils](#outils)) : `pz_map.py --overview --point
@@ -553,14 +599,14 @@ Tout ce sur quoi le mod s'appuie. Quand les sources se contredisent, c'est le co
 
 Aucune : tout ce que contient le mod a été fabriqué dans ce dépôt, donc aucun crédit à donner. Relancés dans
 un dossier vide, `make_model.py` puis `make_assets.py` redonnent les 22 fichiers du mod (2 modèles, 7 images,
-13 sons) à l'identique (vérifié le 2026-11-27). Ce que le mod prend au jeu est appelé par son nom, jamais
+13 sons) à l'identique (vérifié le 2026-11-27, et de nouveau pour la 0.2.1 le 2026-12-01). Ce que le mod prend au jeu est appelé par son nom, jamais
 copié :
 
 | Fichiers du mod | Fabriqués par | Ce qui vient du jeu |
 |---|---|---|
-| modèles `Saber.x`, `SaberLit.x` et leur texture | `make_model.py` (formes calculées) | seulement le repère et les points d'attache du katana (`Katana.x`), en chiffres |
+| modèles `Saber.x`, `SaberLit.x`, leur texture et l'icône du sabre | `make_model.py` avec `texkit.py`, `icone.py`, `rendu3d.py` (formes calculées, texture peinte par le programme) | seulement le repère et les points d'attache du katana (`Katana.x`), en chiffres |
 | texture de la cellule | `make_assets.py` (dessinée) | la disposition de la texture de la pile ; le maillage de la pile (`WorldItems/Battery`) est utilisé par son nom |
-| icônes, affiche | `make_assets.py`, rendu avec `preview_model.py` | rien |
+| icône de la cellule, `icon.png`, affiche | `make_assets.py`, affiche rendue avec `preview_model.py` | rien |
 | 13 sons `PSB_*.wav` | `make_assets.py` (synthétisés) | rien ; sabre éteint : sons du tuyau en plomb du jeu, par leur nom |
 | images du README | `preview_model.py`, `png_tools.py`, `pz_map.py` (carte dessinée d'après les fichiers de carte du jeu) | les données de carte (`worldmap.xml`, noms de rues), lues sans être copiées |
 
@@ -618,7 +664,9 @@ Aucun.
 
 | Outil | Rôle |
 |---|---|
-| `make_model.py`, `make_assets.py`, `preview_model.py` | modèles, textures, icônes, affiche, sons ; rendu d'un modèle `.x` |
+| `make_model.py`, `make_assets.py`, `preview_model.py` | modèles, textures, icônes, affiche, sons ; rendu d'un modèle `.x` (texture lissée) |
+| `texkit.py`, `icone.py`, `rendu3d.py` | constructeur de la 0.2.1 : uv vraiment dépliées et texture peinte texel par texel (matière, usure, crasse par occlusion ambiante, grain) ; icône en pixel art tirée du modèle (même méthode que l'icône de la Lame du Visiteur de Knox Visitor) ; petit moteur de rendu |
+| `pz_style.py` (et son guide `references/style-pz.md`) | mesure l'esprit graphique du jeu (couleurs sourdes, pas de fluo ni de blanc pur, grain, usure) en comparant une texture, une icône ou un rendu aux fichiers du jeu 42.22.2 ; a servi à la peinture de la 0.2.1 |
 | `dev/test_saber.lua`, `dev/disasm.py`, `dev/hum_variants.py` | banc d'essai hors jeu, lecture du code Java du jeu, mesures des sons |
 | `pz_where.py` | « Où le trouver » : listes de butin → pièces → villes, rues, coordonnées |
 | `loot_chance.py` | chance exacte par meuble (choix de la liste, catégorie de l'objet, préréglage *Apocalypse*) |
@@ -626,7 +674,7 @@ Aucun.
 | `png_tools.py` | icônes agrandies sans flou |
 | `check_readme.py` | contrôle de ce README (sections, images, objets cités, butin) |
 
-Les cinq derniers sont les outils de documentation de l'auteur (skill Claude Code `pz-mod-docs`, rangé hors
+Les six derniers sont les outils de documentation de l'auteur (skill Claude Code `pz-mod-docs`, rangé hors
 de ce dépôt dans `~/.claude/skills/pz-mod-docs/scripts/`). Le README a été relu par un agent indépendant,
 puis contrôlé par `check_readme.py`.
 

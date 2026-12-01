@@ -2,6 +2,78 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.2.1 — 2026-12-01
+
+**Nouvelle peinture, dans l'esprit du jeu.** Le joueur a demandé que tous ses mods ressemblent au style de
+Project Zomboid : des objets ordinaires, usés et sales, aux couleurs sourdes, sans néon. Le 01/12/2026, il a
+choisi sur la page de choix la version **A « acier, caoutchouc noir, lame blanc chaud »**, parmi trois. Le code
+de jeu du sabre ne change pas pour la peinture.
+
+- **Le sabre** (`Saber.x`, `SaberLit.x`, `Saber.png`), refait par le nouveau constructeur `make_model.py` (avec
+  `texkit.py`, `icone.py`, `rendu3d.py`) :
+  - poignée d'acier rayé, manchon de caoutchouc noir usé (les neuf bagues noires deviennent des nervures
+    peintes), bague de laiton terni, bouton rouge sombre : on dirait une lampe torche des années 50 ;
+  - lame **blanc chaud** au lieu de bleue : cœur clair et chaud, halo pâle, un peu plus soutenue au pied, jamais
+    de blanc pur. C'est la couleur de la lumière que le jeu donne déjà au sabre allumé en main (blanc chaud,
+    fixée par le jeu) : la lame et sa lumière vont enfin ensemble ;
+  - texture vraiment peinte : chaque pièce a sa place dans la texture (128 x 128, 330 pixels par mètre pour la
+    poignée), avec usure, crasse dans les creux et grain. Avant, c'était une palette de dégradés ;
+  - maillage allégé : 508 triangles éteint et 688 allumé, au lieu de 2 016 et 2 304 ;
+  - même repère, mêmes pièces aux mêmes endroits : la boîte autour de chaque modèle n'a pas bougé.
+    `PSB_Models.txt` ne change pas (`Bip01_Prop2`, `world`) ;
+  - style A par défaut : `python3 -I -B make_model.py mod/Contents/mods/PlasmaSaber/42`. `--style=B` (« laiton,
+    cuir, lame vert pâle ») et `--style=C` (« peinture noire, lame bleu pâle ») refont les deux autres
+    variantes de la page de choix.
+- **L'icône** du sabre est faite par le constructeur, en pixel art tiré du modèle (3 ou 4 tons par matière,
+  contour sombre de 1 px, alpha tout ou rien). `make_assets.py` ne l'écrase plus (sa ligne
+  `Item_PSB_PlasmaSaber.png` est retirée). `icon.png` (64 x 64) est maintenant cette icône agrandie deux fois,
+  sans flou.
+- **L'affiche** (`poster.png`, `preview.png`) : le sabre est rendu depuis le nouveau modèle, texture lissée ;
+  lame blanc chaud et lueur faible blanc chaud au lieu de la grande lueur bleue ; étoiles ternes, ciel avec du
+  grain.
+- `preview_model.py` lit la texture lissée (bilinéaire), comme le jeu : sans ça, les rendus agrandis montraient
+  les pixels de la texture en gros carrés.
+- **La cellule** ne change pas (pas demandé) : son icône et sa texture gardent leur fenêtre bleue.
+- **Sons** : inchangés, identiques à l'octet près.
+- **Textes** : `workshop.txt` disait « glowing blue blade » : maintenant « worn steel, black rubber grip,
+  tarnished brass ring » et « warm white glowing blade ». Les infobulles et `mod.info` ne décrivaient pas la
+  couleur. README : lame blanc chaud partout (présentation, affiche, rendus, série).
+- **README** : « Nouveau en 0.2.1 », rendus, icône et affiche refaits ; « Comment ça marche » (modèle, texture,
+  icône), « Multijoueur », « Pour développer » (constructeur, `--style`, commandes des images) et « Sources et
+  outils » (constructeur, `pz_style.py`) à jour.
+
+**Mesures** (`pz_style.py` du skill `pz-mod-docs`, comparées aux fichiers du jeu 42.22.2 ; note sur 100, 90
+visé) :
+
+| Image | Note avant → après | Pixels vifs (néon) | Saturation p90 | Point le plus clair (lum. p99) |
+|---|---|---|---|---|
+| Sabre allumé au sol, caméra du jeu (contre les objets du jeu) | 80 → 99 | 12,7 % → 0 % | 61 % → 27 % | 221 → 200 |
+| Sabre éteint au sol, caméra du jeu | 98 → 100 | 0,8 % → 0 % | 13 % → 12 % | 224 → 131 |
+| Texture du sabre (contre le métal du jeu) | 82 → 100 | 27,1 % → 0 % | 80 % → 22 % | 243 → 198 |
+| Icône du sabre | 86 → 98 | 31,3 % → 0 % | 85 % → 16 % | 177 → 198 |
+| Affiche (512 x 512) | 72 → 99 | 2,4 % → 0 % | 73 % → 15 % | 206 → 204 |
+
+Surface de la texture sans détail (dégradé selon la face) : 100 % → 0 %. Le seul écart restant (allumé, icône)
+est le contraste : une lame claire à côté d'une poignée sombre, normal pour une lumière.
+
+**Tests** :
+- ✅ le constructeur refait les 4 fichiers du sabre (deux modèles, texture, icône) identiques à l'octet près à la
+  variante A de la page de choix ;
+- ✅ `make_model.py` puis `make_assets.py` refont les 22 fichiers binaires du mod à l'octet près ; les 13 sons
+  n'ont pas changé (aucune différence pour git) ;
+- ✅ boîtes englobantes de `Saber.x` et `SaberLit.x` identiques à celles de la 0.2.0 ;
+- ✅ `luac -p` sur les fichiers Lua ; JSON des traductions valides ; `dev/test_saber.lua` : ALL OK ;
+- ✅ `check_readme.py` : 0 erreur, 0 avertissement ;
+- ⏳ en jeu, à tester :
+  - **en main** : le sabre est tenu comme avant ; éteint (poignée seule), puis allumé (lame blanc chaud) ;
+  - **de jour et de nuit** : allumé et éteint, en main ; la lame se voit-elle assez de jour sur un sol clair ?
+    la nuit, la lame et la lumière blanc chaud du jeu vont-elles ensemble ?
+  - **au sol** : posé éteint, posé allumé ;
+  - au zoom maximum : pas de petit trou au bout de la poignée ni au pied de la lame (faces cachées retirées) ;
+  - **l'icône** dans l'inventaire, et l'image du mod (`icon.png`, `poster.png`) dans le menu Mods ;
+  - une partie existante : les sabres déjà là prennent la nouvelle peinture ;
+  - **multijoueur** : l'autre joueur voit le nouveau modèle et la lame blanc chaud (les deux avec la 0.2.1).
+
 ## 0.2.0 — 2026-11-30
 
 Décision du joueur : le sabre change de nom pour aller avec Retro Ray Gun, dans la nouvelle série du mod

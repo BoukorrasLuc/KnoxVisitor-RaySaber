@@ -1,19 +1,23 @@
 """Génère les images et les sons du mod Ray Saber (Python standard, sans dépendance).
 
-Usage (après make_model.py, dont il utilise les modèles 3D) :
+Usage (après make_model.py, dont il utilise les modèles 3D et l'icône du sabre) :
     python3 -I make_assets.py <dossier Contents/mods/PlasmaSaber> <dossier racine Workshop/PlasmaSaber>
 
 Produit :
-- icônes (media/textures/Item_PSB_*.png) : le sabre est rendu depuis son modèle 3D, avec une lueur ;
+- l'icône de la cellule (media/textures/Item_PSB_SaberCell.png). Celle du sabre vient de make_model.py
+  (icone.py, pixel art tiré du modèle) : ce script ne la touche pas ;
 - texture 3D de la cellule (media/textures/PlasmaSaber/SaberCell.png), dessinée sur la disposition
   de la texture de la pile du jeu (textures/WorldItems/Battery.png), dont elle réutilise le maillage ;
-- icon.png (64x64), poster.png (512x512), preview.png (256x256) ;
+- icon.png (64x64 : l'icône du sabre agrandie deux fois sans flou), poster.png (512x512),
+  preview.png (256x256) ;
 - les sons .wav (media/sound/PSB_*.wav), tous synthétisés ici (aucun son de film)."""
 import math, os, random, struct, sys, wave, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)  # python3 -I n'ajoute pas le dossier du script
 from preview_model import parse_x, read_png, render, rot, mul, apply  # noqa: E402
+from rendu3d import read_png as read_rgba  # noqa: E402
+from texkit import fbm3, hsh  # noqa: E402
 
 MOD, ROOT = sys.argv[1], sys.argv[2]
 V42 = os.path.join(MOD, "42")
@@ -37,8 +41,23 @@ def write_png(path, img):
 
 # ---------------------------------------------------------------- couleurs et dessin
 OUT = (40, 44, 58, 255)        # contour des icônes (gris-bleu foncé, comme les icônes B42)
-GLOW = (90, 170, 255)          # lueur de la lame
+HALO = (198, 184, 150)         # halo de la lame A, blanc chaud pâle (make_model.py, STYLES["A"])
+CORE = (224, 216, 194)         # cœur de la lame allumée sur l'affiche : blanc chaud, jamais blanc pur
 CLEAR = (0, 0, 0, 0)
+
+
+def grain(x, y, seed, k=2.5):
+    """Grain peint : ±k niveaux par pixel."""
+    return (hsh(x, y, seed) - 0.5) * 2 * k
+
+
+def rgba(c):
+    return tuple(max(0, min(255, int(round(v)))) for v in c[:3]) + (255,)
+
+
+def upscale(img, k):
+    """Agrandit sans flou (chaque pixel devient un carré de k x k)."""
+    return [[p for p in row for _ in range(k)] for row in img for _ in range(k)]
 
 
 def shade(c, k):
@@ -134,43 +153,9 @@ def downscale_mask(m, k):
     return [[sum(m[y * k + j][x * k + i] for j in range(k) for i in range(k)) / (k * k) for x in range(n)] for y in range(n)]
 
 
-def add_glow(img, blade, radius, strength):
-    """Lueur bleue autour de la lame : sur les pixels vides proches, et un peu sur la lame."""
-    h, w = len(img), len(img[0])
-    src = [(x, y) for y in range(h) for x in range(w) if blade[y][x] > 0.3]
-    near = [[0.0] * w for _ in range(h)]
-    r = int(math.ceil(radius))
-    for x0, y0 in src:
-        for y in range(max(0, y0 - r), min(h, y0 + r + 1)):
-            for x in range(max(0, x0 - r), min(w, x0 + r + 1)):
-                d = math.hypot(x - x0, y - y0)
-                if d <= radius:
-                    near[y][x] = max(near[y][x], (1 - d / (radius + 0.5)) ** 1.6)
-    out = [row[:] for row in img]
-    for y in range(h):
-        for x in range(w):
-            g = near[y][x] * strength
-            if g <= 0:
-                continue
-            p = img[y][x]
-            if p[3] == 0:
-                out[y][x] = GLOW + (int(min(255, 255 * g)),)
-    return out
-
-
-def saber_icon(size):
-    k = 4
-    img, blade = render_pair(size * k, saber_view(), fat=1.9, fill=0.86)
-    small = downscale(img, k)
-    mask = downscale_mask(blade, k)
-    # contour sombre autour de la poignée seulement, lueur autour de la lame
-    hilt_only = [[p if mask[y][x] < 0.3 else CLEAR for x, p in enumerate(row)] for y, row in enumerate(small)]
-    lined = outline(hilt_only)
-    for y in range(size):
-        for x in range(size):
-            if small[y][x][3]:
-                lined[y][x] = small[y][x]
-    return add_glow(lined, mask, radius=max(1.6, size / 22), strength=0.75)
+def saber_icon_pixels():
+    """L'icône du sabre (32 x 32, pixel art), écrite par make_model.py."""
+    return read_rgba(os.path.join(TEX, "Item_PSB_PlasmaSaber.png"))
 
 
 # ---------------------------------------------------------------- la cellule
@@ -224,21 +209,26 @@ def cell_texture():
 
 # ---------------------------------------------------------------- affiche et aperçu
 def poster():
+    """512 x 512 : nuit bleu sombre, étoiles ternes, le sabre allumé rendu depuis son modèle (texture lissée) et une
+    lueur faible, blanc chaud, autour de la lame. Couleurs sourdes, sans blanc pur (esprit du jeu)."""
     N = 512
     rnd = random.Random(7)
     img = []
     for y in range(N):
         t = y / (N - 1)
-        img.append([(int(6 + 14 * t), int(8 + 10 * t), int(22 + 26 * t), 255)] * N)
+        img.append([rgba((10 + 12 * t + grain(x, y, 71) + 5 * fbm3(x * 0.012, y * 0.012, 0.5, 72),
+                          11 + 9 * t + grain(x, y, 71) + 5 * fbm3(x * 0.012, y * 0.012, 0.5, 72),
+                          22 + 20 * t + grain(x, y, 71) * 0.9 + 5 * fbm3(x * 0.012, y * 0.012, 0.5, 72)))
+                    for x in range(N)])
     for _ in range(300):
         x, y = rnd.randrange(N), rnd.randrange(N)
-        b = rnd.randint(120, 255)
-        img[y][x] = (b, b, min(255, b + 20), 255)
+        b = rnd.randint(100, 180)
+        img[y][x] = (b, b, min(255, b + 8), 255)
     k = 2
     sab, blade = render_pair(N * k, saber_view(angle=-40.0), fat=1.25, fill=0.9)
     sab = downscale(sab, k)
     mask = downscale_mask(blade, k)
-    # grande lueur bleue autour de la lame (distance au pixel de lame le plus proche, en grille)
+    # lueur blanc chaud autour de la lame, faible (distance au pixel de lame le plus proche, en grille)
     pts = [(x, y) for y in range(0, N, 3) for x in range(0, N, 3) if mask[y][x] > 0.3]
     R = 46
     glow = [[0.0] * N for _ in range(N)]
@@ -253,16 +243,16 @@ def poster():
                         glow[y][x] = v
     for y in range(N):
         for x in range(N):
-            a = glow[y][x] * 0.85
+            a = glow[y][x] * 0.55
             if a > 0:
                 p = img[y][x]
-                img[y][x] = tuple(int(p[i] * (1 - a) + (70, 150, 255)[i] * a) for i in range(3)) + (255,)
+                img[y][x] = tuple(int(p[i] * (1 - a) + HALO[i] * a) for i in range(3)) + (255,)
     for y in range(N):
         for x in range(N):
             c = sab[y][x]
             if c[3]:
-                if mask[y][x] > 0.3:   # cœur de la lame presque blanc
-                    c = tuple(min(255, int(v * 0.45 + 255 * 0.55)) for v in c[:3]) + (255,)
+                if mask[y][x] > 0.3:   # la lame est une lumière : pas d'ombre, cœur blanc chaud (jamais blanc pur)
+                    c = tuple(int(v * 0.35 + CORE[i] * 0.65) for i, v in enumerate(c[:3])) + (255,)
                 img[y][x] = c
     return img
 
@@ -460,10 +450,10 @@ def sounds():
 # ---------------------------------------------------------------- tout générer
 def main():
     os.makedirs(os.path.join(TEX, "PlasmaSaber"), exist_ok=True)
-    write_png(os.path.join(TEX, "Item_PSB_PlasmaSaber.png"), saber_icon(32))
+    # Item_PSB_PlasmaSaber.png : écrite par make_model.py (icone.py), pas ici.
     write_png(os.path.join(TEX, "Item_PSB_SaberCell.png"), cell_icon())
     write_png(os.path.join(TEX, "PlasmaSaber", "SaberCell.png"), cell_texture())
-    write_png(os.path.join(V42, "icon.png"), saber_icon(64))
+    write_png(os.path.join(V42, "icon.png"), upscale(saber_icon_pixels(), 2))
     big = poster()
     write_png(os.path.join(V42, "poster.png"), big)
     write_png(os.path.join(ROOT, "preview.png"), downscale2(big))
