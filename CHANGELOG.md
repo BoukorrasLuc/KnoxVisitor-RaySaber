@@ -22,6 +22,7 @@ Décision du joueur : le sabre change de nom pour aller avec Retro Ray Gun, dans
 - **Images** : l'affiche, l'aperçu et les icônes ne portent aucun texte (`make_assets.py` ne dessine pas de
   lettres) : rien à refaire. L'icône du README s'appelle maintenant `docs/images/icone_sabre.png`.
 - **README** : nouveau nom partout, paragraphe « Knox Visitor », note sur les parties d'avant la 0.2.0.
+- **Série** : section « La série Knox Visitor » du README, la même dans les quatre mods (tableau original ↔ copie avec les dépôts, chaque mod marche seul, caisse K-7, cellules acceptées ou refusées par Ray Generator), et une ligne sur la série dans `workshop.txt`.
 - Commentaires du code et des scripts : « Ray Saber » / « sabre à rayons ».
 - **Banc d'essai** : `dev/test_saber.lua` vérifie aussi les textes (noms attendus en FR et EN pour les objets,
   les recettes, le menu du chargeur, la page des options et les options du joueur ; plus de « plasma » ; mêmes
