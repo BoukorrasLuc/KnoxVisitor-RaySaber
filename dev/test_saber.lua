@@ -14,6 +14,9 @@ function getDebug() return true end
 function isClient() return false end
 function isServer() return false end
 function getText(k) return k end
+local fakeMs = 0
+function getTimestampMs() fakeMs = fakeMs + 16; return fakeMs end   -- 0.2.1
+function getGameTime() return { getWorldAgeHours = function() return 100.0 end } end
 function getTexture(k) return {name=k} end
 log = {}
 function syncItemActivated() end
@@ -59,6 +62,8 @@ local function newItem(fullType, isWeapon)
   function it:setCurrentUsesFloat(v) v = math.max(0, math.min(1, v)); self.uses = math.floor(v / self.delta + 0.5) end
   function it:getDisplayName() return self.ft end
   function it:isInPlayerInventory() return true end
+  function it:getWorldItem() return nil end            -- 0.2.1 : jamais au sol dans ce banc (voir test_sol.lua)
+  function it:getName() return self.ft end
   return it
 end
 function instanceof(o, cls)

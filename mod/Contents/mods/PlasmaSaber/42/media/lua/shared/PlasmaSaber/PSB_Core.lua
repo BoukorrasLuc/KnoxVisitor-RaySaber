@@ -9,7 +9,8 @@
 --
 -- La charge baisse (seulement là où le jeu décide : en solo ou sur le serveur) :
 --   - chaque minute de jeu où le sabre est allumé en main (option « durée d'une cellule ») ;
---   - à chaque coup porté avec la lame allumée (option « coût d'un coup »).
+--   - à chaque coup porté avec la lame allumée (option « coût d'un coup ») ;
+--   - pour le temps passé allumé au sol, au même rythme qu'en main, retiré quand on le ramasse (0.2.1).
 --
 -- Un coup de lame allumée tue le zombie touché (option « Un coup de lame allumée tue un zombie »,
 -- activée par défaut ; plus bas, après la consommation).
@@ -70,6 +71,76 @@ end
 
 function PSB.percent(charge)
     return math.floor((charge or 0) * 100 + 0.5)
+end
+
+-- ---------------------------------------------------------------- sabre allumé posé au sol (0.2.1)
+-- Un sabre allumé qu'on lâche ou qu'on pose au sol reste allumé (PSB_Drop.lua) et éclaire un peu autour de lui
+-- (PSB_GroundGlow.lua, chez chaque joueur). Sa lame use la cellule au même rythme qu'en main, sans rien envoyer
+-- sur le réseau :
+--   - là où le jeu décide (solo, serveur), le mod note l'heure de jeu où il a été posé allumé (modData PSB_ground),
+--     qui voyage avec l'objet ;
+--   - chaque joueur en déduit la charge qui reste (PSB.currentCharge) et n'allume la lueur que si elle est > 0 ;
+--   - quand un joueur le ramasse, la charge est vraiment retirée et l'heure effacée (PSB.settleGround, solo ou
+--     serveur) ; lame éteinte si la cellule est vide.
+PSB.GROUND = "PSB_ground"
+PSB.dropping = PSB.dropping or {}   -- chez le joueur : sabres qu'il est en train de poser (ID → heure réelle, ms)
+
+function PSB.nowHours()
+    return getGameTime():getWorldAgeHours()
+end
+
+local function cellMinutes()
+    local minutes = tonumber(PSB.sandbox("CellLifeMinutes", 240)) or 240
+    if minutes < 1 then minutes = 1 end
+    return minutes
+end
+
+-- Heure de jeu (heures depuis le début du monde) où le sabre a été posé allumé, ou nil.
+function PSB.groundSince(saber)
+    if not saber:hasModData() then return nil end
+    return tonumber(saber:getModData()[PSB.GROUND])
+end
+
+-- Part de la cellule que la lame a usée au sol depuis qu'il a été posé allumé (même rythme qu'en main).
+function PSB.groundUse(saber, now)
+    local since = PSB.groundSince(saber)
+    if not since then return 0 end
+    local minutes = ((now or PSB.nowHours()) - since) * 60
+    if minutes <= 0 then return 0 end
+    return minutes / cellMinutes()
+end
+
+-- Charge qui reste vraiment : celle de la cellule, moins ce que la lame a usé au sol (pas encore retiré).
+function PSB.currentCharge(saber, now)
+    return math.max(0, PSB.getCharge(saber) - PSB.groundUse(saber, now))
+end
+
+-- Posé allumé : note l'heure. Là où le jeu décide (solo, serveur), juste avant que le sabre aille au sol.
+function PSB.markGround(saber, now)
+    if not saber:isActivated() or PSB.getCharge(saber) <= 0 then return false end
+    saber:getModData()[PSB.GROUND] = now or PSB.nowHours()
+    PSB.log(string.format("left lit on the ground, charge %.1f%%", PSB.getCharge(saber) * 100))
+    return true
+end
+
+-- Ramassé (ou sa cellule touchée) : retire de la cellule ce que la lame a usé au sol et efface l'heure ; la lame
+-- s'éteint si la cellule est vide. Seulement en solo ou sur le serveur. Renvoie true s'il avait été posé allumé.
+function PSB.settleGround(character, saber, now)
+    if PSB.groundSince(saber) == nil then return false end
+    local use = PSB.groundUse(saber, now)
+    saber:getModData()[PSB.GROUND] = nil
+    local cell = PSB.getCell(saber)
+    local before = cell and (tonumber(cell.charge) or 0) or 0
+    local after = math.max(0, before - use)
+    if cell then cell.charge = after end
+    PSB.log(string.format("ground: %.0f min lit on the ground, charge %.1f%% -> %.1f%%",
+        use * cellMinutes(), before * 100, after * 100))
+    if after <= 0 and saber:isActivated() then
+        saber:setActivated(false)
+        PSB.applyState(saber, character)
+    end
+    if isServer() and character then syncItemModData(character, saber) end
+    return true
 end
 
 -- ---------------------------------------------------------------- cellules d'avant la 0.1.6
@@ -172,6 +243,7 @@ end
 -- Retire de la charge. Renvoie la nouvelle charge. Seulement en solo ou sur le serveur.
 -- why : "hit" (un coup) ou "minute" (lame allumée), pour les lignes de test du journal.
 function PSB.drain(character, saber, amount, why)
+    PSB.settleGround(character, saber)       -- d'abord le temps passé allumé au sol, s'il vient d'être ramassé
     local cell = PSB.getCell(saber)
     if not cell or amount <= 0 then return PSB.getCharge(saber) end
     local before = tonumber(cell.charge) or 0
@@ -198,6 +270,15 @@ end
 
 -- ---------------------------------------------------------------- consommation
 
+-- Sabres ramassés après avoir été posés allumés : la charge du temps passé au sol est retirée (au plus une
+-- minute de jeu après le ramassage ; avant, chaque joueur l'affiche déjà, voir PSB.currentCharge).
+local function settleCarried(player)
+    local list = player:getInventory():getAllTypeRecurse(PSB.SABER)
+    for i = 0, list:size() - 1 do
+        PSB.settleGround(player, list:get(i))
+    end
+end
+
 -- Chaque minute de jeu : les sabres allumés en main consomment.
 local function playersToCheck()
     local list = {}
@@ -221,6 +302,7 @@ local function everyOneMinute()
     if minutes < 1 then minutes = 1 end
     for _, player in ipairs(playersToCheck()) do
         if not player:isDead() then
+            settleCarried(player)
             for _, saber in ipairs(PSB.handSabers(player)) do
                 if saber:isActivated() then
                     PSB.drain(player, saber, 1 / minutes, "minute")

@@ -54,6 +54,7 @@ function PSB_InsertCellAction:complete()
     local saber = findItem(self.character, self.saber)
     local cell = findItem(self.character, self.cell)
     if not saber or not cell or PlasmaSaber.hasCell(saber) then return false end
+    PlasmaSaber.settleGround(self.character, saber)   -- efface une heure de pose restée (rien à retirer sans cellule)
     local inv = self.character:getInventory()
     saber:getModData().PSB_cell = { type = cell:getFullType(), charge = PlasmaSaber.cellCharge(cell) }
     inv:Remove(cell)
@@ -111,6 +112,9 @@ end
 function PSB_RemoveCellAction:complete()
     local saber = findItem(self.character, self.saber)
     if not saber or not PlasmaSaber.hasCell(saber) then return false end
+    -- ramassé après avoir été posé allumé : d'abord la charge usée au sol (sinon on la récupérerait en
+    -- retirant la cellule avant le passage de la minute)
+    PlasmaSaber.settleGround(self.character, saber)
     local data = PlasmaSaber.getCell(saber)
     if saber:isActivated() then
         PlasmaSaber.setLit(self.character, saber, false, false, "cell removed")

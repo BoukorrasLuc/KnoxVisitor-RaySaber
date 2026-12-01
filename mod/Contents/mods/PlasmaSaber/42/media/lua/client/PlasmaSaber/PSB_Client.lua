@@ -8,8 +8,9 @@
 -- 2. Clic droit sur le sabre : insérer une cellule (choix parmi celles de l'inventaire, avec leur
 --    charge) ou retirer la cellule (avec sa charge).
 -- 3. Surveillance (quelques fois par seconde) : modèle 3D et dégâts à jour, extinction quand la
---    cellule est vide ou quand le sabre quitte les mains, bourdonnement de la lame, messages
---    « cellule faible » / « cellule épuisée ».
+--    cellule est vide ou quand le sabre est rangé (sac, ceinture), bourdonnement de la lame, messages
+--    « cellule faible » / « cellule épuisée ». Lâché ou posé au sol, il reste allumé (0.2.1, PSB_Drop.lua) ;
+--    sa lueur au sol est dans PSB_GroundGlow.lua.
 
 require "PlasmaSaber/PSB_Core"
 require "TimedActions/PlasmaSaber/PSB_CellActions"
@@ -45,7 +46,7 @@ function PSB.toggle(player, saber)
         halo(player, "IGUI_PSB_NoCell", false)
         return
     end
-    local charge = PSB.getCharge(saber)
+    local charge = PSB.currentCharge(saber)
     if charge <= 0 then
         PSB.log("ignite refused: cell empty")
         player:playSound("PSB_Fizzle")
@@ -114,7 +115,7 @@ local function onFillInventoryMenu(playerNum, context, items)
     if not saber or not saber:isInPlayerInventory() then return end
 
     if PSB.hasCell(saber) then
-        local label = getText("ContextMenu_PSB_RemoveCell") .. " (" .. PSB.percent(PSB.getCharge(saber)) .. " %)"
+        local label = getText("ContextMenu_PSB_RemoveCell") .. " (" .. PSB.percent(PSB.currentCharge(saber)) .. " %)"
         local opt = context:addOption(label, player, onRemove, saber)
         opt.iconTexture = getTexture("Item_PSB_SaberCell")
         return
@@ -151,6 +152,40 @@ local humNote = {}              -- par joueur : nil, "invisible" ou "failed" (vo
 local humId = {}                -- par joueur : identifiant du son en cours (pour régler son volume)
 local humVol = {}               -- par joueur : volume (0 à 3) appliqué à ce son
 local ghost = {}                -- par joueur invisible : { e = émetteur libre du monde, id = son, vol = volume }
+local INVENTORY_EVERY = 6       -- passages (~1 fois par seconde) : sabres allumés rangés dans l'inventaire
+local invPass = {}
+local DROP_GRACE_MS = 5000      -- un sabre qu'on est en train de lâcher ou de poser n'est pas éteint en chemin
+
+-- Un sabre allumé qui n'est plus en main : faut-il l'éteindre ?
+--   - au sol : non, il reste allumé (lâché ou posé, 0.2.1) ; en solo, sauf s'il est tombé sans passer par
+--     « Lâcher » / « Placer » (pas d'heure de pose : sa lame n'userait pas la cellule) ;
+--   - plus dans l'inventaire de ce joueur (multijoueur : l'objet est parti au sol) : non ;
+--   - dans l'inventaire (sac, ceinture, ramassé) : oui, sauf pendant qu'on le lâche ou le pose.
+local function putOut(player, saber)
+    if saber:getWorldItem() then
+        return not isClient() and PSB.groundSince(saber) == nil
+    end
+    if not saber:isInPlayerInventory() then return false end
+    local t = PSB.dropping[saber:getID()]
+    return not (t and getTimestampMs() - t < DROP_GRACE_MS)
+end
+
+-- Une fois par seconde : un sabre allumé rangé dans l'inventaire (ramassé allumé, lâcher annulé) s'éteint.
+local function checkInventory(player)
+    local t, old = getTimestampMs(), {}
+    for id, at in pairs(PSB.dropping) do                 -- oublie les poses finies (Kahlua n'a pas next())
+        if t - at >= DROP_GRACE_MS then table.insert(old, id) end
+    end
+    for _, id in ipairs(old) do PSB.dropping[id] = nil end
+    local list = player:getInventory():getAllTypeRecurse(PSB.SABER)
+    for i = 0, list:size() - 1 do
+        local saber = list:get(i)
+        if saber:isActivated() and not player:isHandItem(saber) and putOut(player, saber) then
+            PSB.dropping[saber:getID()] = nil
+            PSB.setLit(player, saber, false, true, "put away")
+        end
+    end
+end
 
 -- Personnage invisible (triche « Invisible » du mode debug) : le jeu coupe tous les sons de SON émetteur.
 -- Le bourdonnement est alors joué sur un émetteur libre du monde, replacé sur le joueur à chaque passage
@@ -192,7 +227,7 @@ end
 
 local function watchCharge(player, saber)
     local id = saber:getID()
-    local now = PSB.hasCell(saber) and PSB.getCharge(saber) or nil
+    local now = PSB.hasCell(saber) and PSB.currentCharge(saber) or nil
     local before = lastCharge[id]
     lastCharge[id] = now
     if not now or not before then return end
@@ -211,20 +246,25 @@ local function checkPlayer(player)
     local litNow = {}
     for _, saber in ipairs(inHands) do
         watchCharge(player, saber)
-        if saber:isActivated() and PSB.getCharge(saber) <= 0 then
+        if saber:isActivated() and PSB.currentCharge(saber) <= 0 then
             PSB.setLit(player, saber, false, true, "no charge")   -- cellule vide ou retirée
         end
         PSB.applyState(saber, player)
         if saber:isActivated() then table.insert(litNow, saber) end
     end
 
-    -- un sabre allumé qui a quitté les mains (rangé, posé, lâché) s'éteint
+    -- un sabre allumé qui a quitté les mains s'éteint s'il est rangé ; lâché ou posé au sol, il reste allumé
     for _, saber in ipairs(lastLit[num] or {}) do
-        if saber:isActivated() and not player:isHandItem(saber) then
-            PSB.setLit(player, saber, false, true, "left hands")
+        if saber:isActivated() and not player:isHandItem(saber) and putOut(player, saber) then
+            PSB.setLit(player, saber, false, not saber:getWorldItem(), "left hands")
         end
     end
     lastLit[num] = litNow
+    invPass[num] = (invPass[num] or 0) + 1
+    if invPass[num] >= INVENTORY_EVERY then
+        invPass[num] = 0
+        checkInventory(player)
+    end
 
     -- bourdonnement tant qu'une lame est allumée en main (le son boucle tout seul : loop = true ;
     -- relancé s'il s'arrête).
