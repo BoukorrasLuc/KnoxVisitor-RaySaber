@@ -1,7 +1,7 @@
-name=Ray Saber
+name=Knox Ray Saber
 id=PlasmaSaber
 description=An energy saber with a glowing ray blade: one hit with the lit blade kills a zombie (sandbox option). It runs on a rechargeable cell: charge it on the vanilla car battery charger. In the story of the series, it is the human copy of the Visitor's Blade found at the Knox Visitor crash site (optional mod).
 poster=poster.png
 icon=icon.png
-modversion=0.2.1
+modversion=0.2.2
 versionMin=42.22

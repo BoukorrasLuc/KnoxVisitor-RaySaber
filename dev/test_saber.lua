@@ -482,13 +482,13 @@ local expected = {
   EN = { ItemName = { ["PlasmaSaber.PlasmaSaber"] = "Ray Saber", ["PlasmaSaber.SaberCell"] = "Ray Saber Cell" },
          Recipes = { PSB_AssembleSaber = "Assemble Ray Saber", PSB_MakeSaberCell = "Make Ray Saber Cell" },
          ContextMenu = { ContextMenu_PSB_ConnectCell = "Connect a Ray Saber Cell" },
-         Sandbox = { Sandbox_PlasmaSaber = "Ray Saber" },
-         UI = { UI_PSB_ModOptions = "Ray Saber" } },
+         Sandbox = { Sandbox_PlasmaSaber = "Knox Ray Saber" },
+         UI = { UI_PSB_ModOptions = "Knox Ray Saber" } },
   FR = { ItemName = { ["PlasmaSaber.PlasmaSaber"] = "Sabre à rayons", ["PlasmaSaber.SaberCell"] = "Cellule de sabre à rayons" },
          Recipes = { PSB_AssembleSaber = "Assembler un sabre à rayons", PSB_MakeSaberCell = "Fabriquer une cellule de sabre à rayons" },
          ContextMenu = { ContextMenu_PSB_ConnectCell = "Brancher une cellule de sabre à rayons" },
-         Sandbox = { Sandbox_PlasmaSaber = "Sabre à rayons" },
-         UI = { UI_PSB_ModOptions = "Sabre à rayons" } },
+         Sandbox = { Sandbox_PlasmaSaber = "Knox Ray Saber" },
+         UI = { UI_PSB_ModOptions = "Knox Ray Saber" } },
 }
 for lang, files in pairs(expected) do
   for name, keys in pairs(files) do
@@ -506,7 +506,7 @@ for _, name in ipairs({ "ContextMenu", "IG_UI", "ItemName", "Recipes", "Sandbox"
 end
 -- Identifiants gardés : les sauvegardes retrouvent leurs sabres et leurs cellules.
 local info = readFile(MOD .. "/../mod.info")
-assert(info:find("\nid=PlasmaSaber\n", 1, true) and info:find("name=Ray Saber\n", 1, true), "mod.info : nom Ray Saber, id PlasmaSaber")
+assert(info:find("\nid=PlasmaSaber\n", 1, true) and info:find("name=Knox Ray Saber\n", 1, true), "mod.info : nom Knox Ray Saber, id PlasmaSaber")
 local items = readFile(MOD .. "/scripts/PlasmaSaber/PSB_Items.txt")
 assert(items:find("module PlasmaSaber", 1, true) and items:find("item PlasmaSaber%s*{") and items:find("item SaberCell%s*{"), "module et objets inchangés")
 assert(PlasmaSaber.CELL == "PlasmaSaber.SaberCell", "nom complet de la cellule inchangé")

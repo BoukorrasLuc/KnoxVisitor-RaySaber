@@ -2,6 +2,18 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.2.2 — 2026-12-01
+
+**Nom du mod : « Knox Ray Saber ».** Demande du joueur : les mods de la série Knox Visitor portent « Knox » devant
+leur nom. Changent : `mod.info` (`name`), la page d'options de la partie (`Sandbox_PlasmaSaber`) et la page
+Options > Mods (`UI_PSB_ModOptions`), en anglais comme en français (« Knox Ray Saber » : c'est le nom du mod, la même
+règle que pour les deux autres copies), le titre et la liste des mods liés de `workshop.txt`, le README. Ne changent
+pas : le Mod ID `PlasmaSaber`, les objets et leurs noms (« Sabre à rayons », « Cellule de sabre à rayons »).
+
+- ✅ 0.2.1 : se charge sans erreur (01/12/2026, solo, `-debug`, avec les autres mods de la série ; `console.txt`).
+- ⏳ 0.2.2 : le nom « Knox Ray Saber » dans la liste des mods, sur la page d'options et dans Options > Mods.
+- Bancs : `dev/test_saber.lua` (noms attendus mis à jour) ✅, `dev/test_sol.lua` ✅ ; `check_readme` 0 erreur ✅.
+
 ## 0.2.1 — 2026-12-01
 
 **Nouvelle peinture, dans l'esprit du jeu.** Le joueur a demandé que tous ses mods ressemblent au style de
