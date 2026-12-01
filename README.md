@@ -19,6 +19,10 @@ L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md)
 > **blanc chaud** au lieu de bleue. Nouveau modèle 3D (plus léger), nouvelle texture peinte, nouvelle icône. Les
 > noms et la prise en main ne changent pas. ⏳ Pas encore vu en jeu.
 >
+> Toujours en 0.2.1 : **lâché ou posé au sol allumé, le sabre reste allumé** et sa lame éclaire un peu autour de
+> lui, la nuit (petite lueur blanc chaud). Sa cellule s'use au sol comme en main : ce qui a été usé est retiré
+> quand on le ramasse. ⏳ Pas encore vu en jeu.
+>
 > **En 0.2.0** : le mod s'appelle **Ray Saber** (« Sabre à rayons » en français ; avant : Plasma
 > Saber, « Sabre à plasma »). Seuls les noms affichés changent : le Mod ID `PlasmaSaber` et les noms internes
 > des objets restent, donc une partie existante garde ses sabres, ses cellules et ses options. ⏳ Pas encore
@@ -252,10 +256,16 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
    toute seule en **240 minutes de jeu** (15 minutes réelles avec la durée de journée par défaut). À 10 % :
    message « Cellule faible ». À 0 % : « Cellule épuisée » et la lame s'éteint.
 4. **Éteindre** : clic droit > *Éteindre*, ou la même touche. La lame s'éteint aussi toute seule quand tu
-   ranges, poses ou lâches le sabre, et quand tu retires la cellule.
-5. **Retirer la cellule** : clic droit sur le sabre > *Retirer la cellule (87 %)* : elle revient dans ton
+   ranges le sabre (sac, ceinture, dos), quand tu ramasses un sabre allumé, et quand tu retires la cellule.
+5. **Le poser allumé** (depuis la 0.2.1) : *Lâcher* ou *Placer* le sabre allumé, tenu en main : il reste allumé
+   au sol, avec sa lame, et éclaire un peu autour de lui (lueur blanc chaud, faible, rayon 2 cases : elle se voit
+   surtout la nuit). Les autres joueurs la voient aussi. Sa cellule s'use au sol au **même rythme qu'en main**
+   (240 minutes de jeu pour une cellule pleine) : quand la charge est épuisée, la lueur s'éteint. En le
+   ramassant, la lame s'éteint et la charge usée au sol est retirée de la cellule ; le menu *Retirer la cellule*
+   affiche déjà la bonne charge.
+6. **Retirer la cellule** : clic droit sur le sabre > *Retirer la cellule (87 %)* : elle revient dans ton
    inventaire avec sa charge.
-6. **Recharger la cellule** sur le chargeur de batterie du jeu :
+7. **Recharger la cellule** sur le chargeur de batterie du jeu :
    1. trouve un *Chargeur de batterie* : surtout dans les **magasins de pièces auto**, les garages de
       mécanicien, les stations-service, les garages des maisons, les armoires à outils, et sur le plateau des
       dépanneuses et des camions de pompiers ou de l'armée (pas dans les quincailleries) ;
@@ -273,7 +283,7 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
    d'une version précédente du mod garde sa charge : le mod la convertit quand tu l'insères dans le sabre,
    quand tu la branches sur le chargeur, quand la zone du chargeur où elle est déjà posée se charge, ou, en
    solo, quand tu la portes en ouvrant la partie.
-7. **Réparer** : clic droit sur le sabre abîmé > *Réparer Sabre à rayons* > 3 *Pièces électroniques* ou
+8. **Réparer** : clic droit sur le sabre abîmé > *Réparer Sabre à rayons* > 3 *Pièces électroniques* ou
    1 *Sabre à rayons*, avec Électricité 4. La réparation peut rater (l'info-bulle donne la chance de succès).
    Réparer avec un autre sabre **détruit** ce sabre, et la cellule qui est dedans : retire-la d'abord. Un sabre
    **cassé** ne se répare plus (règle du jeu).
@@ -287,7 +297,7 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
 | Dégâts des coups critiques | × 4 | × 4 | × 6 |
 | Solidité | 20, s'use 1 coup sur 40 | 20, s'use 1 coup sur 40 | 10, s'use 1 coup sur 15 |
 | Sons | ceux du tuyau en plomb | mouvement, coups, coups au sol : sons de lame du mod (le reste : tuyau en plomb) | |
-| Lumière | non | oui, rayon 5 | |
+| Lumière | non | en main : oui, rayon 5 (lumière du jeu) ; posé au sol : petite lueur, rayon 2 (0.2.1) | |
 
 Dans les deux états : arme à deux mains (*Armes tranchantes longues*), jusqu'à 3 cibles par coup, poids 1,2,
 s'accroche comme un couteau.
@@ -325,6 +335,44 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
   jeu, v0.1.2 : une partie quittée sabre allumé le retrouve allumé).
 - **Prise en main.** Le modèle est construit dans le repère du katana du jeu (`Katana.x`) et reprend ses
   points d'attache : le sabre se tient et frappe comme un katana (vérifié en jeu, v0.1.0).
+- **Sabre allumé posé au sol** (0.2.1, ⏳ pas encore vu en jeu).
+  1. Le jeu éteint ce qu'on lâche ou qu'on pose. *Lâcher* et *Placer* un objet tenu passent par l'action
+     `ISUnequipAction`, avec la raison `"drop"` ou `"place"` (`ISInventoryPaneContextMenu.dropItem`,
+     `ISPlace3DItemCursor.lua`). Son `start()` éteint tout objet allumé, avec le son et l'envoi au serveur ; son
+     `complete()` éteint toute arme qui s'allume (vérifié : `ISUnequipAction.lua`, 42.22.2). Avant la 0.2.1, le
+     mod éteignait aussi lui-même un sabre allumé qui quittait les mains (`PSB_Client.lua`).
+  2. Le jeu n'éclaire pas avec un objet posé. La lumière d'un objet allumé ne vient que des mains et des objets
+     accrochés au personnage (vérifié : `IsoPlayer.getActiveLightItem`, `getTorchStrength`,
+     `IsoGameCharacter$TorchInfo`). Un objet au sol ne fait que des mises à jour de chaleur, de pluie et de
+     liquides (vérifié : `IsoWorldInventoryObject.update`, `InventoryItem.shouldUpdateInWorld`).
+  3. Ce que fait le mod. `PSB_Drop.lua` (fichier partagé) garde la lame allumée pour le sabre tenu en main et ces
+     deux raisons seulement. Dans `start()`, il refait ce que fait le jeu (texte de l'action, barre à zéro) sans
+     éteindre. Après le `complete()` du jeu, il rallume la lame, met le modèle à lame et note l'heure de jeu dans
+     le sabre (`modData.PSB_ground`). Sur un serveur, le jeu n'appelle que `complete()` d'une action
+     (`serverStart`, puis `complete` : vérifié dans `NetTimedAction.start`, `perform`) : c'est là que l'heure est
+     notée, là où le jeu décide.
+  4. L'état allumé, le modèle et l'heure voyagent avec l'objet posé (vérifié : `InventoryItem.save` / `load`
+     écrivent `activated` ; `HandWeapon.save`). Pour une arme sans `WorldStaticModel`, le modèle posé est le
+     modèle de l'arme (vérifié : `HandWeapon.getStaticModel`) : le sabre posé allumé garde sa lame.
+  5. La lueur, chez chaque joueur (`PSB_GroundGlow.lua`). Une fois par seconde, le mod regarde les cases à
+     12 cases au plus autour du joueur, au même étage. Pour chaque sabre posé allumé, avec une heure de pose et
+     une charge estimée au-dessus de 0, il ajoute une petite lumière blanc chaud de rayon 2 sur sa case :
+     `IsoLightSource` et `getCell():addLamppost()`, comme les éclairs de Knox Visitor (`KV_ClientFX.lua`). Il y
+     en a 6 au plus, les plus proches. Une lumière est retirée (`removeLamppost`) quand le sabre est ramassé,
+     éteint ou vide, trop loin, ou que sa case n'est plus chargée. Ces lumières ne sont gardées qu'en mémoire
+     (vérifié : `IsoCell.addLamppost`, liste `lamppostPositions` jamais sauvegardée).
+  6. La charge. Chaque joueur calcule ce qui reste sans rien envoyer : la charge de la cellule, moins les
+     minutes passées au sol divisées par la durée d'une cellule (`PlasmaSaber.currentCharge`). Le temps de jeu
+     est le même pour tous. Le mod ne retire vraiment la charge que là où le jeu décide (solo, serveur) :
+     - à la minute de jeu qui suit le ramassage, pour un sabre dans l'inventaire d'un joueur ;
+     - plus tôt si on frappe ou si on retire la cellule.
+
+     L'heure est alors effacée, et la lame s'éteint si la cellule est vide (`PlasmaSaber.settleGround`). Un
+     sabre ramassé allumé, rangé dans l'inventaire, est éteint par le joueur, comme un sabre rangé.
+  7. Un sabre tombé sans *Lâcher* ni *Placer* (par exemple à la mort du personnage) n'a pas d'heure de pose : il
+     n'éclaire pas. En solo, le mod l'éteint ; en multijoueur, il garde son modèle à lame jusqu'au ramassage.
+  8. Banc d'essai : `dev/test_sol.lua` (15 scénarios en solo, chez un joueur et sur un serveur). 27 versions
+     cassées exprès du code du mod (`--mutations`) le font toutes échouer.
 - **Modèle 3D, texture et icône** (refaits en 0.2.1, ⏳ pas encore vus en jeu).
   1. `make_model.py` construit la poignée (`Saber.x`) et la poignée avec sa lame (`SaberLit.x`) dans le même
      repère qu'avant, avec les mêmes pièces aux mêmes endroits : les points d'attache de `PSB_Models.txt`
@@ -453,6 +501,9 @@ Pour les joueurs, rien ne change : tout le monde doit avoir le mod, à la même 
 | Bourdonnement | le joueur qui tient le sabre (`client/`) | `emitter:playSound` est relayé aux voisins ; arrêt par identifiant, envoyé aux autres (`sendStopSound`) ⏳ |
 | Volume du bourdonnement, touche | chaque joueur, pour lui | les autres entendent le bourdonnement au volume de base |
 | Lumière de la lame | chaque joueur | lumière d'un objet tenu en main allumé, calculée par le jeu ⏳ |
+| Lâcher ou poser le sabre allumé (0.2.1) | `start()` chez le joueur, `complete()` sur le serveur | la lame reste allumée des deux côtés ; le serveur note l'heure de pose dans le sabre, qui part au sol avec l'objet et arrive chez tous les joueurs ⏳ |
+| Lueur d'un sabre posé allumé (0.2.1) | chaque joueur (`client/`), pour lui | chacun allume sa propre petite lumière, pour ses sabres et ceux des autres ; rien n'est envoyé ⏳ |
+| Charge usée au sol (0.2.1) | estimée chez chaque joueur ; retirée par le serveur au ramassage | le serveur retire la charge à la minute qui suit le ramassage (ou au premier coup, ou en retirant la cellule) et l'envoie au joueur (`syncItemModData`) ⏳ |
 | Modèle, texture et icône (0.2.1) | chaque joueur, depuis ses propres fichiers du mod | chacun voit la peinture de sa version du mod : tout le monde doit avoir la 0.2.1 pour voir la même chose. Rien ne passe par le réseau ⏳ |
 | Butin | le serveur (`server/`, sous `if not isClient()`) | les meubles se remplissent sur le serveur |
 | Conversion des anciennes cellules | là où le jeu décide (solo, serveur) | à l'insertion, au branchement sur le chargeur et au chargement de la case d'un chargeur ; à l'ouverture de la partie, en solo seulement (`OnGameStart` ne part pas sur un serveur) |
@@ -474,7 +525,10 @@ Pour les joueurs, rien ne change : tout le monde doit avoir le mod, à la même 
   quand même (le mod regarde si la lame est allumée, pas ses dégâts) ;
 - la conversion des anciennes cellules à l'ouverture de la partie ne se fait qu'en solo ;
 - le volume du bourdonnement ne change que ce que tu entends ; l'arrêt du bourdonnement chez les autres
-  joueurs n'est pas vérifié.
+  joueurs n'est pas vérifié ;
+- sabre posé allumé (0.2.1) : le jeu doit envoyer l'heure de pose (`modData`) avec l'objet posé, comme il
+  envoie son état allumé. Si ce n'était pas le cas, les autres joueurs ne verraient pas la lueur : à vérifier à
+  deux.
 
 **Tester à plusieurs** :
 1. Menu principal > **Héberger** (un vrai serveur, mais l'hôte est administrateur et l'anti-triche est coupé),
@@ -482,7 +536,9 @@ Pour les joueurs, rien ne change : tout le monde doit avoir le mod, à la même 
 2. Un deuxième ordinateur rejoint la partie, avec le même mod copié dans son `Zomboid/mods/`.
 3. À vérifier : l'autre joueur voit la lame et sa lumière, entend le bourdonnement puis son arrêt ; un coup de
    lame allumée tue le zombie chez les deux, compté une seule fois ; éteint, le sabre reste faible ; la charge
-   baisse chez celui qui frappe, la lame s'éteint à 0 % ; insérer et retirer la cellule ; le chargeur.
+   baisse chez celui qui frappe, la lame s'éteint à 0 % ; insérer et retirer la cellule ; le chargeur ; un sabre
+   lâché allumé la nuit : l'autre joueur voit la lame et la lueur au sol ; le ramasser : la charge baisse du
+   temps passé au sol.
 4. Lire `~/Zomboid/console.txt` sur chaque ordinateur.
 
 ## Limites connues
@@ -492,11 +548,14 @@ Pour les joueurs, rien ne change : tout le monde doit avoir le mod, à la même 
 | Ancienne cellule rangée ailleurs | une cellule d'avant la 0.1.6 qui n'est ni sur le personnage à l'ouverture de la partie ni sur un chargeur (meuble, sol, véhicule) s'affiche presque vide dans les menus du jeu jusqu'à ce qu'on l'insère dans le sabre ou la branche ; elle retrouve alors sa charge | — |
 | Cellule neuve presque vide (très rare) | une cellule trouvée dont le jeu a tiré la charge au hasard entre 1 et 200 utilisations sur 10 millions (2 chances sur 100 000) est prise pour une ancienne et reçoit jusqu'à 100 % | — |
 | L'armoire à fusils du prêteur sur gages | n'existe qu'à un endroit de la carte (Louisville) | à décider |
-| Couleur de la lumière | blanc chaud, fixée par le jeu pour les lumières tenues en main | — |
+| Couleur de la lumière | blanc chaud, fixée par le jeu pour les lumières tenues en main ; la lueur au sol (0.2.1) est un blanc chaud choisi par le mod | — |
+| Sabre posé vidé au sol (0.2.1) | la lueur s'éteint quand la charge estimée arrive à 0, mais le modèle garde sa lame jusqu'à ce qu'on le ramasse (la charge est alors mise à 0 et la lame s'éteint) | éteindre aussi le modèle au sol : demanderait au serveur de surveiller les sabres posés |
+| Sabre allumé passé du sol à un meuble sans être pris en main (0.2.1) | le temps passé dans le meuble compte comme du temps au sol jusqu'à ce qu'un joueur le reprenne ; pas de lueur dans le meuble | — |
+| Lueur au sol (0.2.1) | cherchée à 12 cases au plus autour du joueur, au même étage, 6 lumières au plus ; elle peut apparaître jusqu'à une seconde après la pose | — |
 
 Pas encore testé en jeu : la nouvelle peinture de la 0.2.1 (en main, au sol, allumé et éteint, de jour et de nuit, icône), le coup qui tue un zombie (0.1.7), le curseur de volume, la touche du clavier, la cellule qui se vide jusqu'au bout,
 le chargeur (corrigé en 0.1.6), les anciennes cellules, les recettes, la réparation, le butin (laboratoires
-compris), le sabre posé au sol ou à la ceinture (voir [CHANGELOG.md](CHANGELOG.md)), et le multijoueur (voir
+compris), le sabre posé au sol (allumé : lueur et charge, 0.2.1) ou à la ceinture (voir [CHANGELOG.md](CHANGELOG.md)), et le multijoueur (voir
 [Multijoueur](#multijoueur)).
 
 ## Questions fréquentes
@@ -545,6 +604,8 @@ auteur (voir [Sources et outils](#sources-et-outils)).
 | `mod/Contents/mods/PlasmaSaber/42/media/scripts/PlasmaSaber/` | objets, modèles, sons, recettes, réparation |
 | `.../media/lua/shared/PlasmaSaber/PSB_Core.lua` | état allumé/éteint, coup qui tue un zombie, charge, consommation, recette de la cellule, conversion des anciennes cellules |
 | `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_CellActions.lua` | actions insérer / retirer la cellule ; ancienne cellule branchée sur le chargeur |
+| `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_Drop.lua` | lâcher ou poser le sabre allumé : la lame reste allumée, l'heure de pose est notée (0.2.1) |
+| `.../media/lua/client/PlasmaSaber/PSB_GroundGlow.lua` | lueur d'un sabre allumé posé au sol, chez chaque joueur (0.2.1) |
 | `.../media/lua/client/PlasmaSaber/PSB_Client.lua` | menus, touche, bourdonnement, messages, options du joueur |
 | `.../media/lua/server/PlasmaSaber/PSB_Loot.lua` | butin |
 | `make_model.py` | le constructeur du sabre : génère les modèles 3D (`Saber.x`, `SaberLit.x`), leur texture peinte et l'icône du sabre ; style A « acier, caoutchouc noir, lame blanc chaud » par défaut (`--style=B` ou `--style=C` pour les deux autres variantes montrées au joueur) |
@@ -552,6 +613,7 @@ auteur (voir [Sources et outils](#sources-et-outils)).
 | `make_assets.py` | génère l'icône et la texture de la cellule, `icon.png`, l'affiche, l'aperçu et les sons |
 | `preview_model.py` | dessine un modèle `.x` en PNG, texture lissée comme en jeu, pour le vérifier sans Blender |
 | `dev/test_saber.lua` | banc d'essai hors jeu (faux objets du jeu), qui vérifie aussi les noms affichés (Ray Saber / Sabre à rayons, plus de « plasma ») et les identifiants gardés : doit finir par « ALL OK » ; Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) |
+| `dev/test_sol.lua` | banc d'essai hors jeu du sabre posé allumé (0.2.1) : lueur, charge usée au sol, ramassage, en solo, chez un joueur et sur un serveur ; `--mutations` casse exprès le code du mod de 27 façons, et chacune doit faire échouer le banc ; Lua 5.4 ou plus récent |
 | `dev/disasm.py` | désassemble une méthode d'une classe Java du jeu (`projectzomboid.jar`) |
 | `dev/hum_variants.py` | prototypes du bourdonnement et mesures (v0.1.3) |
 | `docs/images/` | images de ce README |
@@ -564,6 +626,8 @@ de ce dépôt, puis activer le mod dans le jeu. Lancer le jeu avec `-debug` pour
 python3 -I -B make_model.py mod/Contents/mods/PlasmaSaber/42          # modèles 3D, texture, icône du sabre (style A)
 python3 -I -B make_assets.py mod/Contents/mods/PlasmaSaber mod        # cellule, icon.png, affiche, sons
 lua dev/test_saber.lua mod/Contents/mods/PlasmaSaber/42/media         # test hors jeu
+lua dev/test_sol.lua                                                   # sabre posé allumé (doit finir par ALL OK)
+lua dev/test_sol.lua --mutations                                       # 27 versions cassées : toutes attrapées
 ```
 
 Options du constructeur `make_model.py` :
@@ -630,6 +694,12 @@ copié :
 | Le chargeur posé n'a pas d'image (sprite nil) ; le menu des entités lit l'image de chaque objet de la case | `IsoCarBatteryCharger.<init>(InventoryItem, IsoCell, IsoGridSquare)` (bytecode), `ISEntityUI.CanOpenWindowFor` (`ISEntityUI.lua:342`), `ISContextEntity.lua:18` |
 | Menu *Allumer / Éteindre* d'un objet tenu en main | `ISInventoryPaneContextMenu.lua` (`onActivateItem`) |
 | Lumière d'un objet allumé tenu en main, couleur fixée | `IsoGameCharacter$TorchInfo.set`, `LightingJNI.checkTorch` |
+| Un objet n'éclaire que tenu en main ou accroché au personnage, jamais posé au sol | `IsoPlayer.getActiveLightItem`, `getTorchStrength` ; `IsoWorldInventoryObject.update`, `InventoryItem.shouldUpdateInWorld` |
+| *Lâcher* et *Placer* un objet tenu passent par `ISUnequipAction` (`"drop"`, `"place"`), qui éteint tout objet allumé (`start`) et toute arme allumable (`complete`) ; *Lâcher* va au sol par une transaction, *Placer* par `ISDropWorldItemAction` | `ISInventoryPaneContextMenu.lua` (`dropItem`), `ISPlace3DItemCursor.lua`, `ISUnequipAction.lua`, `ISInventoryTransferAction.lua`, `ISDropWorldItemAction.lua` |
+| Sur un serveur, une action du Lua n'est lancée que par `serverStart` et `complete` | `NetTimedAction.start`, `perform` |
+| L'état allumé voyage et se sauvegarde avec l'objet ; le modèle posé d'une arme sans `WorldStaticModel` est son modèle d'arme | `InventoryItem.save`, `load`, `setActivated`, `isEmittingLight` ; `HandWeapon.getStaticModel` |
+| Lumière ajoutée par le Lua, gardée seulement en mémoire | `IsoCell.addLamppost`, `removeLamppost` (`lamppostPositions`), `IsoLightSource` |
+| Le son d'allumage d'un objet ne joue que s'il est chez un joueur de cet ordinateur | `InventoryItem.playActivateDeactivateSound`, `playSoundOnPlayer` |
 | Modèle, état allumé et `modData` sauvegardés | `HandWeapon.save`, `InventoryItem.save` |
 | Prise en main du katana | `media/scripts/generated/models_weapons.txt` (`Katana`), `media/models_X/weapons/2handed/Katana.x` |
 | Un son de script `loop = true` boucle, même en `.wav` | `GameSoundScript.Load`, `FMODSoundEmitter$FileSound.tick` |
@@ -667,7 +737,7 @@ Aucun.
 | `make_model.py`, `make_assets.py`, `preview_model.py` | modèles, textures, icônes, affiche, sons ; rendu d'un modèle `.x` (texture lissée) |
 | `texkit.py`, `icone.py`, `rendu3d.py` | constructeur de la 0.2.1 : uv vraiment dépliées et texture peinte texel par texel (matière, usure, crasse par occlusion ambiante, grain) ; icône en pixel art tirée du modèle (même méthode que l'icône de la Lame du Visiteur de Knox Visitor) ; petit moteur de rendu |
 | `pz_style.py` (et son guide `references/style-pz.md`) | mesure l'esprit graphique du jeu (couleurs sourdes, pas de fluo ni de blanc pur, grain, usure) en comparant une texture, une icône ou un rendu aux fichiers du jeu 42.22.2 ; a servi à la peinture de la 0.2.1 |
-| `dev/test_saber.lua`, `dev/disasm.py`, `dev/hum_variants.py` | banc d'essai hors jeu, lecture du code Java du jeu, mesures des sons |
+| `dev/test_saber.lua`, `dev/test_sol.lua`, `dev/disasm.py`, `dev/hum_variants.py` | bancs d'essai hors jeu (le second avec ses 27 mutations), lecture du code Java du jeu, mesures des sons |
 | `pz_where.py` | « Où le trouver » : listes de butin → pièces → villes, rues, coordonnées |
 | `loot_chance.py` | chance exacte par meuble (choix de la liste, catégorie de l'objet, préréglage *Apocalypse*) |
 | `pz_map.py` | cartes de ce README, dessinées d'après les fichiers de carte du jeu |

@@ -74,6 +74,74 @@ est le contraste : une lame claire à côté d'une poignée sombre, normal pour 
   - une partie existante : les sabres déjà là prennent la nouvelle peinture ;
   - **multijoueur** : l'autre joueur voit le nouveau modèle et la lame blanc chaud (les deux avec la 0.2.1).
 
+### Lueur d'un sabre allumé posé au sol
+
+Demande du joueur (01/12/2026) : « la petite lumière autour de la lame la nuit », comme sur la simulation de nuit
+de la page de choix. La lumière du sabre tenu allumé en main (`LightStrength 0.8`, `LightDistance 5`, blanc chaud
+du jeu, ✅ vue par le joueur) ne change pas : elle va maintenant avec la lame blanc chaud.
+
+**Ce que fait le jeu** (code du jeu 42.22.2) :
+- un objet allumé n'éclaire que s'il est tenu en main ou accroché au personnage (`IsoPlayer.getActiveLightItem`) ;
+  posé au sol, il n'éclaire rien (`IsoWorldInventoryObject.update` ne fait que la chaleur, la pluie et les
+  liquides) ;
+- *Lâcher* et *Placer* un objet tenu passent par `ISUnequipAction` (raisons `"drop"`, `"place"`), qui l'éteint :
+  `start()` éteint tout objet allumé, `complete()` toute arme allumable. Et le mod éteignait lui-même un sabre
+  allumé qui quittait les mains. Donc, jusqu'ici, un sabre posé était toujours éteint ;
+- l'état allumé et les `modData` voyagent avec l'objet posé (`InventoryItem.save` / `load`), et le modèle posé du
+  sabre est son modèle d'arme (`HandWeapon.getStaticModel`) ;
+- sur un serveur, une action du Lua n'est lancée que par `serverStart` et `complete` (`NetTimedAction`).
+
+**Ce que fait le mod** :
+- `PSB_Drop.lua` (nouveau, partagé) : pour le sabre allumé tenu en main, *Lâcher* et *Placer* le laissent
+  allumé. `start()` fait ce que fait le jeu (texte de l'action, barre à zéro) sans éteindre ; après `complete()`,
+  la lame est rallumée, le modèle à lame remis, et l'**heure de pose** notée dans le sabre (`modData.PSB_ground`),
+  là où le jeu décide (solo, serveur). Ranger le sabre (sac, ceinture, dos) l'éteint toujours ;
+- `PSB_GroundGlow.lua` (nouveau, chez chaque joueur) : une fois par seconde, les cases à 12 cases au plus autour
+  du joueur (même étage) ; pour chaque sabre posé allumé, avec une heure de pose et de la charge, une **petite
+  lumière blanc chaud, faible, de rayon 2** sur sa case (`IsoLightSource` + `getCell():addLamppost()`, comme
+  Knox Visitor). Au plus 6 lumières, les plus proches. Retirée (`removeLamppost`) quand le sabre est ramassé,
+  éteint, vide, trop loin, ou que sa case n'est plus chargée. Elle marche aussi pour les sabres des autres
+  joueurs, sans rien envoyer sur le réseau ;
+- **équilibre** : pas de lumière gratuite. La lame use la cellule au sol au même rythme qu'en main. Chaque joueur
+  estime ce qui reste (charge − minutes au sol / durée d'une cellule, `PlasmaSaber.currentCharge`) et n'allume la
+  lueur que si c'est encore au-dessus de 0. La charge est vraiment retirée, et l'heure effacée, en solo ou sur le
+  serveur seulement (`PlasmaSaber.settleGround`) : à la minute de jeu qui suit le ramassage, ou avant, au premier
+  coup ou en retirant la cellule. La lame s'éteint si la cellule est vide. Pourquoi ce choix : le serveur n'a
+  pas à surveiller les sabres posés ni à envoyer la charge pendant qu'ils sont au sol ; tous les joueurs ont la
+  même heure de jeu, donc la même estimation ;
+- `PSB_Client.lua` : un sabre allumé qui quitte les mains reste allumé s'il est au sol ou en train d'être posé
+  (5 secondes au plus) ; rangé dans l'inventaire (ou ramassé allumé, ou lâcher annulé), il s'éteint (vérifié une
+  fois par seconde). Le menu *Retirer la cellule (xx %)* et le refus d'allumer suivent la charge estimée ;
+- un sabre tombé sans *Lâcher* ni *Placer* (pas d'heure de pose) n'éclaire pas ; en solo, il est éteint ;
+- `PSB_CellActions.lua` : insérer ou retirer la cellule règle d'abord le temps passé au sol ;
+- textes : `workshop.txt` (le sabre posé allumé garde une petite lueur tant que la cellule tient), README (mode
+  d'emploi, « Comment ça marche » avec les preuves, multijoueur, limites, banc).
+
+**Tests** :
+- ✅ `dev/test_sol.lua` (nouveau banc, 15 scénarios : solo, chez un joueur, sur un serveur) : ALL OK. Il vérifie
+  la lueur (case, rayon 2, blanc chaud, plafond de 6, retrait), l'heure de pose, la charge estimée, le règlement
+  au ramassage (une seule fois), le coup et le retrait de cellule juste après le ramassage, le rangement, le
+  lâcher annulé, le sabre tombé sans heure, une recherche par seconde, et en multijoueur : lueur des sabres des
+  autres, rien de réglé chez le joueur, aucun envoi pour un objet au sol, règlement et envoi par le serveur ;
+- ✅ `lua dev/test_sol.lua --mutations` : 27 versions du code du mod cassées exprès (heure pas notée, mauvais
+  rythme, charge retirée deux fois, lueur d'un sabre vide ou éteint, lumière jamais retirée, pas de plafond,
+  recherche à chaque image, rangement qui laisse allumé…) : **toutes attrapées** ;
+- ✅ `dev/test_saber.lua` : ALL OK (le sabre rangé s'éteint toujours) ; `luac -p` sur tous les fichiers Lua ;
+- ✅ `check_readme.py` : 0 erreur, 0 avertissement ;
+- ⏳ en jeu, à tester :
+  - **la nuit, sabre allumé, *Lâcher*** : il reste allumé au sol, avec sa lame, et une petite lueur blanc chaud
+    apparaît autour (en moins d'une seconde) ; même chose avec *Placer* ;
+  - la lueur est-elle assez visible, ou trop forte ? (rayon 2, force réglable dans `PSB_GroundGlow.lua`) ;
+  - **ramassage et charge** : poser allumé à 50 %, attendre une heure de jeu, ramasser : la lame s'éteint, le
+    menu dit *Retirer la cellule (25 %)* ; poser à 10 % : la lueur s'éteint après 24 minutes de jeu, et au
+    ramassage la cellule est à 0 % ;
+  - ranger le sabre allumé dans le sac ou à la ceinture : il s'éteint (comme avant) ;
+  - quitter et recharger la partie avec un sabre posé allumé : la lueur revient ;
+  - console (`-debug`) : lignes `[PlasmaSaber] drop/place: blade kept lit`, `left lit on the ground`,
+    `ground glow on at x,y,z`, `ground: … min lit on the ground` ; aucune erreur Lua ;
+  - **multijoueur** : l'autre joueur voit la lame et la lueur du sabre posé ; quand il le ramasse, la charge
+    baisse du temps passé au sol, chez lui comme chez le serveur.
+
 ## 0.2.0 — 2026-11-30
 
 Décision du joueur : le sabre change de nom pour aller avec Retro Ray Gun, dans la nouvelle série du mod
