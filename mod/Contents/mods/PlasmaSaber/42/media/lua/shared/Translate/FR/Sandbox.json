@@ -1,5 +1,5 @@
 {
-    "Sandbox_PlasmaSaber": "Sabre à plasma",
+    "Sandbox_PlasmaSaber": "Sabre à rayons",
     "Sandbox_PlasmaSaber_OneHitKill": "Un coup de lame allumée tue un zombie",
     "Sandbox_PlasmaSaber_OneHitKill_tooltip": "Un coup porté avec la lame allumée tue le zombie touché, quelle que soit sa santé (jusqu'à 3 zombies par coup). La lame éteinte reste faible. Désactivé : la lame allumée fait ses dégâts normaux.",
     "Sandbox_PlasmaSaber_CellLifeMinutes": "Durée d'une cellule (minutes de jeu)",

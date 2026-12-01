@@ -1,5 +1,5 @@
 /*
-    Plasma Saber : réparer le sabre (clic droit sur l'arme abîmée, « Réparer »).
+    Ray Saber : réparer le sabre (clic droit sur l'arme abîmée, « Réparer »).
     Avec 3 pièces électroniques ou un autre sabre ; Électricité 4 requise.
     Comme le jeu et les autres mods, les réparations sont déclarées dans le module Base.
 */

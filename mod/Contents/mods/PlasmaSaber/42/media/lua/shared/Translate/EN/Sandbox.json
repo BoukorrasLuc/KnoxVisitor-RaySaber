@@ -1,5 +1,5 @@
 {
-    "Sandbox_PlasmaSaber": "Plasma Saber",
+    "Sandbox_PlasmaSaber": "Ray Saber",
     "Sandbox_PlasmaSaber_OneHitKill": "One lit-blade hit kills a zombie",
     "Sandbox_PlasmaSaber_OneHitKill_tooltip": "A hit landed with the lit blade kills the zombie, whatever its health (up to 3 zombies per swing). The unlit hilt stays weak. Off: the lit blade deals its normal damage.",
     "Sandbox_PlasmaSaber_CellLifeMinutes": "Cell life (in-game minutes)",

@@ -1,5 +1,5 @@
 /*
-    Plasma Saber : les modèles 3D.
+    Ray Saber : les modèles 3D.
 
     Fichiers générés par make_model.py (dossier du projet) :
       media/models_X/PlasmaSaber/Saber.x       poignée seule (sabre éteint)

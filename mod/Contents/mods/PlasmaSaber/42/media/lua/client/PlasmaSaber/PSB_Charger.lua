@@ -1,13 +1,13 @@
--- Plasma Saber : la cellule sur le chargeur de batterie du jeu (menu du clic droit).
+-- Ray Saber : la cellule sur le chargeur de batterie du jeu (menu du clic droit).
 --
 -- 1. Le nom des choix. La cellule se recharge sur le chargeur de batterie du jeu, qui l'accepte comme une
 --    batterie de voiture (étiquette CarBattery, PSB_Items.txt). Le menu du jeu
 --    (ISWorldObjectContextMenu.handleCarBatteryCharger, jeu 42.22.2) la range donc sous « Brancher une batterie
 --    de voiture », et une fois branchée, propose « Retirer la batterie ». Après le jeu (événement
 --    OnFillWorldObjectContextMenu, lancé quand le menu est fait), on renomme :
---      - seulement des cellules dans la liste : « Brancher une cellule de sabre à plasma » ;
+--      - seulement des cellules dans la liste : « Brancher une cellule de sabre à rayons » ;
 --      - des cellules ET des batteries de voiture : les cellules sortent de la liste des batteries, dans leur
---        propre choix « Brancher une cellule de sabre à plasma » (mêmes actions que le jeu) ;
+--        propre choix « Brancher une cellule de sabre à rayons » (mêmes actions que le jeu) ;
 --      - une cellule sur le chargeur : « Retirer la cellule (81 %) ».
 --    Les actions ne changent pas : ce sont celles du jeu (ISConnectCarBatteryToChargerAction…), seulement
 --    mieux nommées.
