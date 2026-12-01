@@ -1,16 +1,16 @@
 # Knox Ray Saber — mod Project Zomboid (Build 42)
 
-![Affiche du mod Ray Saber : le sabre allumé, poignée d'acier et de caoutchouc noir, lame blanc chaud](docs/images/affiche.png)
+![Affiche du mod Knox Ray Saber : le sabre allumé, poignée d'acier et de caoutchouc noir, lame blanc chaud](docs/images/affiche.png)
 
-Un sabre à rayons, à lame d'énergie blanc chaud, façon chevalier de l'espace ; sa poignée d'acier usé ressemble à une vieille lampe torche des années 50. Allumé, il tranche presque tout :
+Un sabre à rayons des couvertures pulp des années 50, à lame d'énergie blanc chaud ; sa poignée d'acier usé ressemble à une vieille lampe torche. Allumé, la chair morte se défait à son contact :
 **un coup de lame allumée tue un zombie** (option de partie, activée par défaut), et la lame éclaire autour
 de toi ; éteint, ce n'est qu'une poignée en métal. Il fonctionne avec une **cellule** qu'on insère dans la poignée
 et qu'on recharge sur le **chargeur de batterie** du jeu.
 
-Dans l'histoire de la [série Knox Visitor](#la-série-knox-visitor), ce sabre est la copie humaine de la Lame du Visiteur,
-trouvée sur le site du crash de Knox Visitor (mod facultatif).
+Dans l'histoire de la [série Knox Visitor](#la-série-knox-visitor), c'est le sabre à rayons des bricoleurs ; les visiteurs
+de Knox Visitor (mod facultatif) portent le vrai, la Lame du Visiteur.
 
-Version **0.2.2** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
+Version **0.2.3** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
 [Multijoueur](#multijoueur)).
 L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
@@ -22,6 +22,10 @@ L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md)
 > Toujours en 0.2.1 : **lâché ou posé au sol allumé, le sabre reste allumé** et sa lame éclaire un peu autour de
 > lui, la nuit (petite lueur blanc chaud). Sa cellule s'use au sol comme en main : ce qui a été usé est retiré
 > quand on le ramasse. ⏳ Pas encore vu en jeu.
+>
+> **En 0.2.3** : les textes suivent l'histoire de la série. L'infobulle du sabre dit d'où il vient (« Monté à la
+> maison, comme les sabres à rayons des couvertures de revues des années 50 ») et qu'allumé, la chair morte se
+> défait à son contact. En français, les messages du sabre vouvoient le joueur, comme le jeu. ⏳ Pas encore vu en jeu.
 >
 > **En 0.2.2** : dans la liste des mods, sur la page d'options de la partie et dans Options > Mods, le mod s'appelle **Knox Ray Saber**, pour coller à la série Knox Visitor. Les objets gardent leur nom (« Sabre à rayons »). ⏳ Pas encore vu en jeu.
 >
@@ -55,36 +59,39 @@ Noms internes (pour les commandes d'administrateur) : `PlasmaSaber.PlasmaSaber` 
 
 ## La série Knox Visitor
 
-Ray Saber fait partie d'une série de **quatre mods liés par la même histoire**, autour du mod **Knox Visitor**
-([fb1cc8d3/KnoxVisitor](https://github.com/fb1cc8d3/KnoxVisitor)) : les visiteurs sont arrivés avec
-trois objets, et les humains les ont copiés. **Ce mod est la copie humaine de la Lame du Visiteur** : le sabre à
-rayons, à lame blanc chaud et à cellule. L'original, une poignée de métal terne à lame vert pâle, ne se trouve qu'au site
-du crash de Knox Visitor.
+Dans les années 50, les revues pulp et la télé pour enfants promettaient des pistolets à rayons, des sabres à rayons et l'énergie sans fin. Des bricoleurs en ont monté des copies qui marchent à moitié. Le 4 juillet 1993 au soir, quelque chose est tombé dans le comté de Knox avec les vrais. La série compte **cinq mods** ; chacun marche seul.
 
-| Original du Visiteur (Knox Visitor) | Copie humaine | Mod de la copie (dépôt) | Comment on obtient la copie |
-|---|---|---|---|
-| **Rayon du Visiteur** | un pistolet à rayons rouge et chromé des années 50 | **Knox Retro Ray Gun** ([fb1cc8d3/KnoxVisitor-RayGun](https://github.com/fb1cc8d3/KnoxVisitor-RayGun)) | à trouver ou à fabriquer ; marche avec des cellules d'énergie fabriquées avec une pile ou une batterie de voiture |
-| **Lame du Visiteur** | un sabre à lame d'énergie | **Knox Ray Saber**, autrefois Plasma Saber, ce mod ([fb1cc8d3/KnoxVisitor-RaySaber](https://github.com/fb1cc8d3/KnoxVisitor-RaySaber)) | à trouver ou à fabriquer ; marche avec une cellule rechargée sur le chargeur de batterie du jeu |
-| **Cœur du Visiteur** | un générateur fait maison, rouge et chrome | **Knox Ray Generator** ([fb1cc8d3/KnoxVisitor-RayGenerator](https://github.com/fb1cc8d3/KnoxVisitor-RayGenerator)) | à fabriquer (recette apprise dans une revue rare) ; marche avec des cellules à rayons |
+Les vrais objets, faits par les visiteurs, sont dans le mod **Knox Visitor** ([fb1cc8d3/KnoxVisitor](https://github.com/fb1cc8d3/KnoxVisitor)), au site du crash : ils ne s'usent pas et se rechargent seuls. Les copies humaines n'ont pas été faites d'après eux : des bricoleurs les ont montées d'après les mêmes promesses des années 50, bien avant le 4 juillet 1993. Elles demandent des cellules et s'usent.
+
+| La promesse des années 50 | Le vrai objet, fait par les visiteurs (Knox Visitor) | La version humaine | Mod (dépôt) | Comment l'obtenir |
+|---|---|---|---|---|
+| le pistolet à rayons (revue pulp de 1954, télé pour enfants) | **Rayon du Visiteur** | **Pistolet à rayons rétro**, à l'émail rouge passé | **Knox Retro Ray Gun** ([fb1cc8d3/KnoxVisitor-RayGun](https://github.com/fb1cc8d3/KnoxVisitor-RayGun)) | à trouver ou à fabriquer ; marche avec des cellules d'énergie fabriquées avec une pile ou une batterie de voiture |
+| le sabre à rayons (couvertures pulp) | **Lame du Visiteur** | **Sabre à rayons**, à lame blanc chaud | **Knox Ray Saber** ([fb1cc8d3/KnoxVisitor-RaySaber](https://github.com/fb1cc8d3/KnoxVisitor-RaySaber)) | à trouver ou à fabriquer ; marche avec une cellule rechargée sur le chargeur de batterie du jeu |
+| l'énergie sans fin (revue de bricolage) | **Cœur du Visiteur**, un seul par monde | **Générateur à rayons**, rouge et chrome | **Knox Ray Generator** ([fb1cc8d3/KnoxVisitor-RayGenerator](https://github.com/fb1cc8d3/KnoxVisitor-RayGenerator)) | à fabriquer (recette apprise dans une revue rare, ou d'office à Électricité 8) ; marche avec des cellules à rayons |
+| — | — | **Parachute** | **Knox Parachute** ([fb1cc8d3/KnoxParachute](https://github.com/fb1cc8d3/KnoxParachute)) | à coudre, ou à trouver dans les surplus de l'armée |
+
+**Ce mod fait le sabre à rayons des bricoleurs** : le Sabre à rayons, monté à la maison comme ceux des couvertures
+pulp des années 50, à lame blanc chaud et à cellule. Les visiteurs de Knox Visitor portent le vrai : la Lame du
+Visiteur, une poignée de métal terne à lame vert pâle, qui ne se trouve qu'au site du crash.
 
 Dans la liste des mods du jeu, les trois copies s'appellent « Knox Retro Ray Gun », « Knox Ray Saber » et « Knox Ray Generator » (depuis le 01/12/2026, pour coller à la série). Leurs Mod ID ne changent pas.
 
-L'original et sa copie : l'original ne s'use pas, se recharge tout seul et ne se trouve qu'au site du crash ; la copie
-se trouve ou se fabrique, et demande des cellules.
-
-**Chaque mod marche seul** : Ray Saber n'a besoin d'aucun des trois autres, et rien n'y manque sans eux. En
-installer plusieurs ajoute des liens :
+**Chaque mod marche seul** : Knox Ray Saber n'a besoin d'aucun des quatre autres, et rien n'y manque sans eux.
+En installer plusieurs ajoute des liens :
 - **la caisse « pièce à conviction K-7 »** du site du crash de Knox Visitor donne un Rayon et une Lame du Visiteur
   **par compte** en multijoueur, directement dans l'inventaire (un de chaque par monde en solo), et **un seul Cœur
   par monde** ; elle donne aussi des cellules pour les autres mods de la série installés : 3 à 5 cellules
-  d'énergie de Retro Ray Gun (`RetroRayGun.EnergyCell`), 1 à 2 cellules de Ray Saber (`PlasmaSaber.SaberCell` :
-  le mod a changé de nom, pas ses objets), 1 à 2 cellules à rayons de Ray Generator (`RayGenerator.RayCell`) ;
-- **Ray Generator accepte les cellules d'énergie de Retro Ray Gun**, une cellule chacune (option `RayGunCells` de
-  Ray Generator, activée par défaut) ; il **refuse la cellule de Ray Saber**, qui se recharge sur le chargeur de
-  batterie du jeu : ce générateur peut alimenter le chargeur, et l'accepter en ferait un générateur sans fin ;
+  d'énergie de Knox Retro Ray Gun (`RetroRayGun.EnergyCell`), 1 à 2 cellules de Knox Ray Saber (`PlasmaSaber.SaberCell` :
+  le mod a changé de nom, pas ses objets), 1 à 2 cellules à rayons de Knox Ray Generator (`RayGenerator.RayCell`) ;
+- **Knox Ray Generator accepte les cellules d'énergie de Knox Retro Ray Gun**, une cellule chacune (option
+  `RayGunCells` de Knox Ray Generator, activée par défaut) ; il **refuse la cellule de Knox Ray Saber**, qui se
+  recharge sur le chargeur de batterie du jeu : ce générateur peut alimenter le chargeur, et l'accepter en ferait
+  un générateur sans fin ;
 - **les papiers de l'histoire**, dans Knox Visitor, expliquent d'où viennent les copies : la revue de 1954 qui
   apprend à monter un pistolet à rayons, le jouet rouge « de l'armée » laissé chez un prêteur sur gages, les
   projecteurs XM-58 de l'armée, « copies de l'objet 57-E ».
+
+Knox Parachute n'a pas encore de lien en jeu avec les autres mods.
 
 ⏳ Ces liens sont écrits dans Knox Visitor 0.1.0 et Ray Generator 0.1.0, mais pas encore essayés en jeu.
 
@@ -217,7 +224,7 @@ d'emploi `LISEZ-MOI.txt`).
 1. Ferme le jeu et copie le dossier `PlasmaSaber` dans le dossier des mods :
    `C:\Users\<ton nom>\Zomboid\mods\` sous Windows, `~/Zomboid/mods/` sous Mac et Linux. Tu dois obtenir
    `Zomboid/mods/PlasmaSaber/42/mod.info`.
-2. Lance le jeu : menu principal > *Mods*, coche **Ray Saber**.
+2. Lance le jeu : menu principal > *Mods*, coche **Knox Ray Saber**.
 3. Crée une nouvelle partie, ou active le mod pour ta partie en la chargeant.
 
 ## Compatibilité
@@ -249,7 +256,7 @@ Français et anglais (noms des objets, menus, messages, options). Le jeu choisit
 1. **Insérer une cellule** : clic droit sur le sabre (dans l'inventaire) > *Insérer une cellule* > choisis
    la cellule ; chacune est affichée avec sa charge. Sans cellule sur toi, l'option est grisée.
 2. **Allumer** : prends le sabre en main, clic droit dessus > *Allumer*, ou la touche **ù** (clavier
-   AZERTY ; `'` en QWERTY ; joueur 1 en écran partagé), réglable dans *OPTIONS > MODS > Sabre à rayons*. Un message
+   AZERTY ; `'` en QWERTY ; joueur 1 en écran partagé), réglable dans *OPTIONS > MODS > Knox Ray Saber*. Un message
    « Cellule : 87 % » s'affiche, la lame apparaît et éclaire autour de toi. Sans cellule ou cellule vide :
    grésillement et message « Pas de cellule » / « Cellule vide ».
 3. **Se battre** : allumé, **un coup de lame tue le zombie touché**, quelle que soit sa santé (jusqu'à 3
@@ -616,7 +623,7 @@ auteur (voir [Sources et outils](#sources-et-outils)).
 | `texkit.py`, `icone.py`, `rendu3d.py` | utilisés par `make_model.py` : uv dépliées et peinture de la texture ; icône en pixel art ; petit moteur de rendu de l'icône |
 | `make_assets.py` | génère l'icône et la texture de la cellule, `icon.png`, l'affiche, l'aperçu et les sons |
 | `preview_model.py` | dessine un modèle `.x` en PNG, texture lissée comme en jeu, pour le vérifier sans Blender |
-| `dev/test_saber.lua` | banc d'essai hors jeu (faux objets du jeu), qui vérifie aussi les noms affichés (Ray Saber / Sabre à rayons, plus de « plasma ») et les identifiants gardés : doit finir par « ALL OK » ; Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) |
+| `dev/test_saber.lua` | banc d'essai hors jeu (faux objets du jeu), qui vérifie aussi les noms affichés (Ray Saber / Sabre à rayons, plus de « plasma »), le vouvoiement des textes français et les identifiants gardés : doit finir par « ALL OK » ; Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) |
 | `dev/test_sol.lua` | banc d'essai hors jeu du sabre posé allumé (0.2.1) : lueur, charge usée au sol, ramassage, en solo, chez un joueur et sur un serveur ; `--mutations` casse exprès le code du mod de 27 façons, et chacune doit faire échouer le banc ; Lua 5.4 ou plus récent |
 | `dev/disasm.py` | désassemble une méthode d'une classe Java du jeu (`projectzomboid.jar`) |
 | `dev/hum_variants.py` | prototypes du bourdonnement et mesures (v0.1.3) |
@@ -751,6 +758,13 @@ Aucun.
 Les six derniers sont les outils de documentation de l'auteur (skill Claude Code `pz-mod-docs`, rangé hors
 de ce dépôt dans `~/.claude/skills/pz-mod-docs/scripts/`). Le README a été relu par un agent indépendant,
 puis contrôlé par `check_readme.py`.
+
+### Recherches
+
+- **Histoire de la série** (01/12/2026) : la bible de l'histoire de la série Knox Visitor et sa relecture, faites
+  par des agents et validées par le joueur (hors dépôt). Elles fixent la règle des textes : une seule promesse des
+  années 50 et deux constructeurs (les bricoleurs et les visiteurs), rien de repris d'un film, d'une série, d'un
+  livre ou d'un jeu. Les textes de la 0.2.3 en viennent.
 
 ### Tests en jeu
 

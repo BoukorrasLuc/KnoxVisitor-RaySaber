@@ -501,6 +501,12 @@ for _, name in ipairs({ "ContextMenu", "IG_UI", "ItemName", "Recipes", "Sandbox"
   for k, v in pairs(en) do
     assert(fr[k], "FR/" .. name .. " : clé absente " .. k)
     assert(not v:lower():find("plasma") and not fr[k]:lower():find("plasma"), name .. " " .. k .. " parle encore de plasma")
+    -- Le jeu vouvoie le joueur (0.2.3) : aucun « tu, te, toi, ton, ta, tes, t' » dans les textes français.
+    local low = " " .. fr[k]:lower():gsub("<br>", " ") .. " "
+    for _, w in ipairs({ "tu", "te", "toi", "ton", "ta", "tes" }) do
+      assert(not low:find("[%s%p]" .. w .. "[%s%p]"), "FR/" .. name .. " " .. k .. " tutoie le joueur (" .. w .. ")")
+    end
+    assert(not low:find("[%s%p]t'"), "FR/" .. name .. " " .. k .. " tutoie le joueur (t')")
   end
   for k in pairs(fr) do assert(en[k], "EN/" .. name .. " : clé absente " .. k) end
 end
@@ -521,5 +527,5 @@ for _, f in ipairs({ "shared/PlasmaSaber/PSB_Core.lua", "shared/TimedActions/Pla
     for s in code:gmatch("'[^']*'") do assert(not s:find("[\128-\255]"), f .. ":" .. n .. " chaîne non ASCII " .. s) end
   end
 end
-print("  ok : noms Ray Saber / Sabre à rayons (objets, recettes, menu du chargeur, options), plus de « plasma », FR = EN, identifiants gardés, chaînes Lua ASCII")
+print("  ok : noms Ray Saber / Sabre à rayons (objets, recettes, menu du chargeur, options), plus de « plasma », FR = EN, vouvoiement, identifiants gardés, chaînes Lua ASCII")
 print("ALL OK")

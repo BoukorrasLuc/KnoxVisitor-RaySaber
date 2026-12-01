@@ -2,6 +2,47 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.2.3 — 2026-12-01
+
+**Textes de l'histoire de la série.** Le 01/12/2026, le joueur a validé l'histoire de la série Knox Visitor (relecture
+de la bible, décisions 1A 2A 3A 4C 5A) : une seule promesse des années 50 et deux constructeurs. Des bricoleurs ont
+monté, d'après les revues, des copies qui marchent à moitié ; les visiteurs ont fait les vrais objets. Le sabre à
+rayons n'est donc pas copié sur la Lame du Visiteur : il vient des couvertures pulp des années 50. Seuls des textes
+changent ; le code, les objets, leurs noms, les clés de traduction et le butin ne changent pas.
+
+- **Infobulle du sabre** (`Tooltip_PSB_PlasmaSaber`, 1re phrase) : « Allumé, il tranche presque tout » devient
+  « Monté à la maison, comme les sabres à rayons des couvertures de revues des années 50. Allumé, la chair morte se
+  défait à son contact » (EN "Home-built, like the ray sabers on 1950s pulp covers. Lit, dead flesh comes apart
+  under it"). Le sabre a enfin une origine, et suit la règle de la série : ce qui est « à rayons » ne fait des
+  merveilles que sur la chair morte. La suite de l'infobulle ne change pas.
+- **Vouvoiement**, comme le jeu : « Il te faut une cellule… dans ton inventaire » devient « Il vous faut une
+  cellule… dans votre inventaire » (`Tooltip_PSB_NeedCell`), « Prends le sabre en main » devient « Prenez le sabre en
+  main » (`IGUI_PSB_NotInHand`).
+- **Description dans la liste des mods** (`mod.info`) : « …it is the human copy of the Visitor's Blade… » devient
+  « Built after 1950s pulp covers. The visitors of the optional mod Knox Visitor carry the real thing. »
+- **Section « La série Knox Visitor »** du README et de `workshop.txt`, la même mot pour mot dans les quatre mods
+  (Knox Retro Ray Gun, Knox Ray Saber, Knox Ray Generator, Knox Parachute) : la phrase de la série (« Dans les
+  années 50, les revues pulp et la télé pour enfants promettaient… », **cinq mods**), un paragraphe sur les vrais
+  objets, et un tableau promesse / vrai objet / version humaine / mod / comment l'obtenir, avec la ligne de Knox
+  Parachute. Ensuite, un paragraphe propre à ce mod. Noms longs « Knox … » dans `workshop.txt`.
+- `workshop.txt` : la première phrase suit l'infobulle (« home-built like the ones on 1950s pulp covers », « dead
+  flesh comes apart ») ; « Formerly named Plasma Saber » devient « Saves from earlier versions keep their sabers and
+  cells (same mod ID, PlasmaSaber) ».
+- README : « façon chevalier de l'espace » et « il tranche presque tout » sont retirés (rien de repris d'un film) ;
+  introduction, note « En 0.2.3 », nom à cocher (« Knox Ray Saber »), chemin des options (Options > Mods > Knox Ray
+  Saber), source « Histoire de la série ».
+- Banc : `dev/test_saber.lua` vérifie aussi le vouvoiement (aucun « tu, te, toi, ton, ta, tes, t' » dans les textes
+  français) ; essayé : il attrape l'ancienne infobulle.
+
+Tests :
+- ✅ 0.2.1 : se charge sans erreur (01/12/2026, solo, `-debug`, avec les autres mods de la série ; `console.txt`).
+- ⏳ 0.2.2 et 0.2.3 : pas encore chargées en jeu.
+- ⏳ en jeu : la nouvelle infobulle du sabre, « Il vous faut une cellule… », « Prenez le sabre en main », la
+  description dans la liste des mods.
+- Bancs : `dev/test_saber.lua` ✅, `dev/test_sol.lua` ✅, `dev/test_sol.lua --mutations` 27 attrapées ✅ ;
+  `kahlua_limits.py` 0 fonction au-dessus de 200 locales ✅ ; `check_readme` 0 erreur ✅ ; JSON lus, mêmes clés en
+  FR et en EN ✅.
+
 ## 0.2.2 — 2026-12-01
 
 **Nom du mod : « Knox Ray Saber ».** Demande du joueur : les mods de la série Knox Visitor portent « Knox » devant
