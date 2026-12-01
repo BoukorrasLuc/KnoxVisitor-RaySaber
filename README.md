@@ -70,7 +70,7 @@ Les vrais objets, faits par les visiteurs, sont dans le mod **Knox Visitor** ([f
 | l'énergie sans fin (revue de bricolage) | **Cœur du Visiteur**, un seul par monde | **Générateur à rayons**, rouge et chrome | **Knox Ray Generator** ([fb1cc8d3/KnoxVisitor-RayGenerator](https://github.com/fb1cc8d3/KnoxVisitor-RayGenerator)) | à fabriquer (recette apprise dans une revue rare, ou d'office à Électricité 8) ; marche avec des cellules à rayons |
 | — | — | **Parachute** | **Knox Parachute** ([fb1cc8d3/KnoxParachute](https://github.com/fb1cc8d3/KnoxParachute)) | à coudre, ou à trouver dans les surplus de l'armée |
 
-**Ce mod fait le sabre à rayons des bricoleurs** : le Sabre à rayons, monté à la maison comme ceux des couvertures
+**Ce mod fait le sabre à rayons des bricoleurs** : le Sabre à rayons, monté d'après ceux des couvertures
 pulp des années 50, à lame blanc chaud et à cellule. Les visiteurs de Knox Visitor portent le vrai : la Lame du
 Visiteur, une poignée de métal terne à lame vert pâle, qui ne se trouve qu'au site du crash.
 

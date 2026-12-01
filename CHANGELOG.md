@@ -11,8 +11,8 @@ rayons n'est donc pas copié sur la Lame du Visiteur : il vient des couvertures 
 changent ; le code, les objets, leurs noms, les clés de traduction et le butin ne changent pas.
 
 - **Infobulle du sabre** (`Tooltip_PSB_PlasmaSaber`, 1re phrase) : « Allumé, il tranche presque tout » devient
-  « Monté à la maison, comme les sabres à rayons des couvertures de revues des années 50. Allumé, la chair morte se
-  défait à son contact » (EN "Home-built, like the ray sabers on 1950s pulp covers. Lit, dead flesh comes apart
+  « Monté d'après les sabres à rayons des couvertures de revues des années 50. Allumé, la chair morte se
+  défait à son contact » (EN "Built after the ray sabers on 1950s pulp covers. Lit, dead flesh comes apart
   under it"). Le sabre a enfin une origine, et suit la règle de la série : ce qui est « à rayons » ne fait des
   merveilles que sur la chair morte. La suite de l'infobulle ne change pas.
 - **Vouvoiement**, comme le jeu : « Il te faut une cellule… dans ton inventaire » devient « Il vous faut une
@@ -25,7 +25,7 @@ changent ; le code, les objets, leurs noms, les clés de traduction et le butin 
   années 50, les revues pulp et la télé pour enfants promettaient… », **cinq mods**), un paragraphe sur les vrais
   objets, et un tableau promesse / vrai objet / version humaine / mod / comment l'obtenir, avec la ligne de Knox
   Parachute. Ensuite, un paragraphe propre à ce mod. Noms longs « Knox … » dans `workshop.txt`.
-- `workshop.txt` : la première phrase suit l'infobulle (« home-built like the ones on 1950s pulp covers », « dead
+- `workshop.txt` : la première phrase suit l'infobulle (« built after the ones on 1950s pulp covers », « dead
   flesh comes apart ») ; « Formerly named Plasma Saber » devient « Saves from earlier versions keep their sabers and
   cells (same mod ID, PlasmaSaber) ».
 - README : « façon chevalier de l'espace » et « il tranche presque tout » sont retirés (rien de repris d'un film) ;

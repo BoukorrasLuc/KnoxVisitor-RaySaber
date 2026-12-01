@@ -1,7 +1,7 @@
 version=1
 title=Knox Ray Saber
 description=[h1]Knox Ray Saber[/h1]
-description=A ray saber for Build 42, home-built like the ones on 1950s pulp covers. Lit, dead flesh comes apart under its glowing blade: one hit kills a zombie. Off, it is just a metal hilt. It runs on a rechargeable cell that you charge on the vanilla car battery charger.
+description=A ray saber for Build 42, built after the ones on 1950s pulp covers. Lit, dead flesh comes apart under its glowing blade: one hit kills a zombie. Off, it is just a metal hilt. It runs on a rechargeable cell that you charge on the vanilla car battery charger.
 description=
 description=[h2]Features[/h2]
 description=[list]
@@ -31,7 +31,7 @@ description=[tr][td]Ray saber (pulp covers)[/td][td]Visitor's Blade[/td][td]Ray 
 description=[tr][td]Endless power (do-it-yourself magazine)[/td][td]Visitor's Core, one per world[/td][td]Ray Generator[/td][td]Knox Ray Generator[/td][td]Build; runs on Ray Cells[/td][/tr]
 description=[tr][td]-[/td][td]-[/td][td]Parachute[/td][td]Knox Parachute[/td][td]Sew it, or find it in army surplus[/td][/tr]
 description=[/table]
-description=This mod is the tinkerers' ray saber, home-built like the ones on 1950s pulp covers. The visitors of Knox Visitor (optional) carry the real thing: the Visitor's Blade. Knox Ray Saber works on its own; with Knox Visitor, the crash site's K-7 crate also holds 1 to 2 Ray Saber Cells. Knox Ray Generator does not take them.
+description=This mod is the tinkerers' ray saber, built after the ones on 1950s pulp covers. The visitors of Knox Visitor (optional) carry the real thing: the Visitor's Blade. Knox Ray Saber works on its own; with Knox Visitor, the crash site's K-7 crate also holds 1 to 2 Ray Saber Cells. Knox Ray Generator does not take them.
 description=
 description=[h2]Compatibility[/h2]
 description=Build 42.22 and later. Multiplayer not tested yet. Saves from earlier versions keep their sabers and cells (same mod ID, PlasmaSaber).
