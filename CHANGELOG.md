@@ -2,6 +2,37 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.2.4 — 2026-12-02
+
+**La cellule prend le style du sabre, et la recette demande une ampoule ordinaire.** Le 02/12/2026, le joueur a
+choisi sur la page de choix (trois versions côte à côte) la cellule **A « verre ambré »** et l'**ampoule blanche**.
+Depuis la 0.2.1, le sabre est d'acier usé avec une lame blanc chaud, mais sa cellule gardait une fenêtre bleu vif
+qui jurait avec lui et avec le style du jeu.
+
+- **Icône de la cellule** (`Item_PSB_SaberCell.png`, 32 × 32) : corps d'acier usé (les couleurs de la peinture A
+  du sabre), bagues de caoutchouc noir, borne de laiton, fenêtre de verre ambré qui luit à peine en blanc chaud,
+  trois graduations gravées, un reflet terne, de la crasse vers le bas. Plus de bleu.
+- **Texture 3D de la cellule** (`PlasmaSaber/SaberCell.png`, 64 × 128, sur la disposition de la pile du jeu) :
+  même dessin, bouts d'acier et borne de laiton. Le maillage ne change pas (celui de la pile du jeu).
+- `make_assets.py` dessine maintenant cette version A ; ses autres fichiers (icon.png, affiche, aperçu, sons)
+  ressortent à l'identique. Les deux images sont identiques, au pixel près, à la version A montrée au joueur.
+- **Recette « Assembler un sabre à rayons »** : `Base.LightBulbBlue` (*Ampoule - Bleue*) devient `Base.LightBulb`
+  (*Ampoule*), blanche comme la lame. Elle est bien plus facile à trouver : étagères métalliques des placards,
+  caisses de mécanicien des garages, réserves des stations-service, toilettes ; en *Boîte d'ampoules* (6 ampoules)
+  dans les magasins d'électronique et les Gigamart. Le reste de la recette ne change pas.
+- README : nouvelle icône de la cellule, recette et « Où trouver les ingrédients » mis à jour, source ajoutée.
+  Texte du Workshop : « a light bulb ».
+
+Les identifiants, les noms, la charge, le butin et le code Lua ne changent pas : les cellules et les sabres d'une
+partie en cours restent les mêmes et prennent juste la nouvelle image.
+
+Tests hors jeu : `dev/test_saber.lua` ALL OK, `dev/test_sol.lua` ALL OK, `check_readme.py` 0 erreur.
+
+Tests en jeu :
+- ⏳ l'icône de la cellule dans l'inventaire (acier, fenêtre ambrée, plus de bleu) ;
+- ⏳ la cellule posée au sol (texture 3D) ;
+- ⏳ la recette du sabre demande une *Ampoule* (blanche) et accepte une ampoule prise dans une *Boîte d'ampoules*.
+
 ## 0.2.3 — 2026-12-01
 
 **Textes de l'histoire de la série.** Le 01/12/2026, le joueur a validé l'histoire de la série Knox Visitor (relecture

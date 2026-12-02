@@ -10,11 +10,17 @@ et qu'on recharge sur le **chargeur de batterie** du jeu.
 Dans l'histoire de la [série Knox Visitor](#la-série-knox-visitor), c'est le sabre à rayons des bricoleurs ; les visiteurs
 de Knox Visitor (mod facultatif) portent le vrai, la Lame du Visiteur.
 
-Version **0.2.3** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
+Version **0.2.4** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
 [Multijoueur](#multijoueur)).
 L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
-> **Nouveau en 0.2.1** : nouvelle peinture, dans l'esprit du jeu (choix du joueur du 01/12/2026, version A) :
+> **Nouveau en 0.2.4** : la **cellule** prend le style du sabre (choix du joueur du 02/12/2026, version A « verre
+> ambré ») : corps d'acier usé, bagues de caoutchouc noir, borne de laiton et une fenêtre de verre ambré qui luit
+> à peine en blanc chaud, au lieu de la fenêtre bleu vif. Nouvelle icône, nouvelle texture 3D. La recette du sabre
+> demande maintenant une **ampoule ordinaire** (blanche, comme la lame) au lieu d'une ampoule bleue : on en trouve
+> dans les placards, les garages et les stations-service. ⏳ Pas encore vu en jeu.
+>
+> **En 0.2.1** : nouvelle peinture, dans l'esprit du jeu (choix du joueur du 01/12/2026, version A) :
 > poignée d'acier rayé, manchon de caoutchouc noir usé, bague de laiton terni, bouton rouge sombre, et une lame
 > **blanc chaud** au lieu de bleue. Nouveau modèle 3D (plus léger), nouvelle texture peinte, nouvelle icône. Les
 > noms et la prise en main ne changent pas. ⏳ Pas encore vu en jeu.
@@ -198,7 +204,7 @@ s'user un peu) : *Tournevis*, *Tournevis improvisé*, *Outil multifonction* ou *
 
 | Recette | Compétence | Ingrédients | Résultat |
 |---|---|---|---|
-| *Assembler un sabre à rayons* | Électricité 5 | 1 *Tuyau en métal*, 1 *Ampoule - Bleue*, 1 *Amplificateur* (pas cassé), 2 *Fil électrique*, 10 *Pièces électroniques* | un sabre **sans cellule** (+40 XP Électricité) |
+| *Assembler un sabre à rayons* | Électricité 5 | 1 *Tuyau en métal*, 1 *Ampoule*, 1 *Amplificateur* (pas cassé), 2 *Fil électrique*, 10 *Pièces électroniques* | un sabre **sans cellule** (+40 XP Électricité) |
 | *Fabriquer une cellule de sabre à rayons* | Électricité 3 | 4 *Pile* (même vides), 1 *Fil électrique*, 3 *Pièces électroniques* | une cellule **chargée à 25 %** (+10 XP Électricité) |
 
 Où trouver les ingrédients :
@@ -206,13 +212,13 @@ Où trouver les ingrédients :
 | Ingrédient | Où le trouver |
 |---|---|
 | *Tuyau en métal* | quincailleries (rayon métal), ateliers de métallerie, garages des maisons |
-| *Ampoule - Bleue* | magasins d'électronique, rayon ampoules des Gigamart et des bazars, décorations de fêtes des maisons |
+| *Ampoule* (l'ampoule blanche ordinaire, depuis la 0.2.4) | étagères métalliques des placards, caisses de mécanicien des garages et des remises, réserves des stations-service, étagères des toilettes (produits d'entretien) ; en *Boîte d'ampoules* (6 ampoules) dans les magasins d'électronique et au rayon ampoules des Gigamart |
 | *Amplificateur* (le plus dur) | étagères métalliques des magasins d'électronique, caisses d'ingénieur des maisons, ou démonter un *Haut-parleur* avec un tournevis |
 | *Fil électrique* | entrepôts militaires, cartons d'électronique des maisons, garages de mécanicien, magasins de pièces auto |
 | *Pièces électroniques* | démonter des appareils (lampes de poche, appareils photo, lecteurs CD, télécommandes…) avec un tournevis ; labos des écoles ; magasins d'électronique |
 | *Pile* | magasins d'électronique (en *Boîte de piles* : 12 piles), postes de sécurité, placards |
 
-Un **magasin d'électronique** réunit presque tout : amplificateur, ampoule bleue, pièces électroniques,
+Un **magasin d'électronique** réunit presque tout : amplificateur, boîtes d'ampoules, pièces électroniques,
 piles et cellules toutes faites. Il y en a 13 : Louisville (4), Riverside (3), Muldraugh, West Point, Fallas
 Lake, Brandenburg, Ekron et près du Crossroads Mall.
 
@@ -674,7 +680,8 @@ Tout ce sur quoi le mod s'appuie. Quand les sources se contredisent, c'est le co
 
 Aucune : tout ce que contient le mod a été fabriqué dans ce dépôt, donc aucun crédit à donner. Relancés dans
 un dossier vide, `make_model.py` puis `make_assets.py` redonnent les 22 fichiers du mod (2 modèles, 7 images,
-13 sons) à l'identique (vérifié le 2026-11-27, et de nouveau pour la 0.2.1 le 2026-12-01). Ce que le mod prend au jeu est appelé par son nom, jamais
+13 sons) à l'identique (vérifié le 2026-11-27, et de nouveau pour la 0.2.1 le 2026-12-01 ; pour la 0.2.4, le
+2026-12-02, `make_assets.py` redonne ses fichiers à l'identique, la nouvelle cellule comprise). Ce que le mod prend au jeu est appelé par son nom, jamais
 copié :
 
 | Fichiers du mod | Fabriqués par | Ce qui vient du jeu |
@@ -693,6 +700,7 @@ copié :
 | Charge d'un objet « drainable » : un nombre entier d'utilisations (au plus 1 / `UseDelta`, lu tel quel dans le script), sauvegardé tel quel | `DrainableComboItem.getMaxUses`, `getCurrentUsesFloat`, `setCurrentUsesFloat` ; `InventoryItem.save`, `load` ; `Item.DoParam` (`UseDelta`) |
 | Brancher une batterie sur le chargeur (action enveloppée par le mod) | `media/lua/shared/TimedActions/ISConnectCarBatteryToChargerAction.lua` |
 | `LoadGridsquare` : après que les objets de la case sont remis dans le monde, avant leur première mise à jour ; chargeur gardé dans les « objets spéciaux » de sa case | `IsoChunk.doLoadGridsquare` ; `IsoGridSquare.save`, `load`, `AddSpecialObject` |
+| Ampoule de la recette (0.2.4) : `Base.LightBulb`, « Ampoule » en français ; une *Boîte d'ampoules* s'ouvre en 6 ampoules ; où le jeu les range (placards, garages, stations-service, toilettes, magasins d'électronique, Gigamart) | `media/scripts/generated/items/normal.txt` ; `media/lua/shared/Translate/FR/ItemName.json` ; `media/scripts/generated/recipes/recipes_packing.txt` (`UnpackBox6`) ; `media/lua/server/Items/ProceduralDistributions.lua` (`ClosetShelfGeneric`, `CrateMechanics`, `GasStorageMechanics`, `JanitorTools`, `ElectronicStoreLights`, `GigamartLightbulb`), lu avec `pz_where.py --item LightBulb LightBulbBox` |
 | Son d'un coup porté au sol (`HitFloorSound`) | `CombatManager.attackCollisionCheck` |
 | `OnWeaponHitCharacter` arrive avant les dégâts (`processHitDamage`, qui ne lit pas la santé, puis `hitConsequences`) | `IsoGameCharacter.Hit`, `IsoZombie.Hit`, `IsoGameCharacter.processHitDamage` |
 | Santé d'un zombie : « Résistants » 3,5 à 3,8, « Normaux » 1,8 à 2,1, « Fragiles » 0,5 à 0,8, « Aléatoire » 0,5 à 3,8 | `IsoZombie.resetForReuse` |

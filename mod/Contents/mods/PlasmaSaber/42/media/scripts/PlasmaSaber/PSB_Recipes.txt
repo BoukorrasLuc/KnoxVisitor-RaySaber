@@ -2,7 +2,7 @@
     Ray Saber : les recettes (catégorie Électricité). La réparation est dans PSB_Fixing.txt.
 
     - Assembler le sabre : Électricité 5, un tournevis (gardé), un tuyau en métal pour la poignée,
-      une ampoule bleue pour la lame, de l'électronique. Le sabre sort SANS cellule.
+      une ampoule (blanche, comme la lame) et de l'électronique. Le sabre sort SANS cellule.
     - Fabriquer une cellule : Électricité 3, quatre piles (même vides : flags ItemCount) et de
       l'électronique. La cellule sort chargée à 25 % seulement (fonction Lua
       PlasmaSaberRecipes.OnCreateCell) : il faut la passer au chargeur de batterie.
@@ -24,7 +24,7 @@ module PlasmaSaber
         {
             item 1 tags[base:screwdriver] mode:keep flags[MayDegradeVeryLight],
             item 1 [Base.MetalPipe],
-            item 1 [Base.LightBulbBlue],
+            item 1 [Base.LightBulb],
             item 1 [Base.Amplifier] flags[NoBrokenItems],
             item 2 [Base.ElectricWire],
             item 10 [Base.ElectronicsScrap],

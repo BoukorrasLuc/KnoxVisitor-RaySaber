@@ -60,23 +60,6 @@ def upscale(img, k):
     return [[p for p in row for _ in range(k)] for row in img for _ in range(k)]
 
 
-def shade(c, k):
-    return tuple(max(0, min(255, int(v * k))) for v in c[:3]) + (255,)
-
-
-def rect(img, x0, y0, x1, y1, c):
-    for y in range(max(0, y0), min(len(img), y1)):
-        for x in range(max(0, x0), min(len(img[0]), x1)):
-            img[y][x] = c
-
-
-def ellipse(img, cx, cy, rx, ry, c):
-    for y in range(len(img)):
-        for x in range(len(img[0])):
-            if ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1:
-                img[y][x] = c
-
-
 def outline(img, color=OUT):
     h, w = len(img), len(img[0])
     out = [row[:] for row in img]
@@ -159,26 +142,59 @@ def saber_icon_pixels():
 
 
 # ---------------------------------------------------------------- la cellule
+# Style A « verre ambré » (choisi par le joueur le 02/12/2026 parmi trois versions) : corps d'acier usé,
+# bagues de caoutchouc noir, borne de laiton, fenêtre de verre ambré qui luit à peine en blanc chaud,
+# comme la lame. Mêmes couleurs que la peinture A du sabre (make_model.py).
+CELL_CORPS, CELL_ARETE = (110, 111, 110), (150, 150, 147)
+CELL_GRIP, CELL_LAITON, CELL_CRASSE = (46, 45, 43), (116, 98, 64), (44, 39, 34)
+CELL_REFLET = (212, 206, 188)
+
+
+def px(c, k=1.0, g=0.0):
+    return tuple(max(0, min(255, int(round(v * k + g)))) for v in c[:3]) + (255,)
+
+
+def wear(img, x0, y0, x1, y1, seed, amount=0.10):
+    """Crasse dans le bas et quelques éclats : jamais propre."""
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            p = img[y][x]
+            if p[3] == 0:
+                continue
+            t = (y - y0) / max(1, (y1 - y0))
+            h = hsh(x, y, seed)
+            if h < amount * (0.4 + t):
+                img[y][x] = px(tuple(p[i] * 0.55 + CELL_CRASSE[i] * 0.45 for i in range(3)))
+            elif h > 0.985:
+                img[y][x] = px(CELL_ARETE, 1.05)
+
+
 def cell_icon():
-    """32x32 dessinée à la main : un cylindre métallique avec une fenêtre bleue lumineuse."""
+    """32x32 dessinée à la main : un cylindre d'acier usé avec une fenêtre ambrée et trois graduations."""
     img = [[CLEAR] * 32 for _ in range(32)]
-    for y in range(6, 27):
+    for y in range(6, 27):                                        # corps
         for x in range(10, 22):
             t = abs(x - 14.5) / 7.5
-            img[y][x] = shade((96, 104, 124), 1.25 - 0.55 * t)
-    for y0, y1 in ((4, 7), (25, 28)):
+            img[y][x] = px(CELL_CORPS, 1.18 - 0.5 * t, grain(x, y, 11, 3.0))
+    for y0, y1 in ((4, 7), (25, 28)):                             # bagues
         for y in range(y0, y1):
             for x in range(11, 21):
                 t = abs(x - 14.5) / 6.5
-                img[y][x] = shade((200, 206, 220), 1.15 - 0.4 * t)
-    rect(img, 14, 2, 18, 4, shade((200, 206, 220), 1.0))          # borne
-    for y in range(10, 23):                                       # fenêtre lumineuse
+                img[y][x] = px(CELL_GRIP, 1.2 - 0.4 * t, grain(x, y, 12, 2))
+    for y in range(2, 4):                                         # borne
+        for x in range(14, 18):
+            img[y][x] = px(CELL_LAITON, 1.0 - 0.1 * (x - 14), grain(x, y, 13, 2))
+    for y in range(10, 23):                                       # fenêtre de verre ambré
         for x in range(12, 20):
             t = abs(x - 15.5) / 4
-            img[y][x] = shade((120, 200, 255), 1.15 - 0.35 * t)
-    for y in (13, 16, 19):                                        # graduations
-        rect(img, 12, y, 20, y + 1, shade((40, 110, 230), 1.0))
-    rect(img, 13, 10, 14, 23, (235, 248, 255, 255))               # reflet
+            v = 1.0 - 0.28 * t - 0.12 * ((y - 10) / 12)
+            img[y][x] = px(HALO, v * 0.92, grain(x, y, 12, 4))
+    for y in (13, 16, 19):                                        # graduations gravées, sombres
+        for x in range(12, 20):
+            img[y][x] = px(CELL_CRASSE, 1.1)
+    for y in range(11, 22):                                       # reflet terne
+        img[y][13] = px(CELL_REFLET, 0.95)
+    wear(img, 10, 6, 22, 27, 13)
     return outline(img)
 
 
@@ -186,24 +202,31 @@ def cell_texture():
     """64x128, disposition de textures/WorldItems/Battery.png : corps en haut (y 0-59),
     les deux bouts en bas (ellipses centrées en (11, 93) et (47, 93))."""
     img = [[(0, 0, 0, 255)] * 64 for _ in range(128)]
-    for y in range(60):
+    for y in range(60):                                           # corps
         for x in range(64):
             t = abs(x - 22) / 42
-            img[y][x] = shade((96, 104, 124), 1.15 - 0.45 * t)
-    for y in range(14, 46):                                       # fenêtre lumineuse
+            img[y][x] = px(CELL_CORPS, 1.1 - 0.42 * t, grain(x, y, 41, 4))
+    for y in list(range(0, 5)) + list(range(55, 60)):             # bagues
+        for x in range(64):
+            img[y][x] = px(CELL_GRIP, 1.05 - 0.3 * abs(x - 22) / 42, grain(x, y, 42, 3))
+    for y in range(60, 128):                                      # fond des bouts
+        for x in range(64):
+            img[y][x] = px(CELL_GRIP, 0.95, grain(x, y, 43, 3))
+    for y in range(14, 46):                                       # fenêtre de verre ambré
         for x in range(64):
             t = abs(x - 22) / 42
-            img[y][x] = shade((120, 200, 255), 1.1 - 0.3 * t)
-    for y in (22, 30, 38):
-        rect(img, 0, y, 64, y + 1, (40, 110, 230, 255))
-    rect(img, 0, 0, 64, 4, (200, 206, 220, 255)); rect(img, 0, 56, 64, 60, (200, 206, 220, 255))
-    rect(img, 8, 14, 12, 46, (235, 248, 255, 255))               # reflet
-    rect(img, 0, 60, 64, 128, (200, 205, 215, 255))               # bouts : métal clair
-    ellipse(img, 11, 93, 10, 23, (96, 104, 124, 255))
-    ellipse(img, 11, 93, 6.5, 15, (170, 176, 190, 255))
-    ellipse(img, 47, 93, 17, 33, (96, 104, 124, 255))
-    ellipse(img, 47, 93, 12, 23, (220, 226, 236, 255))
-    ellipse(img, 47, 93, 6, 12, (120, 200, 255, 255))
+            img[y][x] = px(HALO, 0.95 - 0.3 * t, grain(x, y, 42, 5))
+    for y in (22, 30, 38):                                        # graduations
+        for x in range(64):
+            img[y][x] = px(CELL_CRASSE, 1.1)
+    wear(img, 0, 0, 64, 60, 43)
+    ends = ((11, 10, 23, px(CELL_ARETE, 0.8)), (11, 6.5, 15, px(CELL_ARETE, 1.05)),
+            (47, 17, 33, px(CELL_ARETE, 0.8)), (47, 12, 23, px(CELL_ARETE, 1.1)), (47, 6, 12, px(CELL_LAITON)))
+    for cx, rx, ry, c in ends:                                    # bouts : acier et borne de laiton
+        for y in range(60, 128):
+            for x in range(64):
+                if ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - 93) / ry) ** 2 <= 1:
+                    img[y][x] = c
     return img
 
 
