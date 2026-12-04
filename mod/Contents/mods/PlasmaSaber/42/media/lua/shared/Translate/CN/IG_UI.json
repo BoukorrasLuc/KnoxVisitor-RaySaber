@@ -1,0 +1,8 @@
+{
+    "IGUI_PSB_NoCell": "没有电池",
+    "IGUI_PSB_EmptyCell": "电池已空",
+    "IGUI_PSB_Charge": "电池:",
+    "IGUI_PSB_LowCell": "电量低",
+    "IGUI_PSB_Depleted": "电池耗尽",
+    "IGUI_PSB_NotInHand": "请先手持光剑"
+}

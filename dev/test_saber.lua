@@ -469,15 +469,21 @@ assert(ISEntityUI.CanOpenWindowFor(player, nil) == false and vanillaCalls == 2, 
 print("  ok : chargeur sans image → « non » sans erreur ; les autres objets passent par le jeu")
 print("== textes : le sabre s'appelle Ray Saber (0.2.0), les identifiants ne changent pas")
 local function readFile(path) local f = assert(io.open(path)); local txt = f:read("a"); f:close(); return txt end
--- Fichiers de traduction du mod : une clé par ligne, sans guillemet échappé dans les textes.
+-- Fichiers de traduction du mod : une clé par ligne ; un guillemet échappé (\") est permis dans les textes.
 local function readJson(lang, name)
   local t, n = {}, 0
-  for k, v in readFile(MOD .. "/lua/shared/Translate/" .. lang .. "/" .. name .. ".json"):gmatch('"([^"]+)"%s*:%s*"([^"]*)"') do
-    t[k] = v; n = n + 1
+  for line in readFile(MOD .. "/lua/shared/Translate/" .. lang .. "/" .. name .. ".json"):gmatch("[^\n]+") do
+    local k, v = line:match('^%s*"([^"]+)"%s*:%s*"(.*)",?%s*$')
+    if k then
+      assert(t[k] == nil, lang .. "/" .. name .. ".json : clé en double " .. k)
+      t[k] = v:gsub('\\"', '"'); n = n + 1
+    end
   end
   assert(n > 0, lang .. "/" .. name .. ".json vide")
   return t
 end
+-- Langues livrées (décembre 2026) : EN, FR, puis ES (copié dans ES_MX et ES_CL), PTBR, RU, CN.
+local LANGS = { "FR", "ES", "ES_MX", "ES_CL", "PTBR", "RU", "CN" }
 local expected = {
   EN = { ItemName = { ["PlasmaSaber.PlasmaSaber"] = "Ray Saber", ["PlasmaSaber.SaberCell"] = "Ray Saber Cell" },
          Recipes = { PSB_AssembleSaber = "Assemble Ray Saber", PSB_MakeSaberCell = "Make Ray Saber Cell" },
@@ -495,6 +501,20 @@ for lang, files in pairs(expected) do
     local t = readJson(lang, name)
     for k, v in pairs(keys) do assert(t[k] == v, lang .. "/" .. name .. " " .. k .. " = " .. tostring(t[k]) .. ", attendu " .. v) end
   end
+end
+-- Toutes les langues : mêmes clés que EN, pas de « plasma », et le nom du mod reste « Knox Ray Saber »
+-- (page des options de partie et des options du mod).
+for _, lang in ipairs(LANGS) do
+  for _, name in ipairs({ "ContextMenu", "IG_UI", "ItemName", "Recipes", "Sandbox", "Tooltip", "UI" }) do
+    local en, tr = readJson("EN", name), readJson(lang, name)
+    for k in pairs(en) do assert(tr[k], lang .. "/" .. name .. " : clé absente " .. k) end
+    for k, v in pairs(tr) do
+      assert(en[k], lang .. "/" .. name .. " : clé absente en EN " .. k)
+      assert(not v:lower():find("plasma"), lang .. "/" .. name .. " " .. k .. " parle encore de plasma")
+    end
+  end
+  assert(readJson(lang, "Sandbox").Sandbox_PlasmaSaber == "Knox Ray Saber", lang .. " : page des options « Knox Ray Saber »")
+  assert(readJson(lang, "UI").UI_PSB_ModOptions == "Knox Ray Saber", lang .. " : options du mod « Knox Ray Saber »")
 end
 for _, name in ipairs({ "ContextMenu", "IG_UI", "ItemName", "Recipes", "Sandbox", "Tooltip", "UI" }) do
   local en, fr = readJson("EN", name), readJson("FR", name)
@@ -527,5 +547,5 @@ for _, f in ipairs({ "shared/PlasmaSaber/PSB_Core.lua", "shared/TimedActions/Pla
     for s in code:gmatch("'[^']*'") do assert(not s:find("[\128-\255]"), f .. ":" .. n .. " chaîne non ASCII " .. s) end
   end
 end
-print("  ok : noms Ray Saber / Sabre à rayons (objets, recettes, menu du chargeur, options), plus de « plasma », FR = EN, vouvoiement, identifiants gardés, chaînes Lua ASCII")
+print("  ok : noms Ray Saber / Sabre à rayons (objets, recettes, menu du chargeur, options), plus de « plasma », FR = EN, mêmes clés en ES, ES_MX, ES_CL, PTBR, RU et CN avec le nom « Knox Ray Saber », vouvoiement, identifiants gardés, chaînes Lua ASCII")
 print("ALL OK")

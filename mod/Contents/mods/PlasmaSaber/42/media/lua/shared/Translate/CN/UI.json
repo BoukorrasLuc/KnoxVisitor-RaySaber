@@ -1,0 +1,7 @@
+{
+    "UI_PSB_ModOptions": "Knox Ray Saber",
+    "UI_PSB_KeyToggle": "开启 / 关闭光剑",
+    "UI_PSB_KeyToggle_tooltip": "开启或关闭你手持的射线光剑.",
+    "UI_PSB_HumVolume": "光刃嗡鸣音量",
+    "UI_PSB_HumVolume_tooltip": "开启的光刃的背景嗡鸣声. 100 = 正常, 0 = 关闭. 只影响你自己听到的声音, 不影响其他玩家."
+}
