@@ -1,0 +1,61 @@
+# Essais
+
+Les bancs d'essai hors jeu, ce qui a été vu en jeu et ce qui reste à essayer. Les résultats de chaque version,
+avec leur date, sont dans le [CHANGELOG](../CHANGELOG.md) : ce fichier ne les recopie pas.
+
+## Bancs d'essai hors jeu
+
+Les fonctions du jeu y sont simulées d'après son code (42.22.2) : ils vérifient la logique du mod, pas le jeu.
+
+| Banc | Ce qu'il vérifie | Lancer (depuis la racine du dépôt) |
+|---|---|---|
+| `dev/test_saber.lua` | insertion, allumage, coups, épuisement, retrait, rangement, recettes ; un coup de lame allumée tue un zombie (santé 0,5 à 3,8, dégâts minuscules, 3 zombies d'un coup, coup ignoré, dernier coup de la cellule, sabre éteint, autre arme, joueur touché, côté joueur du multijoueur, option désactivée) ; chargeur simulé image par image ; anciennes cellules ; menu du chargeur ; noms affichés (Ray Saber / Sabre à rayons, plus de « plasma »), vouvoiement des textes français, mêmes clés dans les 8 dossiers de langue, nom « Knox Ray Saber » des pages d'options, identifiants gardés. Doit finir par « ALL OK ». Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) | `lua dev/test_saber.lua mod/Contents/mods/PlasmaSaber/42/media` |
+| `dev/test_sol.lua` | sabre posé allumé (0.2.1) : lueur (case, rayon 2, blanc chaud, plafond de 6, retrait), heure de pose, charge estimée, règlement au ramassage (une seule fois), rangement, sabre tombé sans heure ; en solo, chez un joueur et sur un serveur ; depuis la 0.2.5, le multijoueur (sabre des autres joueurs, joueur arrivé plus tard ou revenu à portée, contrôles du serveur : pas de coup mortel sans charge, sabre sans cellule éteint à la minute). 20 scénarios. Doit finir par « ALL OK ». Lua 5.4 ou plus récent | `lua dev/test_sol.lua` |
+| `dev/test_sol.lua --mutations` | casse exprès le code du mod de 37 façons (heure pas notée, mauvais rythme, charge retirée deux fois, lueur d'un sabre vide, surveillance qui tourne en solo, coup mortel sans charge…) : chacune doit faire échouer le banc | `lua dev/test_sol.lua --mutations` |
+
+Autres contrôles faits à chaque version : `luac -p` sur tous les fichiers Lua, JSON des traductions valides,
+`check_translations.py` et `check_readme.py` (outils du skill `pz-mod-docs`, voir [developper.md](developper.md)).
+
+## Essais en jeu
+
+Comment : partie lancée avec `-debug`, où le mod écrit des lignes `[PlasmaSaber]` dans `~/Zomboid/console.txt`
+(et `~/Zomboid/Logs/`) ; réglages de triche du mode debug dans `~/Zomboid/Lua/CheatPanel.ini` (la triche
+« Invisible » coupe les sons du personnage) ; vidéos et retours du joueur (sons, lumière). Tous les essais faits
+jusqu'ici sont en solo, avec le jeu 42.22.2.
+
+**Vu en jeu** (version et date au CHANGELOG) :
+
+| Point | Version |
+|---|---|
+| le mod se charge, traductions FR/EN, options de partie lues ; chargé avec les autres mods de la série Knox, sans erreur | 0.1.0, 0.2.1 |
+| prise en main comme le katana, lame visible en main, zombies qui tombent | 0.1.0 |
+| insérer, retirer, remettre la cellule : la charge est gardée | 0.1.2 |
+| baisse de charge lame allumée ; 0,5 % par coup ; extinction en quittant les mains | 0.1.1, 0.1.2 |
+| partie quittée sabre allumé, puis rechargée : il revient allumé | 0.1.2 |
+| le bourdonnement boucle tout seul ; les sons du mod (allumage, bourdonnement, coups, extinction) plaisent au joueur | 0.1.2, 0.1.3 |
+| lumière de la lame allumée, la nuit dans une chambre | 0.1.3 |
+| un coup de lame allumée tue un zombie | 0.1.7, 0.2.5 |
+| bourdonnement entendu avec la triche « Invisible » | 0.1.7, 0.2.5 |
+| cellule branchée sur le chargeur, menu « Brancher une cellule de sabre à rayons », la cellule se recharge (quelques %) ; plus d'erreur au clic droit près du chargeur | 0.1.8 |
+| sabre allumé posé au sol : la lame reste, la lueur s'allume, s'éteint au-delà de 12 cases et revient ; partie rechargée : il brille toujours | 0.2.5 |
+
+**Pas encore vu en jeu** (⏳) :
+
+- le **multijoueur** (tout le tableau de [multijoueur.md](multijoueur.md), et les cinq cas du plan d'essai de la
+  0.2.5 au CHANGELOG) ;
+- les langues espagnole, portugaise, russe et chinoise ;
+- l'aspect du modèle, de la texture et de l'icône du sabre (0.2.1) en main, au sol, de jour et de nuit ; l'icône et
+  la texture de la cellule (0.2.4) ;
+- les noms « Knox Ray Saber » (liste des mods, pages d'options) et les textes des 0.2.2 et 0.2.3 ;
+- la touche du clavier et le curseur *Volume du bourdonnement de la lame* ;
+- la cellule vidée jusqu'au bout (la lame s'éteint) ;
+- une heure de jeu entière sur le chargeur (+17 % attendus), les heures passées loin du chargeur, le menu avec une
+  cellule et une batterie de voiture ensemble ;
+- les anciennes cellules (d'avant la 0.1.6) ;
+- les recettes (dont l'*Ampoule* blanche de la 0.2.4), la réparation ;
+- le butin (laboratoires compris) ;
+- le sabre accroché à la ceinture ;
+- une partie d'avant la 0.1.7 qui reçoit l'option « Un coup de lame allumée tue un zombie » activée ;
+- un « Résistant » tué d'un coup, un coup qui touche 3 zombies, l'option désactivée ;
+- avec Knox Visitor : les 1 ou 2 cellules de la caisse K-7 (le mod se charge sans erreur avec lui, mais ce lien n'a
+  pas encore été vu en jeu).
