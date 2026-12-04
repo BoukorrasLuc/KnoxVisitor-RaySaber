@@ -11,6 +11,7 @@
 --    cellule est vide ou quand le sabre est rangé (sac, ceinture), bourdonnement de la lame, messages
 --    « cellule faible » / « cellule épuisée ». Lâché ou posé au sol, il reste allumé (0.2.1, PSB_Drop.lua) ;
 --    sa lueur au sol est dans PSB_GroundGlow.lua.
+-- 4. Multijoueur (0.2.5) : le sabre tenu par les autres joueurs prend le modèle allumé / éteint de son état.
 
 require "PlasmaSaber/PSB_Core"
 require "TimedActions/PlasmaSaber/PSB_CellActions"
@@ -341,8 +342,36 @@ local function onEquip(character, item)
     end
 end
 
+-- ---------------------------------------------------------------- multijoueur : le sabre des autres joueurs (0.2.5)
+-- Chez un joueur, le sabre tenu par un AUTRE joueur doit montrer sa lame quand il est allumé. Le jeu n'envoie que
+-- l'état allumé : SyncItemActivatedPacket.processClient pose setActivated, joue le son et les utilisations sur
+-- l'objet tenu par ce joueur, sans toucher au modèle (42.22.2). Un objet envoyé en entier (prise en main, joueur qui
+-- arrive plus tard ou qui revient à portée : EquipPacket, GameServer.sendPlayerConnected) porte le modèle de la
+-- copie du serveur, qui peut avoir une minute de retard. Deux fois par seconde (toutes les 30 images), on applique
+-- donc à chaque sabre tenu par un autre joueur le modèle de son état ; PSB.applyState ne refait rien tant que l'état
+-- ne change pas. Même méthode que la Lame du Visiteur de Knox Visitor (KV_BladeClient.lua, BC.watchRemote).
+-- getOnlinePlayers() chez un joueur = GameClient.instance.getPlayers() (LuaManager.GlobalObject) ; en solo, rien.
+PSB.REMOTE_EVERY = 30           -- images
+local remoteTick = 0
+
+function PSB.watchRemote()
+    if not isClient() then return end
+    remoteTick = remoteTick + 1
+    if remoteTick < PSB.REMOTE_EVERY then return end
+    remoteTick = 0
+    local list = getOnlinePlayers()
+    if not list then return end
+    for i = 0, list:size() - 1 do
+        local p = list:get(i)
+        if p and not p:isLocalPlayer() then
+            for _, saber in ipairs(PSB.handSabers(p)) do PSB.applyState(saber, p) end
+        end
+    end
+end
+
 Events.OnKeyPressed.Add(onKeyPressed)
 Events.OnFillInventoryObjectContextMenu.Add(onFillInventoryMenu)
 Events.OnPlayerUpdate.Add(onPlayerUpdate)
 Events.OnEquipPrimary.Add(onEquip)
 Events.OnEquipSecondary.Add(onEquip)
+Events.OnTick.Add(PSB.watchRemote)

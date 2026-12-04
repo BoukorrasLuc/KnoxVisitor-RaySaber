@@ -10,8 +10,8 @@ et qu'on recharge sur le **chargeur de batterie** du jeu.
 Dans l'histoire de la [série Knox Visitor](#la-série-knox-visitor), c'est le sabre à rayons des bricoleurs ; les visiteurs
 de Knox Visitor (mod facultatif) portent le vrai, la Lame du Visiteur.
 
-Version **0.2.4** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
-[Multijoueur](#multijoueur)).
+Version **0.2.5** · jeu **42.22.2** · solo (multijoueur : prévu mais **jamais testé**, voir
+[Multijoueur](#multijoueur) ; la 0.2.5 corrige le sabre allumé que les autres joueurs voyaient sans lame).
 L'état des tests en jeu de chaque version est dans [CHANGELOG.md](CHANGELOG.md).
 
 > **Nouveau en 0.2.4** : la **cellule** prend le style du sabre (choix du joueur du 02/12/2026, version A « verre
@@ -347,7 +347,8 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
   jeu, v0.1.3).
 - **Modèle, dégâts, sons.** `applyState` (`PSB_Core.lua`) change le modèle 3D (`setWeaponSprite` : poignée
   seule ou poignée + lame), les dégâts, le critique, les dégâts aux portes et aux arbres et les sons de coup
-  (y compris le coup porté à un zombie au sol, depuis la 0.1.6).
+  (y compris le coup porté à un zombie au sol, depuis la 0.1.6). En multijoueur, chaque joueur refait aussi le
+  modèle du sabre que tient un autre joueur (0.2.5, voir [Multijoueur](#multijoueur)).
   Le modèle et l'état allumé sont sauvegardés (vérifié : `HandWeapon.save`, `InventoryItem.save` ; vérifié en
   jeu, v0.1.2 : une partie quittée sabre allumé le retrouve allumé).
 - **Prise en main.** Le modèle est construit dans le repère du katana du jeu (`Katana.x`) et reprend ses
@@ -388,8 +389,8 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
      sabre ramassé allumé, rangé dans l'inventaire, est éteint par le joueur, comme un sabre rangé.
   7. Un sabre tombé sans *Lâcher* ni *Placer* (par exemple à la mort du personnage) n'a pas d'heure de pose : il
      n'éclaire pas. En solo, le mod l'éteint ; en multijoueur, il garde son modèle à lame jusqu'au ramassage.
-  8. Banc d'essai : `dev/test_sol.lua` (15 scénarios en solo, chez un joueur et sur un serveur). 27 versions
-     cassées exprès du code du mod (`--mutations`) le font toutes échouer.
+  8. Banc d'essai : `dev/test_sol.lua` (15 scénarios en solo, chez un joueur et sur un serveur ; 20 depuis la
+     0.2.5, avec le multijoueur). 37 versions cassées exprès du code du mod (`--mutations`) le font toutes échouer.
 - **Modèle 3D, texture et icône** (refaits en 0.2.1, ⏳ pas encore vus en jeu).
   1. `make_model.py` construit la poignée (`Saber.x`) et la poignée avec sa lame (`SaberLit.x`) dans le même
      repère qu'avant, avec les mêmes pièces aux mêmes endroits : les points d'attache de `PSB_Models.txt`
@@ -421,7 +422,8 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
      `CombatManager.applyGlobalDamageReductionMultipliers`) : même 7 à 10 de dégâts ne tuent pas toujours.
   2. `OnWeaponHitCharacter` arrive avant que le jeu retire les dégâts (vérifié : `IsoGameCharacter.Hit`,
      puis `processHitDamage`, qui ne lit pas la santé, et `hitConsequences`). Si l'arme est le sabre **allumé**
-     (`isActivated()`) et la cible un zombie vivant, le mod note sa santé et la met à 0,0001 (`setHealth`).
+     (`isActivated()`) **avec de la charge** (depuis la 0.2.5 : `PlasmaSaber.currentCharge`, temps passé allumé au
+     sol compris) et la cible un zombie vivant, le mod note sa santé et la met à 0,0001 (`setHealth`).
      Le jeu retire ensuite ses dégâts, ramène la santé à 0 et tue le zombie lui-même : compté dans les
      zombies tués, `OnZombieDead`, et en multijoueur c'est le serveur qui tue (vérifié :
      `IsoGameCharacter.applyDamage`, `IsoGameCharacter.hitConsequences`). Le mod n'appelle jamais `Kill` :
@@ -500,25 +502,28 @@ que le jeu retire les dégâts : le jeu le tue alors lui-même.
 
 ## Multijoueur
 
-**État : jamais testé à plusieurs** (⏳, version 0.2.1). Le mod est écrit pour marcher sur un serveur dédié
-comme dans une partie hébergée, mais rien n'a encore été vérifié en jeu à plusieurs. Les risques connus sont
-listés plus bas.
+**État : jamais testé à plusieurs** (⏳, versions 0.2.1 à 0.2.5). Le mod est écrit pour marcher sur un serveur dédié
+comme dans une partie hébergée, mais rien n'a encore été vérifié en jeu à plusieurs. Le banc `dev/test_sol.lua`
+simule le côté joueur et le côté serveur (sabre posé au sol ; depuis la 0.2.5, le sabre des autres joueurs et les
+contrôles du serveur). Les risques connus sont listés plus bas.
 
 Pour les joueurs, rien ne change : tout le monde doit avoir le mod, à la même version (`modversion` dans
-`mod.info`).
+`mod.info`). Depuis la 0.2.5, chacun voit la lame du sabre allumé que tient un autre joueur (avant : une poignée
+sans lame).
 
 | Quoi | Qui l'exécute | Ce qui se passe à plusieurs |
 |---|---|---|
-| Allumer / éteindre (menu, touche) | le joueur qui tient le sabre (`client/`) | l'état allumé est envoyé au serveur et aux autres (`syncItemActivated`) ; chacun recalcule le modèle, les dégâts et les sons (`applyState`) ⏳ |
-| Un coup de lame allumée tue un zombie | le serveur et chaque joueur (`shared/`) : l'événement de coup arrive chez celui qui frappe, sur le serveur et chez les joueurs proches | le serveur applique les dégâts et tue le zombie (`die()`), puis envoie sa mort aux joueurs. Chez un joueur, le jeu ignore les dégâts d'un zombie qu'il ne contrôle pas : le mod lui rend sa santé à l'image suivante, et la mort du serveur le tue quand même (vérifié : `IsoGameCharacter.hitConsequences`, `IsoZombie.hitConsequences`, `DeadCharacterPacket.processClient`, `IsoGameCharacter.dieNetwork`) ⏳ |
-| Consommation de la cellule (chaque minute, chaque coup), extinction à 0 % | le serveur (et le solo) | la charge est envoyée au joueur par pas de 1 %, et à 0 % (`syncItemModData`) ; le joueur éteint alors sa lame ⏳ |
+| Allumer / éteindre (menu, touche) | le joueur qui tient le sabre (`client/`) | l'état allumé est envoyé au serveur, qui le relaie aux joueurs proches (`syncItemActivated`). Le jeu ne pose que l'état et joue le son : il ne change pas le modèle (vérifié : `SyncItemActivatedPacket.processServer`, `processClient`). Celui qui tient le sabre refait son modèle, ses dégâts et ses sons (`applyState`) ; le serveur refait ceux de sa copie à la minute de jeu suivante ⏳ |
+| Le sabre tenu par un autre joueur (0.2.5) | chaque joueur (`client/`), pour les sabres que tiennent les autres | jusqu'à la 0.2.4, l'autre joueur voyait une poignée sans lame dans les mains de celui qui avait allumé son sabre (et la lame restait après l'extinction s'il l'avait pris déjà allumé). Depuis la 0.2.5, deux fois par seconde, chaque joueur donne au sabre tenu par un autre joueur le modèle de son état (`PlasmaSaber.watchRemote`, `PSB_Client.lua` : `getOnlinePlayers()`, puis `applyState`, qui ne refait rien tant que l'état ne change pas), comme la Lame du Visiteur de Knox Visitor. Un joueur qui arrive plus tard, ou qui revient à portée, reçoit le sabre en entier, avec l'état et le modèle de la copie du serveur, qui peut avoir une minute de retard (vérifié : `PlayerPacket.processClient` → `PlayerDataRequest` → `GameServer.sendPlayerConnected` : `EquipPacket`, `syncActivatedItems`) : le bon modèle suit en une demi-seconde. Vérifié par `dev/test_sol.lua` ⏳ |
+| Un coup de lame allumée tue un zombie | le serveur et chaque joueur (`shared/`) : l'événement de coup arrive chez celui qui frappe, sur le serveur et chez les joueurs proches | le serveur applique les dégâts et tue le zombie (`die()`), puis envoie sa mort aux joueurs. Chez un joueur, le jeu ignore les dégâts d'un zombie qu'il ne contrôle pas : le mod lui rend sa santé à l'image suivante, et la mort du serveur le tue quand même (vérifié : `IsoGameCharacter.hitConsequences`, `IsoZombie.hitConsequences`, `DeadCharacterPacket.processClient`, `IsoGameCharacter.dieNetwork`). Depuis la 0.2.5, il faut aussi de la charge (`PlasmaSaber.currentCharge`) : sur le serveur, un sabre « allumé » vide ou sans cellule (client modifié : le serveur pose l'état allumé reçu après le seul contrôle `canBeActivated`) ne tue pas d'un coup et ne consomme rien. Le jeu d'un joueur normal n'allume jamais un sabre sans charge ⏳ |
+| Consommation de la cellule (chaque minute, chaque coup), extinction à 0 % | le serveur (et le solo) | la charge est envoyée au joueur par pas de 1 %, et à 0 % (`syncItemModData`) ; le joueur éteint alors sa lame. Depuis la 0.2.5, un sabre allumé sans cellule (client modifié) est éteint par le serveur à la minute, et le joueur qui le tient en est prévenu (`syncItemActivated`) ⏳ |
 | Insérer / retirer la cellule | action du Build 42 dont `complete()` tourne sur le serveur | le serveur crée ou retire les objets et prévient le joueur (`sendAddItemToContainer`, `sendRemoveItemFromContainer`, `syncItemModData`) ⏳ |
 | Cellule fabriquée à 25 % | le serveur | `syncItemFields` ⏳ |
 | Chargeur de batterie | le jeu (serveur) | rien de propre au mod ⏳ |
 | Bourdonnement | le joueur qui tient le sabre (`client/`) | `emitter:playSound` est relayé aux voisins ; arrêt par identifiant, envoyé aux autres (`sendStopSound`) ⏳ |
 | Volume du bourdonnement, touche | chaque joueur, pour lui | les autres entendent le bourdonnement au volume de base |
 | Lumière de la lame | chaque joueur | lumière d'un objet tenu en main allumé, calculée par le jeu ⏳ |
-| Lâcher ou poser le sabre allumé (0.2.1) | `start()` chez le joueur, `complete()` sur le serveur | la lame reste allumée des deux côtés ; le serveur note l'heure de pose dans le sabre, qui part au sol avec l'objet et arrive chez tous les joueurs ⏳ |
+| Lâcher ou poser le sabre allumé (0.2.1) | `start()` chez le joueur, `complete()` sur le serveur | la lame reste allumée des deux côtés ; le serveur note l'heure de pose dans le sabre, qui part au sol avec l'objet et arrive chez tous les joueurs, avec son modèle à lame. Depuis la 0.2.5, la copie du serveur prend aussi le modèle **sans** lame dès qu'un sabre éteint est lâché, posé ou rangé (`PSB_Drop.lua`), et chaque minute pour chaque sabre porté (sac, ceinture) : un sabre éteint puis posé ne montre plus sa lame au sol chez les autres ⏳ |
 | Lueur d'un sabre posé allumé (0.2.1) | chaque joueur (`client/`), pour lui | chacun allume sa propre petite lumière, pour ses sabres et ceux des autres ; rien n'est envoyé ⏳ |
 | Charge usée au sol (0.2.1) | estimée chez chaque joueur ; retirée par le serveur au ramassage | le serveur retire la charge à la minute qui suit le ramassage (ou au premier coup, ou en retirant la cellule) et l'envoie au joueur (`syncItemModData`) ⏳ |
 | Modèle, texture et icône (0.2.1) | chaque joueur, depuis ses propres fichiers du mod | chacun voit la peinture de sa version du mod : tout le monde doit avoir la 0.2.1 pour voir la même chose. Rien ne passe par le réseau ⏳ |
@@ -551,7 +556,10 @@ Pour les joueurs, rien ne change : tout le monde doit avoir le mod, à la même 
 1. Menu principal > **Héberger** (un vrai serveur, mais l'hôte est administrateur et l'anti-triche est coupé),
    avec le mod coché ; lancer le jeu en `-debug` pour avoir les lignes `[PlasmaSaber]`.
 2. Un deuxième ordinateur rejoint la partie, avec le même mod copié dans son `Zomboid/mods/`.
-3. À vérifier : l'autre joueur voit la lame et sa lumière, entend le bourdonnement puis son arrêt ; un coup de
+3. À vérifier : l'autre joueur voit la lame **apparaître** à l'allumage et **disparaître** à l'extinction (0.2.5), et sa
+   lumière ; il entend le bourdonnement puis son arrêt ; un joueur qui rejoint la partie pendant que le sabre est
+   allumé le voit allumé ; l'autre s'éloigne loin (par exemple 200 cases), le sabre change d'état, il revient : il
+   voit le bon modèle ; éteindre puis lâcher tout de suite : au sol, une poignée sans lame chez les deux ; un coup de
    lame allumée tue le zombie chez les deux, compté une seule fois ; éteint, le sabre reste faible ; la charge
    baisse chez celui qui frappe, la lame s'éteint à 0 % ; insérer et retirer la cellule ; le chargeur ; un sabre
    lâché allumé la nuit : l'autre joueur voit la lame et la lueur au sol ; le ramasser : la charge baisse du
@@ -619,18 +627,18 @@ auteur (voir [Sources et outils](#sources-et-outils)).
 |---|---|
 | `mod/` | le mod tel que le jeu le lit (`~/Zomboid/Workshop/PlasmaSaber` est un lien vers ce dossier) |
 | `mod/Contents/mods/PlasmaSaber/42/media/scripts/PlasmaSaber/` | objets, modèles, sons, recettes, réparation |
-| `.../media/lua/shared/PlasmaSaber/PSB_Core.lua` | état allumé/éteint, coup qui tue un zombie, charge, consommation, recette de la cellule, conversion des anciennes cellules |
+| `.../media/lua/shared/PlasmaSaber/PSB_Core.lua` | état allumé/éteint, coup qui tue un zombie, charge, consommation, recette de la cellule, conversion des anciennes cellules ; sur le serveur, sabre allumé sans cellule éteint (0.2.5) |
 | `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_CellActions.lua` | actions insérer / retirer la cellule ; ancienne cellule branchée sur le chargeur |
 | `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_Drop.lua` | lâcher ou poser le sabre allumé : la lame reste allumée, l'heure de pose est notée (0.2.1) |
 | `.../media/lua/client/PlasmaSaber/PSB_GroundGlow.lua` | lueur d'un sabre allumé posé au sol, chez chaque joueur (0.2.1) |
-| `.../media/lua/client/PlasmaSaber/PSB_Client.lua` | menus, touche, bourdonnement, messages, options du joueur |
+| `.../media/lua/client/PlasmaSaber/PSB_Client.lua` | menus, touche, bourdonnement, messages, options du joueur ; modèle du sabre tenu par les autres joueurs (0.2.5) |
 | `.../media/lua/server/PlasmaSaber/PSB_Loot.lua` | butin |
 | `make_model.py` | le constructeur du sabre : génère les modèles 3D (`Saber.x`, `SaberLit.x`), leur texture peinte et l'icône du sabre ; style A « acier, caoutchouc noir, lame blanc chaud » par défaut (`--style=B` ou `--style=C` pour les deux autres variantes montrées au joueur) |
 | `texkit.py`, `icone.py`, `rendu3d.py` | utilisés par `make_model.py` : uv dépliées et peinture de la texture ; icône en pixel art ; petit moteur de rendu de l'icône |
 | `make_assets.py` | génère l'icône et la texture de la cellule, `icon.png`, l'affiche, l'aperçu et les sons |
 | `preview_model.py` | dessine un modèle `.x` en PNG, texture lissée comme en jeu, pour le vérifier sans Blender |
 | `dev/test_saber.lua` | banc d'essai hors jeu (faux objets du jeu), qui vérifie aussi les noms affichés (Ray Saber / Sabre à rayons, plus de « plasma »), le vouvoiement des textes français et les identifiants gardés : doit finir par « ALL OK » ; Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) |
-| `dev/test_sol.lua` | banc d'essai hors jeu du sabre posé allumé (0.2.1) : lueur, charge usée au sol, ramassage, en solo, chez un joueur et sur un serveur ; `--mutations` casse exprès le code du mod de 27 façons, et chacune doit faire échouer le banc ; Lua 5.4 ou plus récent |
+| `dev/test_sol.lua` | banc d'essai hors jeu du sabre posé allumé (0.2.1) : lueur, charge usée au sol, ramassage, en solo, chez un joueur et sur un serveur, et le multijoueur de la 0.2.5 (sabre des autres joueurs, contrôles du serveur) ; `--mutations` casse exprès le code du mod de 37 façons, et chacune doit faire échouer le banc ; Lua 5.4 ou plus récent |
 | `dev/disasm.py` | désassemble une méthode d'une classe Java du jeu (`projectzomboid.jar`) |
 | `dev/hum_variants.py` | prototypes du bourdonnement et mesures (v0.1.3) |
 | `docs/images/` | images de ce README |
@@ -644,7 +652,7 @@ python3 -I -B make_model.py mod/Contents/mods/PlasmaSaber/42          # modèles
 python3 -I -B make_assets.py mod/Contents/mods/PlasmaSaber mod        # cellule, icon.png, affiche, sons
 lua dev/test_saber.lua mod/Contents/mods/PlasmaSaber/42/media         # test hors jeu
 lua dev/test_sol.lua                                                   # sabre posé allumé (doit finir par ALL OK)
-lua dev/test_sol.lua --mutations                                       # 27 versions cassées : toutes attrapées
+lua dev/test_sol.lua --mutations                                       # 37 versions cassées : toutes attrapées
 ```
 
 Options du constructeur `make_model.py` :
@@ -731,13 +739,16 @@ copié :
 | Durée de journée par défaut : 1 h 30 | `SandboxOptions` (`DayLength` = 4), `media/lua/shared/Sandbox/*.lua` |
 | Rareté du butin des préréglages (Apocalypse : armes 0,6, autres 0,8) | `media/lua/shared/Sandbox/Apocalypse.lua` |
 | Fonctions Lua de base de Kahlua (sans `next`) | `se/krka/kahlua/stdlib/BaseLib`, `stdlib.lua` |
+| 0.2.5 — Allumer / éteindre en multijoueur : le serveur pose l'état reçu après le seul contrôle `canBeActivated`, puis le relaie aux joueurs proches ; chez eux, le jeu le pose sur l'objet tenu par ce joueur et joue le son, sans toucher au modèle ; sur le serveur, `syncItemActivated` envoie l'état au seul joueur qui tient l'objet | `SyncItemActivatedPacket.processServer`, `processClient`, `getItem`, `isConsistent` ; `LuaManager$GlobalObject.syncItemActivated` |
+| 0.2.5 — Un joueur qui arrive, ou qui revient à portée, redemande les données de l'autre joueur ; le serveur renvoie les objets tenus en entier (sa copie, modèle compris) puis leur état allumé | `PlayerPacket.processClient` (`PlayerDataRequest`), `PlayerDataRequestPacket.processServer`, `GameServer.sendPlayerConnected`, `syncActivatedItems`, `EquipPacket.write`, `parse` ; `HandWeapon.save`, `load` (`weaponSprite`) |
+| 0.2.5 — Chez un joueur, `getOnlinePlayers()` rend les joueurs connus de ce client ; `resetEquippedHandsModels` refait le modèle en main de tout personnage qui a un modèle | `LuaManager$GlobalObject.getOnlinePlayers`, `GameClient.getPlayers` ; `IsoGameCharacter.resetEquippedHandsModels` |
 | Modèles de code suivis : actions B42, son suivi par identifiant, options du joueur | `ISConnectCarBatteryToChargerAction.lua`, `ISHandcraftAction.lua`, `PZAPI/ModOptions.lua` |
 
 ### Documentation et outils de la communauté
 
 | Source | Rôle pour ce mod |
 |---|---|
-| [Umbrella](https://github.com/PZ-Umbrella/Umbrella) (42.22.2) | API Lua du jeu pour l'éditeur (extension EmmyLua de VS Code, via `.emmyrc.json`, non versionné). Les méthodes, fonctions et événements appelés par le mod y existent tous (vérifié par leur nom, v0.1.6 : `getCurrentUses`, `setHitFloorSound`, `getBattery`, `OnGameStart` compris). |
+| [Umbrella](https://github.com/PZ-Umbrella/Umbrella) (42.22.2) | API Lua du jeu pour l'éditeur (extension EmmyLua de VS Code, via `.emmyrc.json`, non versionné). Les méthodes, fonctions et événements appelés par le mod y existent tous (vérifié par leur nom, v0.1.6 : `getCurrentUses`, `setHitFloorSound`, `getBattery`, `OnGameStart` compris ; v0.2.5 : `getOnlinePlayers`, `IsoPlayer:isLocalPlayer`, `IsoGameCharacter:resetEquippedHandsModels`, `HandWeapon:setWeaponSprite`). |
 | [PZ-API-Docs](https://pz-wiki-modding.github.io/PZ-API-Docs/) et [pz-scripts-data](https://github.com/PZ-Wiki-Modding/pz-scripts-data) | clés des scripts : toutes celles du mod existent ; `KnockdownMod` (copié du katana), obsolète et sans effet, est retiré depuis la 0.1.6 (données 42.21.0 ; le site affiche la 42.22.2) |
 | [ZomboidDecompiler](https://github.com/demiurgeQuantified/ZomboidDecompiler) | téléchargé, pas utilisé (dépôt archivé) : le code Java est lu avec de petits désassembleurs (`dev/disasm.py`) |
 
@@ -756,7 +767,7 @@ Aucun.
 | `make_model.py`, `make_assets.py`, `preview_model.py` | modèles, textures, icônes, affiche, sons ; rendu d'un modèle `.x` (texture lissée) |
 | `texkit.py`, `icone.py`, `rendu3d.py` | constructeur de la 0.2.1 : uv vraiment dépliées et texture peinte texel par texel (matière, usure, crasse par occlusion ambiante, grain) ; icône en pixel art tirée du modèle (même méthode que l'icône de la Lame du Visiteur de Knox Visitor) ; petit moteur de rendu |
 | `pz_style.py` (et son guide `references/style-pz.md`) | mesure l'esprit graphique du jeu (couleurs sourdes, pas de fluo ni de blanc pur, grain, usure) en comparant une texture, une icône ou un rendu aux fichiers du jeu 42.22.2 ; a servi à la peinture de la 0.2.1 |
-| `dev/test_saber.lua`, `dev/test_sol.lua`, `dev/disasm.py`, `dev/hum_variants.py` | bancs d'essai hors jeu (le second avec ses 27 mutations), lecture du code Java du jeu, mesures des sons |
+| `dev/test_saber.lua`, `dev/test_sol.lua`, `dev/disasm.py`, `dev/hum_variants.py` | bancs d'essai hors jeu (le second avec ses 37 mutations), lecture du code Java du jeu, mesures des sons |
 | `pz_where.py` | « Où le trouver » : listes de butin → pièces → villes, rues, coordonnées |
 | `loot_chance.py` | chance exacte par meuble (choix de la liste, catégorie de l'objet, préréglage *Apocalypse*) |
 | `pz_map.py` | cartes de ce README, dessinées d'après les fichiers de carte du jeu |

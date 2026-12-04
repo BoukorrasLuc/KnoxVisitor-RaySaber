@@ -2,6 +2,87 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.2.5 — 2026-12-04
+
+**Multijoueur : les autres joueurs voient enfin la lame.** Trois points trouvés par l'audit multijoueur des mods
+« Knox » du 04/12/2026 (I-1 et M-2), sans essai en jeu. Rien ne change en solo, ni pour un joueur normal.
+
+- **Le sabre tenu par un autre joueur** (I-1, important). Jusqu'à la 0.2.4, chez l'autre joueur, le sabre allumé
+  gardait le modèle éteint : une poignée sans lame (et, pris déjà allumé, il gardait sa lame après l'extinction).
+  Le jeu n'envoie que l'état allumé : chez les autres, `SyncItemActivatedPacket.processClient` pose l'état et joue
+  le son, sans toucher au modèle ; seul le joueur qui tient le sabre, et le serveur à la minute, refaisaient le
+  modèle. Le README disait à tort que « chacun recalcule le modèle ».
+  Maintenant (`PSB_Client.lua`, `PlasmaSaber.watchRemote`), deux fois par seconde (toutes les 30 images), chaque
+  joueur donne au sabre que tient un autre joueur le modèle de son état (`getOnlinePlayers()`, puis
+  `PlasmaSaber.applyState`, qui ne refait rien tant que l'état ne change pas). C'est la méthode de la Lame du
+  Visiteur de Knox Visitor (`KV_BladeClient.lua`, `BC.watchRemote`). Rien en solo.
+  - **Joueur qui arrive plus tard, ou qui revient à portée** : le jeu lui renvoie les objets tenus en entier, avec
+    l'état et le modèle de la copie du serveur (`PlayerPacket.processClient` → `PlayerDataRequest` →
+    `GameServer.sendPlayerConnected` : `EquipPacket`, puis `syncActivatedItems`). Ce modèle peut avoir une minute de
+    retard ; la surveillance le corrige en une demi-seconde, même pour un nouvel objet au même numéro (le cache
+    d'`applyState` compare aussi le modèle).
+  - **Sabre posé au sol** : allumé, il part au sol avec son modèle à lame (déjà vrai : `PSB_Drop.lua` le remet sur
+    le serveur, et posée, une arme sans `WorldStaticModel` montre son modèle, `HandWeapon.getStaticModel`). Éteint,
+    la copie du serveur pouvait encore avoir la lame (l'état éteint arrive sans le modèle, remis seulement à la
+    minute, et seulement pour un sabre en main) : éteint puis lâché aussitôt, ou éteint dans le sac puis posé, il
+    apparaissait au sol avec sa lame. Maintenant, sur le serveur, un sabre lâché, posé ou rangé éteint prend tout de
+    suite le modèle sans lame (`PSB_Drop.lua`), et chaque minute, chaque sabre porté (sac, ceinture compris) reprend
+    le modèle de son état (`PSB_Core.lua`, `settleCarried`).
+- **Triche : sabre « allumé » sans charge** (M-2, mineur). Le serveur pose l'état allumé envoyé par n'importe quel
+  client, après le seul contrôle `canBeActivated` (`SyncItemActivatedPacket.processServer`). Un client modifié
+  pouvait donc « allumer » un sabre vide ou sans cellule et tuer chaque zombie d'un coup sans rien consommer.
+  - Un coup ne tue d'un coup que si le sabre a de la charge (`PlasmaSaber.currentCharge`, temps passé allumé au sol
+    compris), comme la Lame du Visiteur ; sinon il ne consomme rien non plus.
+  - Chaque minute, sur le serveur, un sabre allumé sans cellule tenu en main est éteint, et le joueur qui le tient
+    en est prévenu (`syncItemActivated`, qui sur le serveur envoie l'état à ce seul joueur). Un sabre allumé à
+    cellule vide était déjà éteint à la minute.
+  - Le jeu d'un joueur normal refuse d'allumer sans cellule ou sans charge (`PSB.toggle`) et éteint la lame dès que
+    la charge tombe à 0 : rien ne change pour lui. Le dernier coup qui vide la cellule tue toujours.
+- Code du jeu vérifié (42.22.2, `KnoxVisitor/dev/jdis.py` sur `projectzomboid.jar`) : `SyncItemActivatedPacket`
+  (`processServer`, `processClient`, `getItem`, `isConsistent`), `EquipPacket` (`write`, `parse`),
+  `GameServer.sendPlayerConnected`, `syncActivatedItems`, `PlayerPacket.processClient`,
+  `PlayerDataRequestPacket.processServer`, `HandWeapon.save` / `load` (`weaponSprite`), `HandWeapon.getStaticModel`,
+  `ItemModelRenderer.renderMain`, `IsoGameCharacter.resetEquippedHandsModels`, `LuaManager$GlobalObject`
+  (`getOnlinePlayers`, `syncItemActivated`), `GameClient.getPlayers`. API dans Umbrella : `getOnlinePlayers`,
+  `IsoPlayer:isLocalPlayer`, `IsoGameCharacter:getPrimaryHandItem` / `getSecondaryHandItem` /
+  `resetEquippedHandsModels`, `HandWeapon:getWeaponSprite` / `setWeaponSprite`, `InventoryItem:isActivated`.
+- README : section Multijoueur (la phrase fausse « chacun recalcule le modèle » corrigée, nouvelle ligne « Le sabre
+  tenu par un autre joueur », coup mortel, consommation, sabre posé, « Tester à plusieurs »), « Comment ça
+  marche », « Pour développer », sources (code du jeu de la 0.2.5).
+
+**Bancs** :
+- ✅ `lua dev/test_sol.lua` : **ALL OK, 20 scénarios** (15 avant). Nouveaux : sur le serveur, un sabre « allumé »
+  avec une cellule vide, sans cellule ou vidé au sol ne tue pas d'un coup (un sabre chargé tue toujours et
+  consomme) ; sabre allumé sans cellule éteint à la minute, joueur prévenu, sabre chargé laissé allumé ; copie du
+  serveur sans lame pour un sabre éteint puis lâché, ou éteint dans le sac ; chez un joueur, sabre d'un autre
+  joueur allumé puis éteint, joueur arrivé plus tard, revenu à portée (même état, ou éteint entre-temps), sabre du
+  joueur local non touché ; en solo, aucune surveillance. Avec le code de la 0.2.4, le banc échoue (« sabre
+  « allumé » avec une cellule vide : pas de coup mortel ») ; avec seulement l'ancien `PSB_Client.lua`, il échoue
+  sur « allumé chez l'autre joueur : la lame apparaît ».
+- ✅ `lua dev/test_sol.lua --mutations` : **37 mutations sur 37 attrapées** (27 avant), dont 10 nouvelles : surveillance
+  non inscrite, qui regarde le joueur local, qui tourne en solo ; cache d'`applyState` sans le modèle ; coup mortel
+  sans charge, ou sans compter le temps au sol ; sabre sans cellule laissé allumé, joueur non prévenu ; modèle du
+  sac pas remis à la minute ; sabre éteint puis lâché posé avec sa lame.
+- ✅ `lua dev/test_saber.lua` : ALL OK (rien ne change en solo, y compris « le coup qui vide la cellule tue
+  quand même ») ; `luac -p` sur tous les fichiers Lua ; `check_readme.py` : 0 erreur.
+
+**À tester en jeu** (⏳ tout ; « Héberger » + un deuxième ordinateur, mêmes fichiers du mod) :
+1. **Solo, rien ne change** : allumer, frapper (un coup tue), vider la cellule (la lame s'éteint), lâcher allumé
+   (lueur au sol), ramasser.
+2. **La lame chez l'autre** : le joueur 1 prend son sabre éteint et l'allume : le joueur 2 voit la lame
+   **apparaître** (en une demi-seconde au plus) ; le joueur 1 l'éteint : elle **disparaît**. Recommencer en prenant
+   le sabre déjà allumé.
+3. **Joueur qui arrive plus tard** : le joueur 1 tient son sabre allumé ; le joueur 2 se déconnecte et revient : il
+   voit la lame.
+4. **Joueur qui s'éloigne puis revient** : le joueur 2 part loin (par exemple 200 cases), le joueur 1 éteint (ou
+   allume) son sabre, le joueur 2 revient : il voit le bon modèle.
+5. **Au sol** : le joueur 1 lâche son sabre allumé : la lame et la lueur au sol chez les deux. Il le ramasse
+   (il s'éteint dans le sac), attend quelques secondes (une minute de jeu), puis le lâche depuis le sac : une
+   poignée sans lame chez les deux. Il le reprend en main, l'allume, l'éteint et le lâche aussitôt : sans lame
+   chez les deux.
+6. Dans `coop-console.txt` de l'hôte (lancé avec `-debug`) : lignes `[PlasmaSaber] state on…` / `state off…` du
+   serveur ; dans `console.txt` du joueur 2 (sans `-debug`, rien n'est écrit) : pas d'erreur.
+
 ## 0.2.4 — 2026-12-02
 
 **La cellule prend le style du sabre, et la recette demande une ampoule ordinaire.** Le 02/12/2026, le joueur a

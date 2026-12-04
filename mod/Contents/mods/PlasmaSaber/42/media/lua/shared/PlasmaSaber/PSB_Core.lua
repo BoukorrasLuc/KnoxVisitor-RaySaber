@@ -272,10 +272,15 @@ end
 
 -- Sabres ramassés après avoir été posés allumés : la charge du temps passé au sol est retirée (au plus une
 -- minute de jeu après le ramassage ; avant, chaque joueur l'affiche déjà, voir PSB.currentCharge).
+-- 0.2.5, sur le serveur : chaque sabre porté (en main, dans le sac, à la ceinture) reprend aussi le modèle de son
+-- état. L'état éteint arrive du joueur par SyncItemActivated, qui ne touche pas au modèle de la copie du serveur ;
+-- c'est cette copie qui part chez les autres joueurs quand le sabre est posé au sol ou repris en main.
 local function settleCarried(player)
     local list = player:getInventory():getAllTypeRecurse(PSB.SABER)
     for i = 0, list:size() - 1 do
-        PSB.settleGround(player, list:get(i))
+        local saber = list:get(i)
+        PSB.settleGround(player, saber)
+        if isServer() then PSB.applyState(saber, player) end
     end
 end
 
@@ -304,8 +309,14 @@ local function everyOneMinute()
         if not player:isDead() then
             settleCarried(player)
             for _, saber in ipairs(PSB.handSabers(player)) do
-                if saber:isActivated() then
-                    PSB.drain(player, saber, 1 / minutes, "minute")
+                if saber:isActivated() and not PSB.hasCell(saber) then
+                    -- 0.2.5 : allumé sans cellule. Le jeu d'un joueur refuse d'allumer sans cellule (PSB.toggle),
+                    -- mais le serveur pose l'état allumé envoyé par n'importe quel client (SyncItemActivatedPacket :
+                    -- seul contrôle, canBeActivated). La lame s'éteint ; le joueur qui la tient est prévenu.
+                    PSB.setLit(player, saber, false, false, "no cell")
+                    if isServer() then syncItemActivated(player, saber) end
+                elseif saber:isActivated() then
+                    PSB.drain(player, saber, 1 / minutes, "minute")   -- cellule vide : la lame s'éteint aussi
                 end
                 if isServer() then PSB.applyState(saber, player) end
             end
@@ -383,6 +394,11 @@ end
 -- Chaque coup porté avec la lame allumée tue le zombie touché (option) et consomme un peu de charge.
 local function onWeaponHitCharacter(attacker, target, weapon, damage)
     if not PSB.isSaber(weapon) or not weapon:isActivated() then return end
+    -- 0.2.5 : il faut aussi de la charge (celle qui reste vraiment, temps passé au sol compris). Sur le serveur,
+    -- c'est sa propre copie qui compte : un sabre « allumé » vide ou sans cellule (client modifié) ne tue pas d'un
+    -- coup et ne consomme rien. Le jeu d'un joueur n'allume jamais un sabre sans charge (PSB.toggle) et l'éteint
+    -- dès qu'elle tombe à 0 : rien ne change pour lui. Comme la Lame du Visiteur (Knox Visitor, KV_Blade.lua).
+    if PSB.currentCharge(weapon) <= 0 then return end
     -- D'abord le coup mortel, de tous les côtés : la consommation qui suit peut vider la cellule et
     -- éteindre la lame, mais ce coup-ci a été porté lame allumée.
     if PSB.oneHitKill() and instanceof(target, "IsoZombie") and not target:isDead() then

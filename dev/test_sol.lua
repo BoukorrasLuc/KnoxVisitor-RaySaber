@@ -1,5 +1,8 @@
 -- Banc d'essai hors jeu de la 0.2.1 du Ray Saber : sabre allumé lâché ou posé au sol, sa lueur, et la charge
 -- usée au sol (Lua 5.4+ : /opt/homebrew/bin/lua).
+-- 0.2.5 (audit multijoueur du 04/12/2026) : le sabre tenu par un autre joueur prend le modèle de son état, même
+-- pour un joueur arrivé plus tard ou revenu à portée ; la copie du serveur prend le modèle éteint avant d'aller au
+-- sol ; sur le serveur, un sabre « allumé » vide ou sans cellule ne tue pas d'un coup et s'éteint à la minute.
 --
 --   lua dev/test_sol.lua [mod/Contents/mods/PlasmaSaber/42/media]               doit finir par « ALL OK »
 --   lua dev/test_sol.lua [mod/Contents/mods/PlasmaSaber/42/media] --mutations   chaque mutation du code du mod
@@ -51,6 +54,17 @@ local MUTATIONS = {
   { GLOW, "        pcall(function() getCell():removeLamppost(light) end)\n", "", "lumière jamais retirée" },
   { GLOW, "    if t < nextScan then return end\n", "", "recherche à chaque image" },
   { GLOW, "radius = 2,", "radius = 6,", "lueur trop grande (rayon 2 demandé)" },
+  -- 0.2.5 : multijoueur (audit du 04/12/2026)
+  { CLIENT, "Events.OnTick.Add(PSB.watchRemote)", "", "multijoueur : le sabre allumé d'un autre joueur reste sans lame (I-1)" },
+  { CLIENT, "if p and not p:isLocalPlayer() then", "if p and p:isLocalPlayer() then", "multijoueur : la surveillance regarde le joueur local au lieu des autres" },
+  { CLIENT, "    if not isClient() then return end\n    remoteTick = remoteTick + 1", "    remoteTick = remoteTick + 1", "solo : surveillance des autres joueurs inutile" },
+  { CORE, "    if applied[id] == key and saber:getWeaponSprite() == sprite then return false end", "    if applied[id] == key then return false end", "joueur revenu à portée : le nouvel objet garde le modèle en retard du serveur" },
+  { CORE, "    if PSB.currentCharge(weapon) <= 0 then return end\n", "", "serveur : un sabre « allumé » vide ou sans cellule tue d'un coup (M-2)" },
+  { CORE, "if PSB.currentCharge(weapon) <= 0 then return end", "if PSB.getCharge(weapon) <= 0 then return end", "serveur : le temps passé allumé au sol n'est pas compté avant le coup" },
+  { CORE, "if saber:isActivated() and not PSB.hasCell(saber) then", "if false then", "serveur : un sabre allumé sans cellule reste allumé (M-2)" },
+  { CORE, "                    if isServer() then syncItemActivated(player, saber) end\n", "", "serveur : le joueur n'est pas prévenu que la lame sans cellule est éteinte" },
+  { CORE, "        PSB.settleGround(player, saber)\n        if isServer() then PSB.applyState(saber, player) end\n", "        PSB.settleGround(player, saber)\n", "serveur : sabre éteint dans le sac, posé plus tard avec sa lame" },
+  { DROP, "        if PSB.isSaber(self.item) then PSB.applyState(self.item, nil) end\n", "", "serveur : sabre éteint puis lâché dans la même minute, posé avec sa lame" },
 }
 
 if RUNALL then
@@ -457,5 +471,116 @@ minute()
 near(PSB.getCharge(sv), 0.5 - 30 / 240, "serveur : 30 min retirées")
 assert(synced.moddata > before, "serveur : la charge réglée est envoyée au joueur")
 ok("serveur : heure notée à la pose, charge réglée à la minute après le ramassage et envoyée")
+
+-- ---------------------------------------------------------------- 0.2.5 : multijoueur (audit du 04/12/2026)
+say("== multijoueur, sur le serveur : un sabre « allumé » vide ou sans cellule ne tue pas d'un coup (triche)")
+-- Le serveur pose l'état allumé envoyé par n'importe quel client (SyncItemActivatedPacket.processServer : seul
+-- contrôle, canBeActivated) : un client modifié peut « allumer » un sabre vide ou sans cellule. Le serveur lit sa
+-- propre copie du sabre ; le jeu d'un joueur normal n'allume jamais un sabre sans charge (PSB.toggle).
+MODE = "server"
+local function Zombie(h)
+  local z = { isZombie = true, h = h, dead = false, sets = 0 }
+  function z:getHealth() return self.h end
+  function z:setHealth(v) self.h = v; self.sets = self.sets + 1 end
+  function z:isDead() return self.dead end
+  return z
+end
+-- l'événement du coup (le banc n'applique pas les dégâts : un zombie « condamné » a eu sa santé changée par le mod)
+local function hitZ(z, w) fire("OnWeaponHitCharacter", player, z, w, 8.0); fire("OnTick") end
+local legit = newSaber(0.5); hold(legit); legit:setActivated(true)
+local zl = Zombie(3.8); hitZ(zl, legit)
+assert(zl.sets >= 1, "serveur : un sabre allumé et chargé tue toujours d'un coup")
+near(PSB.getCharge(legit), 0.5 - 0.005, "serveur : le coup consomme toujours")
+local empty = newSaber(0); hold(empty); empty:setActivated(true)
+local ze = Zombie(3.8); hitZ(ze, empty)
+assert(ze.sets == 0, "serveur : sabre « allumé » avec une cellule vide : pas de coup mortel")
+local nocell = inv:AddItem(newItem("PlasmaSaber.PlasmaSaber")); hold(nocell); nocell:setActivated(true)
+local zn = Zombie(3.8); hitZ(zn, nocell)
+assert(zn.sets == 0, "serveur : sabre « allumé » sans cellule : pas de coup mortel")
+NOW = 100.0
+local worn = newSaber(0.25); worn:getModData()[PSB.GROUND] = NOW - 2   -- 2 h allumé au sol : 50 % usés, plus rien
+hold(worn); worn:setActivated(true)
+local zw = Zombie(3.8); hitZ(zw, worn)
+assert(zw.sets == 0, "serveur : sabre vidé au sol, pas encore réglé : pas de coup mortel")
+ok("serveur : un coup tue seulement avec de la charge (cellule vide, sans cellule, vidée au sol : non ; chargée : oui)")
+
+say("== multijoueur, sur le serveur : un sabre allumé sans cellule est éteint à la minute, le joueur est prévenu")
+hold(nocell); nocell:setActivated(true); PSB.applyState(nocell, player)
+local sent = synced.activated
+minute()
+assert(not nocell:isActivated(), "serveur : allumé sans cellule = éteint à la minute")
+assert(synced.activated == sent + 1, "serveur : l'état éteint est envoyé au joueur qui le tient")
+assert(nocell.sprite == "PlasmaSaber.Saber", "serveur : modèle sans lame")
+hold(empty); empty:setActivated(true); minute()
+assert(not empty:isActivated(), "serveur : allumé avec une cellule vide = éteint à la minute (comme avant)")
+hold(legit); legit:setActivated(true); sent = synced.activated; minute()
+assert(legit:isActivated() and synced.activated == sent, "serveur : un sabre chargé reste allumé, rien d'envoyé")
+player.prim, player.sec = nil, nil
+ok("serveur : sabre allumé sans cellule ou vide éteint à la minute ; un sabre chargé reste allumé")
+
+say("== multijoueur, sur le serveur : la copie du serveur prend le modèle éteint avant d'aller au sol")
+-- L'état éteint arrive du joueur par SyncItemActivatedPacket.processServer (setActivated seulement : le modèle ne
+-- change pas). C'est la copie du serveur qui part chez tous les joueurs quand le sabre est posé (HandWeapon.save
+-- écrit le modèle ; posé, une arme sans WorldStaticModel montre ce modèle : HandWeapon.getStaticModel).
+local sd = newSaber(0.5); hold(sd); sd:setActivated(true); PSB.applyState(sd, player)
+assert(sd.sprite == "PlasmaSaber.SaberLit", "allumé en main sur le serveur")
+sd:setActivated(false)                                   -- éteint par le joueur, reçu par le serveur
+local a3 = ISUnequipAction:new(player, sd, 1, "drop"); a3:complete()
+assert(not sd:isActivated() and sd.sprite == "PlasmaSaber.Saber", "éteint puis lâché dans la même minute : posé sans lame")
+local sb = newSaber(0.5); sb:setActivated(true); PSB.applyState(sb, player)
+sb:setActivated(false)                                   -- ramassé allumé, éteint dans le sac par le joueur
+minute()
+assert(sb.sprite == "PlasmaSaber.Saber", "éteint dans le sac : modèle sans lame à la minute (avant d'être posé depuis le sac)")
+ok("serveur : sabre éteint puis lâché, ou éteint dans le sac, posé ensuite sans lame")
+
+say("== multijoueur, chez un joueur : le sabre tenu par un autre joueur prend le modèle de son état")
+MODE = "client"
+local other = { isPlayer = true, resets = 0 }
+function other:isLocalPlayer() return false end
+function other:getPrimaryHandItem() return self.prim end
+function other:getSecondaryHandItem() return self.sec end
+function other:resetEquippedHandsModels() self.resets = self.resets + 1 end
+function other:isDead() return false end
+local online, asked = { player, other }, 0
+function getOnlinePlayers() asked = asked + 1; return newList(online) end
+local function frames(n) for _ = 1, n do fire("OnTick") end end
+-- il prend son sabre éteint (EquipPacket : l'objet arrive en entier, avec l'état et le modèle de la copie du serveur)
+local rs = newItem("PlasmaSaber.PlasmaSaber"); rs:getModData().PSB_cell = { type = "PlasmaSaber.SaberCell", charge = 0.8 }
+other.prim, other.sec = rs, rs
+frames(30)
+assert(rs.sprite == "PlasmaSaber.Saber", "éteint : poignée seule")
+-- il l'allume : SyncItemActivatedPacket.processClient pose l'état allumé sur l'objet qu'il tient, pas le modèle
+rs:setActivated(true)
+frames(30)
+assert(rs.sprite == "PlasmaSaber.SaberLit", "allumé chez l'autre joueur : la lame apparaît")
+assert(other.resets >= 1, "le modèle en main est refait (resetEquippedHandsModels)")
+local r = other.resets; frames(90)
+assert(other.resets == r and rs.sprite == "PlasmaSaber.SaberLit", "rien n'est refait tant que l'état ne change pas")
+rs:setActivated(false); frames(30)
+assert(rs.sprite == "PlasmaSaber.Saber", "éteint chez l'autre joueur : la lame disparaît")
+-- joueur qui arrive plus tard, ou qui revient à portée : le jeu renvoie l'objet en entier (GameServer.sendPlayerConnected,
+-- EquipPacket), un NOUVEL objet au même numéro, avec le modèle de la copie du serveur, qui peut avoir une minute de retard
+local late = newItem("PlasmaSaber.PlasmaSaber"); late.id = rs.id; late:setActivated(true); late.sprite = "PlasmaSaber.Saber"
+other.prim, other.sec = late, late; frames(30)
+assert(late.sprite == "PlasmaSaber.SaberLit", "arrivé plus tard : allumé avec sa lame")
+local back2 = newItem("PlasmaSaber.PlasmaSaber"); back2.id = rs.id; back2:setActivated(true); back2.sprite = "PlasmaSaber.Saber"
+other.prim, other.sec = back2, back2; frames(30)
+assert(back2.sprite == "PlasmaSaber.SaberLit", "revenu à portée, même état qu'avant : le nouvel objet a quand même sa lame")
+local back3 = newItem("PlasmaSaber.PlasmaSaber"); back3.id = rs.id; back3.sprite = "PlasmaSaber.SaberLit"
+other.prim, other.sec = back3, back3; frames(30)
+assert(back3.sprite == "PlasmaSaber.Saber", "revenu à portée, éteint entre-temps : sans lame")
+-- le joueur de cet ordinateur n'est pas concerné (sa propre surveillance s'en occupe, checkPlayer)
+local mine = newSaber(0.5); hold(mine); mine:setActivated(true); mine.sprite = "PlasmaSaber.Saber"
+frames(30)
+assert(mine.sprite == "PlasmaSaber.Saber", "le sabre du joueur local n'est pas touché par cette surveillance")
+player.prim, player.sec = nil, nil; inv:Remove(mine)
+other.prim, other.sec = nil, nil
+ok("joueur : sabre d'un autre allumé / éteint, joueur arrivé plus tard ou revenu à portée : bon modèle en 30 images")
+
+say("== solo : pas de surveillance des autres joueurs")
+MODE = "solo"; asked = 0
+frames(90)
+assert(asked == 0, "solo : getOnlinePlayers jamais appelé")
+ok("solo : rien")
 
 print("ALL OK")

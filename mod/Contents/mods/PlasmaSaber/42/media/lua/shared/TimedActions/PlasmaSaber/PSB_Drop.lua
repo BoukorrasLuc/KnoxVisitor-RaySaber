@@ -7,7 +7,8 @@
 --     NetTimedAction.perform) : toute arme qui s'allume.
 -- Pour le sabre tenu en main et ces deux raisons seulement, la lame reste allumée, et complete() note l'heure de
 -- jeu (PlasmaSaber.markGround) : la lame use sa cellule au sol au même rythme qu'en main. Ranger le sabre (sac,
--- ceinture, autre main) l'éteint toujours, comme le jeu.
+-- ceinture, autre main) l'éteint toujours, comme le jeu ; depuis la 0.2.5, son modèle passe alors aussi tout de suite
+-- à la poignée sans lame (sur un serveur, c'est la copie qui part chez les autres joueurs).
 
 require "TimedActions/ISUnequipAction"
 require "PlasmaSaber/PSB_Core"
@@ -33,7 +34,15 @@ end
 
 local vanillaComplete = ISUnequipAction.complete
 function ISUnequipAction:complete()
-    if not keepsLit(self) then return vanillaComplete(self) end
+    if not keepsLit(self) then
+        local result = vanillaComplete(self)
+        -- 0.2.5 : un sabre rangé, ou lâché / posé éteint, prend tout de suite le modèle sans lame. Sur un serveur, sa
+        -- copie pouvait encore avoir la lame (l'état éteint arrive par SyncItemActivated, qui ne change pas le modèle ;
+        -- le serveur ne le remettait qu'à la minute) : éteint puis posé dans la même minute, les joueurs l'auraient vu
+        -- au sol avec sa lame.
+        if PSB.isSaber(self.item) then PSB.applyState(self.item, nil) end
+        return result
+    end
     local saber = self.item
     local result = vanillaComplete(self)                -- le jeu éteint l'arme et la retire des mains
     saber:setActivated(true)
