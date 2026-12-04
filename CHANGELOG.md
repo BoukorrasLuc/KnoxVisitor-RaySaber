@@ -4,6 +4,15 @@ Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore tes
 
 ## 0.2.5 — 2026-12-04
 
+**Essai du 04/12/2026 (soir)**, solo, `-debug`, dans une partie de Knox Visitor. Vu dans le journal, sans erreur du
+mod : cellule insérée (charge 100 %), lame allumée, 6 zombies tués d'un coup (`one-hit kill`), la charge baisse de
+100 % à 94 % (coups et temps allumé) ✅ ; **sabre allumé posé au sol** (0.2.1) : la lame reste allumée (`left lit on
+the ground`) et sa lueur s'allume au sol ; elle s'éteint et revient quand le joueur passe au-delà de 12 cases puis
+revient, comme prévu ✅ ; partie rechargée : le sabre posé brille toujours, dès la première image ✅ ; personnage
+invisible (triche du debug) : le bourdonnement passe sur un émetteur du monde.
+⏳ Pas encore noté par le joueur : l'aspect du modèle et de l'icône de la 0.2.1 ; le multijoueur (tout ce que change
+la 0.2.5) ; les langues.
+
 **Multijoueur : les autres joueurs voient enfin la lame.** Trois points trouvés par l'audit multijoueur des mods
 « Knox » du 04/12/2026 (I-1 et M-2), sans essai en jeu. Rien ne change en solo, ni pour un joueur normal.
 
