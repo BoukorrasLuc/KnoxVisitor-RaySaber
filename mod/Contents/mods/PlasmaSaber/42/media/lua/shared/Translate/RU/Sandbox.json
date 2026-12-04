@@ -1,0 +1,13 @@
+{
+    "Sandbox_PlasmaSaber": "Knox Ray Saber",
+    "Sandbox_PlasmaSaber_OneHitKill": "Один удар горящим клинком убивает зомби",
+    "Sandbox_PlasmaSaber_OneHitKill_tooltip": "Удар горящим клинком убивает зомби при любом здоровье (до 3 зомби за взмах). Погашенная рукоять остаётся слабой. Если отключено: горящий клинок наносит обычный урон.",
+    "Sandbox_PlasmaSaber_CellLifeMinutes": "Время работы ячейки (игровые минуты)",
+    "Sandbox_PlasmaSaber_CellLifeMinutes_tooltip": "Сколько игровых минут полная ячейка держит клинок зажжённым, если не наносить ударов. 240 = 4 игровых часа (15 реальных минут при продолжительности дня по умолчанию).",
+    "Sandbox_PlasmaSaber_HitCost": "Расход заряда за удар (%%)",
+    "Sandbox_PlasmaSaber_HitCost_tooltip": "Доля ячейки, которую тратит каждый удар горящим клинком. 0.5 = 200 ударов на ячейку.",
+    "Sandbox_PlasmaSaber_DamageMultiplier": "Множитель урона сабли",
+    "Sandbox_PlasmaSaber_DamageMultiplier_tooltip": "Умножает урон горящего клинка. 1 = обычный. С настройкой «Один удар горящим клинком убивает зомби» против зомби ничего не меняет.",
+    "Sandbox_PlasmaSaber_LootMultiplier": "Множитель добычи сабли",
+    "Sandbox_PlasmaSaber_LootMultiplier_tooltip": "Умножает частоту, с которой встречаются сабля и её ячейки. 0 = никогда, 1 = обычно."
+}

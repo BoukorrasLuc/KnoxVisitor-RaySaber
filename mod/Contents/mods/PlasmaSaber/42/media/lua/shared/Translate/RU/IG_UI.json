@@ -1,0 +1,8 @@
+{
+    "IGUI_PSB_NoCell": "Нет ячейки",
+    "IGUI_PSB_EmptyCell": "Ячейка пуста",
+    "IGUI_PSB_Charge": "Ячейка:",
+    "IGUI_PSB_LowCell": "Ячейка садится",
+    "IGUI_PSB_Depleted": "Ячейка разряжена",
+    "IGUI_PSB_NotInHand": "Сначала возьмите саблю в руки"
+}
