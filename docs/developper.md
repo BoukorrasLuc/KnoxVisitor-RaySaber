@@ -73,6 +73,52 @@ docs/images/carte_<ville>.png` avec les points de chaque plan. Les adresses vien
 mod/.../PSB_Loot.lua --examples 20 --json` passé à `pz_map.py --from-where … --markdown`, et les chances de
 `loot_chance.py --item <Module.Objet> --mod-loot mod/.../PSB_Loot.lua --scripts mod/.../media/scripts`.
 
+Chaque carte existe en deux langues : en français (`x.png`) pour `README.fr.md` et docs/, en anglais (`x.en.png`)
+pour `README.md` ; mêmes points, seuls les libellés changent. Depuis la racine du dépôt (les versions françaises
+ci-dessous refont à l'octet près celles du dépôt, vérifié le 05/12/2026) :
+
+```sh
+S=<dossier du skill pz-mod-docs>/scripts
+# vue d'ensemble : les 19 points, dans cet ordre (numéros de la légende)
+python3 -I -B $S/pz_map.py --overview --lang fr --out docs/images/ou_trouver.png \
+ --point "12723,1538,7,BD (Sabre)" --point "12482,1384,Armoire à fusils du prêteur (Sabre)" \
+ --point "10757,10358,BD (Sabre)" --point "11786,6879,BD (Sabre)" --point "1764,14786,BD (Sabre)" \
+ --point "12536,4240,Entrepôt militaire (Sabre, Cellule)" --point "12720,3969,Entrepôt militaire (Sabre, Cellule)" \
+ --point "12552,3700,Usine de radios (Cellule)" --point "14542,4013,Entrepôt militaire (Sabre, Cellule)" \
+ --point "1504,5524,Entrepôt militaire (Sabre, Cellule)" --point "2618,10928,Entrepôt militaire (Sabre, Cellule)" \
+ --point "5546,12468,-16,Entrepôt militaire et labo souterrains (Sabre, Cellule)" \
+ --point "13122,2975,Prêteur sur gages" --point "1996,6379,Prêteur sur gages" \
+ --point "13593,1706,3,Labo (Sabre, Cellule)" --point "6489,5452,2,Labo (Sabre, Cellule)" \
+ --point "7148,8221,1,Labo (Sabre, Cellule)" --point "8362,11614,Labo (Sabre, Cellule)" \
+ --point "3802,14694,Labo (Sabre, Cellule)"
+python3 -I -B $S/pz_map.py --overview --lang en --out docs/images/ou_trouver.en.png \
+ --point "12723,1538,7,Comic store (Saber)" --point "12482,1384,Pawn shop gun locker (Saber)" \
+ --point "10757,10358,Comic store (Saber)" --point "11786,6879,Comic store (Saber)" \
+ --point "1764,14786,Comic store (Saber)" \
+ --point "12536,4240,Army storage (Saber, Cell)" --point "12720,3969,Army storage (Saber, Cell)" \
+ --point "12552,3700,Radio factory (Cell)" --point "14542,4013,Army storage (Saber, Cell)" \
+ --point "1504,5524,Army storage (Saber, Cell)" --point "2618,10928,Army storage (Saber, Cell)" \
+ --point "5546,12468,-16,Underground army storage and lab (Saber, Cell)" \
+ --point "13122,2975,Pawn shop" --point "1996,6379,Pawn shop" \
+ --point "13593,1706,3,Lab (Saber, Cell)" --point "6489,5452,2,Lab (Saber, Cell)" \
+ --point "7148,8221,1,Lab (Saber, Cell)" --point "8362,11614,Lab (Saber, Cell)" \
+ --point "3802,14694,Lab (Saber, Cell)"
+# plans des villes
+python3 -I -B $S/pz_map.py --lang fr --out docs/images/carte_muldraugh.png \
+ --point "10757,10358,Magasin de BD (Sabre)" --point "10762,10336,Prêteur sur gages (Sabre, Cellule)"
+python3 -I -B $S/pz_map.py --lang en --out docs/images/carte_muldraugh.en.png \
+ --point "10757,10358,Comic store (Saber)" --point "10762,10336,Pawn shop (Saber, Cell)"
+python3 -I -B $S/pz_map.py --lang fr --out docs/images/carte_west_point.png \
+ --point "11786,6879,Magasin de BD (Sabre)" --point "11862,6818,Magasin d'électronique (Cellule)" \
+ --point "12021,7134,Entrepôt radio (Cellule)" --point "11801,6804,-1,Labo en sous-sol (Sabre, Cellule)"
+python3 -I -B $S/pz_map.py --lang en --out docs/images/carte_west_point.en.png \
+ --point "11786,6879,Comic store (Saber)" --point "11862,6818,Electronics store (Cell)" \
+ --point "12021,7134,Radio storage (Cell)" --point "11801,6804,-1,Basement lab (Saber, Cell)"
+```
+
+`pz_map.py` ajoute lui-même la rue la plus proche et la ville (« hors ville, côté … », en anglais « outside town,
+near … »). Une virgule dans un libellé est gardée, sans l'espace qui la suit (« SABRE,CELLULE »).
+
 ## Documentation
 
 ```sh

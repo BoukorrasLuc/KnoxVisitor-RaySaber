@@ -67,15 +67,15 @@ is more common. Chance that **one** container holds the item, with the *Apocalyp
 A cell found outside a store is not always full (4 times in 10, its charge is random). The **Saber loot
 multiplier** option (0 to 5) makes both items roughly that many times more common; at 0, they never spawn.
 
-<img src="docs/images/ou_trouver.png" width="600" alt="County map: 19 numbered examples of places to look for the saber and the cell">
+<img src="docs/images/ou_trouver.en.png" width="600" alt="County map: 19 numbered examples of places to look for the saber and the cell">
 
-*19 examples (legend in French): comic stores, gun locker, army storage, pawn shops, radio factory, laboratories.*
+*19 examples: comic stores, gun locker, army storage, pawn shops, radio factory, laboratories.*
 
 <details><summary>Maps of Muldraugh and West Point</summary>
 
 | Muldraugh | West Point |
 |---|---|
-| <img src="docs/images/carte_muldraugh.png" width="360" alt="Muldraugh, Perrine St: 1 comic store, 2 pawn shop"> | <img src="docs/images/carte_west_point.png" width="360" alt="West Point: 1 comic store, 2 electronics store, 3 radio storage, 4 basement laboratory"> |
+| <img src="docs/images/carte_muldraugh.en.png" width="360" alt="Muldraugh, Perrine St: 1 comic store, 2 pawn shop"> | <img src="docs/images/carte_west_point.en.png" width="360" alt="West Point: 1 comic store, 2 electronics store, 3 radio storage, 4 basement laboratory"> |
 
 </details>
 
