@@ -47,6 +47,27 @@ Version **0.2.5** · Build 42.22+ · single player and multiplayer · 6 language
 2. Main menu > Mods: tick **Knox Ray Saber**. Existing save: Load > the save > "Choose Mods...".
 3. Works on its own. No load order.
 
+<details><summary>Install a version downloaded from GitHub</summary>
+
+To try a given version (a tag) without the Workshop:
+
+1. On GitHub, open **Tags**, pick the version (for example `v0.2.5`) and download **Source code (zip)**.
+2. Unzip it: you get a folder `KnoxVisitor-RaySaber-0.2.5/`. The game only needs its `mod/` folder (`Contents/`, `preview.png`,
+   `workshop.txt`); the rest is documentation.
+3. Copy `mod/` into your `Zomboid/Workshop/` folder and rename it `PlasmaSaber`:
+   - Windows: `C:\Users\<name>\Zomboid\Workshop\PlasmaSaber`
+   - macOS and Linux: `~/Zomboid/Workshop/PlasmaSaber` (on macOS: Finder > Go > Go to Folder…)
+
+   Check the path: `Zomboid/Workshop/PlasmaSaber/Contents/mods/PlasmaSaber/42/mod.info`.
+4. Main menu > Mods: tick **Knox Ray Saber**, as above.
+
+One copy at a time: if you are subscribed on the Workshop, or an older copy is already in `Zomboid/Workshop/`,
+unsubscribe or remove it first, or the game sees the mod twice. Going back to an older version can break a save
+played with a newer one: back up your save first. In multiplayer, the server and every player need exactly this
+version: a copy taken from GitHub is not downloaded automatically.
+
+</details>
+
 ## Where to find it
 
 The saber is **very rare**: usually less than 1 in 100 per container searched (≈ 1.2 % at best). The cell

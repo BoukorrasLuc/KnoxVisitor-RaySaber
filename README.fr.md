@@ -47,6 +47,28 @@ Version **0.2.5** · Build 42.22+ · solo et multijoueur · 6 langues · Mod ID 
 2. Menu principal > Mods : cochez **Knox Ray Saber**. Partie existante : Charger > la partie > « Choisir les Mods ».
 3. Il marche seul. Aucun ordre de chargement.
 
+<details><summary>Installer une version téléchargée sur GitHub</summary>
+
+Pour essayer une version précise (un tag) sans le Workshop :
+
+1. Sur GitHub, ouvrez **Tags**, choisissez la version (par exemple `v0.2.5`) et téléchargez **Source code (zip)**.
+2. Dézippez-le : vous obtenez un dossier `KnoxVisitor-RaySaber-0.2.5/`. Le jeu n'a besoin que de son dossier `mod/` (`Contents/`,
+   `preview.png`, `workshop.txt`) ; le reste est la documentation.
+3. Copiez `mod/` dans votre dossier `Zomboid/Workshop/` et renommez-le `PlasmaSaber` :
+   - Windows : `C:\Users\<nom>\Zomboid\Workshop\PlasmaSaber`
+   - macOS et Linux : `~/Zomboid/Workshop/PlasmaSaber` (sur macOS : Finder > Aller > Aller au dossier…)
+
+   Vérifiez le chemin : `Zomboid/Workshop/PlasmaSaber/Contents/mods/PlasmaSaber/42/mod.info`.
+4. Menu principal > Mods : cochez **Knox Ray Saber**, comme plus haut.
+
+Une seule copie à la fois : si vous êtes abonné sur le Workshop, ou si une ancienne copie est déjà dans
+`Zomboid/Workshop/`, désabonnez-vous ou retirez-la d'abord, sinon le jeu voit le mod deux fois. Revenir à une version
+plus ancienne peut abîmer une partie jouée avec une plus récente : copiez d'abord votre sauvegarde. En multijoueur, le
+serveur et chaque joueur doivent avoir exactement cette version : une copie prise sur GitHub ne se télécharge pas
+toute seule.
+
+</details>
+
 ## Où le trouver
 
 Le sabre est **très rare** : en général moins d'une chance sur 100 par meuble fouillé (≈ 1,2 % au mieux). La cellule est plus
