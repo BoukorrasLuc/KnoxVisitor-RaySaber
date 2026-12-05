@@ -4,7 +4,7 @@
     distanceMax = distance (en cases) jusqu'où le son s'entend.
     PSB_Hum (bourdonnement de la lame allumée) est lancé et arrêté par le Lua. Il reste discret :
     c'est un bruit de fond permanent (0.6 → 0.2 en v0.1.4, → 0.06 en v0.1.5, à la demande du joueur).
-    Chaque joueur peut le régler de 0 à 300 % dans Options > Mods > Sabre à rayons ; les autres
+    Chaque joueur peut le régler de 0 à 300 % dans Options > Mods > Knox Ray Saber ; les autres
     joueurs l'entendent à ce volume de base.
 */
 module Base

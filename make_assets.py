@@ -8,8 +8,8 @@ Produit :
   (icone.py, pixel art tiré du modèle) : ce script ne la touche pas ;
 - texture 3D de la cellule (media/textures/PlasmaSaber/SaberCell.png), dessinée sur la disposition
   de la texture de la pile du jeu (textures/WorldItems/Battery.png), dont elle réutilise le maillage ;
-- icon.png (64x64 : l'icône du sabre agrandie deux fois sans flou), poster.png (512x512),
-  preview.png (256x256) ;
+- icon.png (64x64 : l'icône du sabre agrandie deux fois sans flou), poster.png (512x512)
+  (mod/preview.png, image Workshop : bannieres du skill, voir docs/developper.md) ;
 - les sons .wav (media/sound/PSB_*.wav), tous synthétisés ici (aucun son de film)."""
 import math, os, random, struct, sys, wave, zlib
 
@@ -479,7 +479,8 @@ def main():
     write_png(os.path.join(V42, "icon.png"), upscale(saber_icon_pixels(), 2))
     big = poster()
     write_png(os.path.join(V42, "poster.png"), big)
-    write_png(os.path.join(ROOT, "preview.png"), downscale2(big))
+    # mod/preview.png (image Workshop) : carré 512 x 512 au style de la série Knox (gabarit B), fait par
+    # make_bannieres.swift du skill pz-mod-docs de l'auteur (CARRES=1) ; ce script ne l'écrit plus (05/12/2026).
     sounds()
     print("ok")
 

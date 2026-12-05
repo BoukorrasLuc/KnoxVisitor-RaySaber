@@ -17,7 +17,7 @@
 | `.../media/lua/shared/Translate/<LANGUE>/` | textes affichés (voir « Langues » plus bas) |
 | `make_model.py` | le constructeur du sabre : génère les modèles 3D (`Saber.x`, `SaberLit.x`), leur texture peinte et l'icône du sabre ; style A « acier, caoutchouc noir, lame blanc chaud » par défaut (`--style=B` ou `--style=C` pour les deux autres variantes montrées au joueur) |
 | `texkit.py`, `icone.py`, `rendu3d.py` | utilisés par `make_model.py` : uv dépliées et peinture de la texture ; icône en pixel art ; petit moteur de rendu de l'icône |
-| `make_assets.py` | génère l'icône et la texture de la cellule, `icon.png`, l'affiche, l'aperçu et les sons |
+| `make_assets.py` | génère l'icône et la texture de la cellule, `icon.png`, l'affiche et les sons |
 | `preview_model.py` | dessine un modèle `.x` en PNG, texture lissée comme en jeu, pour le vérifier sans Blender |
 | `dev/test_saber.lua`, `dev/test_sol.lua` | bancs d'essai hors jeu (voir [essais.md](essais.md)) |
 | `dev/disasm.py` | désassemble une méthode d'une classe Java du jeu (`projectzomboid.jar`) |
@@ -151,3 +151,10 @@ python3 -I -B $S/check_translations.py . --game "<dossier Java du jeu>"
 
 Note : le commentaire de `sandbox-options.txt` et quelques commentaires du Lua parlent encore de la page « Sabre à
 rayons » ; la page s'appelle « Knox Ray Saber » en jeu depuis la 0.2.2 (`Sandbox_PlasmaSaber`, `UI_PSB_ModOptions`).
+
+## Image Workshop (`mod/preview.png`)
+
+Carré 512 × 512 au style de la série Knox (gabarit B, réclame pulp de 1954), comme les bannières des README. Il est
+fait par `make_bannieres.swift`, l'outil de bannières du skill `pz-mod-docs` de l'auteur (hors dépôt), à partir de
+l'image du mod : `CARRES=1 <binaire> <sortie>`, lancé depuis le dossier du script (il charge ses polices), puis
+`B/<clé>_512.png` copié en `mod/preview.png`. Les scripts d'images du dépôt ne l'écrivent pas.

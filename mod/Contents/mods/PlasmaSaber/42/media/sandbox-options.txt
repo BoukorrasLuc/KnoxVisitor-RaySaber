@@ -1,5 +1,5 @@
 VERSION = 1,
-/* Ray Saber : options de partie (page « Sabre à rayons » dans les réglages de la sauvegarde).
+/* Ray Saber : options de partie (page « Knox Ray Saber » dans les réglages de la sauvegarde).
    Lues en Lua par PlasmaSaber.sandbox("Nom", défaut) (lua/shared/PlasmaSaber/PSB_Core.lua). */
 
 /* Un coup porté avec la lame allumée tue le zombie touché, quelle que soit sa santé. La lame éteinte

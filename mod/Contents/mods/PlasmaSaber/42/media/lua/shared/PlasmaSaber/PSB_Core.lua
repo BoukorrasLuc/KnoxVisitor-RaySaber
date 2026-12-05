@@ -42,7 +42,7 @@ function PSB.log(msg)
     end
 end
 
--- Lit une option de partie (page « Sabre à rayons »), avec une valeur par défaut.
+-- Lit une option de partie (page « Knox Ray Saber »), avec une valeur par défaut.
 function PSB.sandbox(name, default)
     local vars = SandboxVars and SandboxVars.PlasmaSaber
     if vars and vars[name] ~= nil then return vars[name] end

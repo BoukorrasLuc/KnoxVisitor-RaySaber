@@ -1,6 +1,6 @@
 version=1
 title=[B42] Knox Ray Saber
-description=[h1]Knox Ray Saber[/h1]
+description=[img]https://raw.githubusercontent.com/fb1cc8d3/KnoxVisitor-RaySaber/main/docs/images/banniere.png[/img]
 description=[i]1950s pulp magazines promised ray sabers. Tinkerers built a few from the cover art, and they only half work. But on dead flesh, the blade works wonders.[/i]
 description=
 description=This mod adds the [b]Ray Saber[/b], a two-handed weapon you find or build. Lit, one blow kills a zombie and the blade lights up your surroundings; unlit, it is just a metal hilt. It runs on a [b]Ray Saber Cell[/b] that you recharge on the game's Car Battery Charger.
@@ -20,7 +20,7 @@ description=Each mod works on its own. Together, they tell one story: the night 
 description=[list]
 description=[*][b]Knox Visitor[/b]: 4 July 1993: a saucer crashes on an army post. The army seals off the zone. The wreck never left.
 description=[*][b]Knox Retro Ray Gun[/b]: A 1950s ray gun, found or built. A hit kills the zombie and drops it as a skeleton.
-description=[*][b]Knox Ray Saber[/b] (this mod): A ray saber off a pulp cover. Lit, one blow kills a zombie. Unlit, it is just a metal hilt.
+description=[*][b]Knox Ray Saber[/b] (this mod)
 description=[*][b]Knox Ray Generator[/b]: A home-made 1950s generator that runs on cells: no toxic fumes, and zombies barely hear it.
 description=[*][b]Knox Parachute[/b]: Jump off a rooftop, steer under the canopy, land without a scratch. Army surplus, or sew your own.
 description=[/list]
@@ -82,7 +82,7 @@ description=[h2]Credits[/h2]
 description=Everything in the mod was made for it, in this repository: 3D models, textures, icons, poster and synthesized sounds. No third-party assets.
 description=
 description=[h2]Bugs and feedback[/h2]
-description=Open an issue on [url=https://github.com/fb1cc8d3/KnoxVisitor-RaySaber/issues]GitHub[/url] or post in the Discussions tab, with your game version, the mod version, your mod list and the lines around the error in [i]Zomboid/console.txt[/i]. Try with this mod alone first.
+description=Open an issue on [url=https://github.com/fb1cc8d3/KnoxVisitor-RaySaber/issues]GitHub[/url] or post in Discussions: game version, mod version, mod list and the lines around the error in [i]Zomboid/console.txt[/i]. Try this mod alone first.
 description=
 description=[h2]Permissions[/h2]
 description=© 2026 fb1cc8d3. All rights reserved: please do not re-upload this mod or include it in a modpack without permission. Project Zomboid is a game by The Indie Stone; this is an unofficial fan mod.

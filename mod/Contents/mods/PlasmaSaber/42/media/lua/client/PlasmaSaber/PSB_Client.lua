@@ -2,7 +2,7 @@
 --
 -- 1. Allumer / éteindre :
 --    - le menu « Allumer / Éteindre » du jeu (clic droit sur le sabre tenu en main) ;
---    - une touche du clavier, réglable dans Options > Mods > Sabre à rayons (par défaut : la touche
+--    - une touche du clavier, réglable dans Options > Mods > Knox Ray Saber (par défaut : la touche
 --      à droite de M sur un clavier AZERTY, celle de l'apostrophe en QWERTY).
 --    Sans cellule chargée, la lame ne s'allume pas (grésillement + message).
 -- 2. Clic droit sur le sabre : insérer une cellule (choix parmi celles de l'inventaire, avec leur
