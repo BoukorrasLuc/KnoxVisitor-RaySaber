@@ -10,8 +10,8 @@ Les fonctions du jeu y sont simulées d'après son code (42.22.2) : ils vérifie
 | Banc | Ce qu'il vérifie | Lancer (depuis la racine du dépôt) |
 |---|---|---|
 | `dev/test_saber.lua` | insertion, allumage, coups, épuisement, retrait, rangement, recettes ; un coup de lame allumée tue un zombie (santé 0,5 à 3,8, dégâts minuscules, 3 zombies d'un coup, coup ignoré, dernier coup de la cellule, sabre éteint, autre arme, joueur touché, côté joueur du multijoueur, option désactivée) ; chargeur simulé image par image ; anciennes cellules ; menu du chargeur ; noms affichés (Ray Saber / Sabre à rayons, plus de « plasma »), vouvoiement des textes français, mêmes clés dans les 8 dossiers de langue, nom « Knox Ray Saber » des pages d'options, identifiants gardés. Doit finir par « ALL OK ». Lua 5.3 ou plus récent (`string.pack`, pour la santé en float du jeu) | `lua dev/test_saber.lua mod/Contents/mods/PlasmaSaber/42/media` |
-| `dev/test_sol.lua` | sabre posé allumé (0.2.1) : lueur (case, rayon 2, blanc chaud, plafond de 6, retrait), heure de pose, charge estimée, règlement au ramassage (une seule fois), rangement, sabre tombé sans heure ; en solo, chez un joueur et sur un serveur ; depuis la 0.2.5, le multijoueur (sabre des autres joueurs, joueur arrivé plus tard ou revenu à portée, contrôles du serveur : pas de coup mortel sans charge, sabre sans cellule éteint à la minute). 20 scénarios. Doit finir par « ALL OK ». Lua 5.4 ou plus récent | `lua dev/test_sol.lua` |
-| `dev/test_sol.lua --mutations` | casse exprès le code du mod de 37 façons (heure pas notée, mauvais rythme, charge retirée deux fois, lueur d'un sabre vide, surveillance qui tourne en solo, coup mortel sans charge…) : chacune doit faire échouer le banc | `lua dev/test_sol.lua --mutations` |
+| `dev/test_sol.lua` | sabre posé allumé (0.2.1) : lueur (case, rayon 2, blanc chaud, plafond de 6, retrait), heure de pose, charge estimée, règlement au ramassage (une seule fois), rangement, sabre tombé sans heure ; en solo, chez un joueur et sur un serveur ; depuis la 0.2.5, le multijoueur (sabre des autres joueurs, joueur arrivé plus tard ou revenu à portée, contrôles du serveur : pas de coup mortel sans charge, sabre sans cellule éteint à la minute) ; depuis la 0.2.6, la charge envoyée par le serveur au seul porteur (`sendServerCommand`, et non plus `syncItemModData`) et écrite chez lui (objet inconnu ou autre objet ignorés). 21 scénarios. Doit finir par « ALL OK ». Lua 5.4 ou plus récent | `lua dev/test_sol.lua` |
+| `dev/test_sol.lua --mutations` | casse exprès le code du mod de 42 façons (heure pas notée, mauvais rythme, charge retirée deux fois, lueur d'un sabre vide, surveillance qui tourne en solo, coup mortel sans charge, charge envoyée à tous les joueurs proches ou écrite dans un autre objet…) : chacune doit faire échouer le banc | `lua dev/test_sol.lua --mutations` |
 
 Autres contrôles faits à chaque version : `luac -p` sur tous les fichiers Lua, JSON des traductions valides,
 `check_translations.py` et `check_readme.py` (outils du skill `pz-mod-docs`, voir [developper.md](developper.md)).
@@ -21,7 +21,8 @@ Autres contrôles faits à chaque version : `luac -p` sur tous les fichiers Lua,
 Comment : partie lancée avec `-debug`, où le mod écrit des lignes `[PlasmaSaber]` dans `~/Zomboid/console.txt`
 (et `~/Zomboid/Logs/`) ; réglages de triche du mode debug dans `~/Zomboid/Lua/CheatPanel.ini` (la triche
 « Invisible » coupe les sons du personnage) ; vidéos et retours du joueur (sons, lumière). Tous les essais faits
-jusqu'ici sont en solo, avec le jeu 42.22.2.
+jusqu'ici sont en solo, avec le jeu 42.22.2, sauf l'essai multijoueur local réel du 05/12/2026, matin et après-midi
+(un serveur dédié local et deux jeux sur un même Mac).
 
 **Vu en jeu** (version et date au CHANGELOG) :
 
@@ -38,11 +39,14 @@ jusqu'ici sont en solo, avec le jeu 42.22.2.
 | bourdonnement entendu avec la triche « Invisible » | 0.1.7, 0.2.5 |
 | cellule branchée sur le chargeur, menu « Brancher une cellule de sabre à rayons », la cellule se recharge (quelques %) ; plus d'erreur au clic droit près du chargeur | 0.1.8 |
 | sabre allumé posé au sol : la lame reste, la lueur s'allume, s'éteint au-delà de 12 cases et revient ; partie rechargée : il brille toujours | 0.2.5 |
+| essai multijoueur local (serveur dédié et deux jeux sur un même Mac) : ❌ la charge partait à tous les joueurs proches (charge fausse chez l'autre joueur, erreur Java `SyncItemModDataPacket` chez un joueur qui ne connaissait pas le porteur) ; corrigé en 0.2.6 | 0.2.5 |
+| même essai, l'après-midi : la charge arrive au porteur (cellule vide retirée, cellule pleine mise : `charge = 1` chez lui en quelques secondes) ; plus aucune erreur `SyncItemModDataPacket` en 30 minutes de jeu environ ; aucune erreur Lua du mod. ⚠️ « Retirer la cellule » puis « Insérer une cellule » mis en file d'un coup : la seconde action est annulée (une à la fois marche) | 0.2.6 |
 
 **Pas encore vu en jeu** (⏳) :
 
-- le **multijoueur** (tout le tableau de [multijoueur.md](multijoueur.md), et les cinq cas du plan d'essai de la
-  0.2.5 au CHANGELOG) ;
+- le **multijoueur à deux** (tout le tableau de [multijoueur.md](multijoueur.md), les cinq cas du plan d'essai de la
+  0.2.5 et le plan de la 0.2.6 au CHANGELOG) ; pour la 0.2.6 : la charge chez l'observateur, la décharge au fil du
+  temps, le sabre posé au sol ;
 - les langues espagnole, portugaise, russe et chinoise ;
 - l'aspect du modèle, de la texture et de l'icône du sabre (0.2.1) en main, au sol, de jour et de nuit ; l'icône et
   la texture de la cellule (0.2.4) ;

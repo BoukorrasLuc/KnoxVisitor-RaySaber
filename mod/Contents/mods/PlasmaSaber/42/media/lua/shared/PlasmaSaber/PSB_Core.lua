@@ -89,6 +89,44 @@ function PSB.nowHours()
     return getGameTime():getWorldAgeHours()
 end
 
+-- ---------------------------------------------------------------- charge envoyée au porteur (0.2.6)
+-- Jusqu'à la 0.2.5, syncItemModData : le jeu envoie ce paquet à tous les joueurs proches (sendToRelative). Chez eux il
+-- ne tenait même pas la charge à jour (100 % vu par l'autre joueur pendant que le serveur comptait 97 %, puis 33 %
+-- contre 0 %), et un joueur qui ne connaissait pas le porteur (administrateur invisible) faisait une erreur Java en le
+-- lisant (SyncItemModDataPacket.parse, NullPointerException) : essai local du 05/12/2026. Seul le porteur a besoin de
+-- la charge (infobulle, messages, extinction quand elle est vide) ; l'état allumé / éteint, lui, part toujours à tous
+-- (syncItemActivated). Serveur seulement : rien en solo.
+PSB.CMD_CHARGE = "charge"
+
+function PSB.sendCharge(character, saber)
+    if not isServer() or not character or not saber then return end
+    local md = saber:getModData()
+    local cell = md.PSB_cell
+    sendServerCommand(character, "PlasmaSaber", PSB.CMD_CHARGE, {
+        id = saber:getID(),
+        cell = cell ~= nil,
+        cellType = cell and cell.type or nil,
+        charge = cell and tonumber(cell.charge) or nil,
+        ground = tonumber(md[PSB.GROUND]),
+    })
+end
+
+-- Chez le porteur : la charge reçue du serveur, écrite dans son exemplaire du sabre (cherché aussi dans les sacs).
+function PSB.receiveCharge(player, args)
+    local id = tonumber(args.id)
+    if not player or not id then return false end
+    local saber = player:getInventory():getItemById(id)
+    if not saber or saber:getFullType() ~= PSB.SABER then return false end
+    local md = saber:getModData()
+    if args.cell then
+        md.PSB_cell = { type = args.cellType or PSB.CELL, charge = tonumber(args.charge) or 0 }
+    else
+        md.PSB_cell = nil
+    end
+    md[PSB.GROUND] = tonumber(args.ground)
+    return true
+end
+
 local function cellMinutes()
     local minutes = tonumber(PSB.sandbox("CellLifeMinutes", 240)) or 240
     if minutes < 1 then minutes = 1 end
@@ -139,7 +177,7 @@ function PSB.settleGround(character, saber, now)
         saber:setActivated(false)
         PSB.applyState(saber, character)
     end
-    if isServer() and character then syncItemModData(character, saber) end
+    PSB.sendCharge(character, saber)
     return true
 end
 
@@ -262,7 +300,7 @@ function PSB.drain(character, saber, amount, why)
     if isServer() and character then
         -- n'envoie la charge aux joueurs que par pas de 1 %, ou quand elle tombe à 0
         if after <= 0 or PSB.percent(before) ~= PSB.percent(after) then
-            syncItemModData(character, saber)
+            PSB.sendCharge(character, saber)
         end
     end
     return after

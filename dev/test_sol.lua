@@ -1,5 +1,7 @@
 -- Banc d'essai hors jeu de la 0.2.1 du Ray Saber : sabre allumé lâché ou posé au sol, sa lueur, et la charge
 -- usée au sol (Lua 5.4+ : /opt/homebrew/bin/lua).
+-- 0.2.6 (essai local du 05/12/2026) : la charge part au seul porteur (sendServerCommand), plus par syncItemModData
+-- que le jeu envoie à tous les joueurs proches ; le porteur l'écrit dans son exemplaire (PSB.receiveCharge).
 -- 0.2.5 (audit multijoueur du 04/12/2026) : le sabre tenu par un autre joueur prend le modèle de son état, même
 -- pour un joueur arrivé plus tard ou revenu à portée ; la copie du serveur prend le modèle éteint avant d'aller au
 -- sol ; sur le serveur, un sabre « allumé » vide ou sans cellule ne tue pas d'un coup et s'éteint à la minute.
@@ -34,7 +36,13 @@ local MUTATIONS = {
   { CORE, "            settleCarried(player)\n", "", "rien n'est retiré à la minute pour un sabre ramassé" },
   { CORE, "    if after <= 0 and saber:isActivated() then\n        saber:setActivated(false)", "    if false then\n        saber:setActivated(false)", "la lame reste allumée quand la cellule est vidée au sol" },
   { CORE, "    if not saber:isActivated() or PSB.getCharge(saber) <= 0 then return false end\n", "", "heure notée pour un sabre éteint ou vide" },
-  { CORE, "    if isServer() and character then syncItemModData(character, saber) end\n    return true", "    return true", "serveur : le joueur ne reçoit pas la charge réglée" },
+  { CORE, "    PSB.sendCharge(character, saber)\n    return true", "    return true", "serveur : le joueur ne reçoit pas la charge réglée" },
+  -- 0.2.6 : la charge au seul porteur (essai local du 05/12/2026)
+  { CORE, "    sendServerCommand(character, \"PlasmaSaber\", PSB.CMD_CHARGE, {", "    syncItemModData(character, saber)\n    sendServerCommand(character, \"PlasmaSaber\", PSB.CMD_CHARGE, {", "la charge part encore à tous les joueurs proches" },
+  { CORE, "    if not isServer() or not character or not saber then return end\n", "    if not character or not saber then return end\n", "charge envoyée aussi en solo ou par un joueur" },
+  { CORE, "        md.PSB_cell = nil\n    end\n    md[PSB.GROUND]", "    end\n    md[PSB.GROUND]", "cellule retirée : le porteur garde l'ancienne" },
+  { CORE, "    if not saber or saber:getFullType() ~= PSB.SABER then return false end", "    if not saber then return false end", "charge écrite dans un autre objet que le sabre" },
+  { CORE, "charge = cell and tonumber(cell.charge) or nil,", "charge = 1,", "charge fausse envoyée au porteur" },
   { DROP, '(action.reason == "drop" or action.reason == "place")', 'true', "ranger le sabre le laisse allumé" },
   { DROP, "    saber:setActivated(true)\n", "", "le jeu éteint la lame posée (complete)" },
   { DROP, "    PSB.markGround(saber)\n    return result", "    return result", "pas d'heure de pose : la lueur ne s'allume pas" },
@@ -103,9 +111,16 @@ function getTexture(k) return { name = k } end
 local MS, NOW = 0, 10.0
 function getTimestampMs() return MS end
 function getGameTime() return { getWorldAgeHours = function() return NOW end } end
-local synced = { activated = 0, moddata = 0 }
+local synced = { activated = 0, moddata = 0, charge = 0 }
 function syncItemActivated() synced.activated = synced.activated + 1 end
 function syncItemModData() synced.moddata = synced.moddata + 1 end
+-- GameServer.sendServerCommand : serveur seulement, vers CE joueur (0.2.6 : la charge au seul porteur)
+function sendServerCommand(target, module, command, args)
+  assert(MODE == "server", "sendServerCommand hors du serveur (ne fait rien dans le jeu)")
+  assert(target ~= nil and module == "PlasmaSaber" and command == "charge" and type(args) == "table", "sendServerCommand(joueur, module, commande, table)")
+  synced.charge = synced.charge + 1
+  synced.lastCharge = args
+end
 function syncItemFields() end
 function sendAddItemToContainer() end
 function sendRemoveItemFromContainer() end
@@ -466,10 +481,14 @@ local a2 = ISUnequipAction:new(player, sv, 1, "drop"); a2:complete()
 assert(sv:isActivated() and PSB.groundSince(sv) == 90.0, "serveur : reste allumé, heure notée")
 assert(sv.sprite == "PlasmaSaber.SaberLit", "serveur : modèle à lame avant d'aller au sol (allumé et lâché dans la même minute)")
 toGround(sv, 110, 110, 0); NOW = 90.5; pickUp(sv)
-before = synced.moddata
+before = synced.charge
+local beforeMd = synced.moddata
 minute()
 near(PSB.getCharge(sv), 0.5 - 30 / 240, "serveur : 30 min retirées")
-assert(synced.moddata > before, "serveur : la charge réglée est envoyée au joueur")
+assert(synced.charge > before, "serveur : la charge réglée est envoyée au joueur")
+assert(synced.moddata == beforeMd, "serveur : plus de syncItemModData (à tous les joueurs proches)")
+near(synced.lastCharge.charge, 0.5 - 30 / 240, "serveur : la charge envoyée est celle du serveur")
+assert(synced.lastCharge.id == sv.id and synced.lastCharge.cell == true and synced.lastCharge.ground == nil, "serveur : sabre, cellule, heure de pose effacée")
 ok("serveur : heure notée à la pose, charge réglée à la minute après le ramassage et envoyée")
 
 -- ---------------------------------------------------------------- 0.2.5 : multijoueur (audit du 04/12/2026)
@@ -576,6 +595,20 @@ assert(mine.sprite == "PlasmaSaber.Saber", "le sabre du joueur local n'est pas t
 player.prim, player.sec = nil, nil; inv:Remove(mine)
 other.prim, other.sec = nil, nil
 ok("joueur : sabre d'un autre allumé / éteint, joueur arrivé plus tard ou revenu à portée : bon modèle en 30 images")
+
+say("== multijoueur, chez le porteur : la charge reçue du serveur (0.2.6)")
+MODE = "client"
+local rc = newSaber(0.9); inv:AddItem(rc)
+assert(PSB.receiveCharge(player, { id = rc.id, cell = true, cellType = "PlasmaSaber.SaberCell", charge = 0.42 }), "reçue")
+near(PSB.getCharge(rc), 0.42, "porteur : charge du serveur écrite")
+assert(PSB.groundSince(rc) == nil, "porteur : pas d'heure de pose")
+assert(PSB.receiveCharge(player, { id = rc.id, cell = true, charge = 0.4, ground = 12.5 }) and PSB.groundSince(rc) == 12.5, "porteur : heure de pose reçue")
+assert(PSB.receiveCharge(player, { id = rc.id, cell = false }) and not PSB.hasCell(rc), "porteur : cellule retirée")
+assert(not PSB.receiveCharge(player, { id = 987654, cell = true, charge = 1 }), "objet inconnu : rien")
+local notSaber = newItem("PlasmaSaber.SaberCell"); inv:AddItem(notSaber)
+assert(not PSB.receiveCharge(player, { id = notSaber.id, cell = true, charge = 1 }), "autre objet : rien")
+inv:Remove(rc); inv:Remove(notSaber)
+ok("porteur : charge, heure de pose et cellule retirée écrites ; objet inconnu ou autre objet ignorés")
 
 say("== solo : pas de surveillance des autres joueurs")
 MODE = "solo"; asked = 0

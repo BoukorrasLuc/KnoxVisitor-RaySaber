@@ -11,7 +11,7 @@ This mod adds the **Ray Saber**, a two-handed weapon you find or build. Lit, one
 lights up your surroundings; unlit, it is just a metal hilt. It runs on a **Ray Saber Cell** that you recharge on
 the game's *Car Battery Charger*.
 
-Version **0.2.5** · Build 42.22+ · single player and multiplayer · 6 languages · Mod ID `PlasmaSaber` · Workshop: coming soon
+Version **0.2.6** · Build 42.22+ · single player and multiplayer · 6 languages · Mod ID `PlasmaSaber` · Workshop: coming soon
 
 <!-- in-game animation: coming -->
 
@@ -51,8 +51,8 @@ Version **0.2.5** · Build 42.22+ · single player and multiplayer · 6 language
 
 To try a given version (a tag) without the Workshop:
 
-1. On GitHub, open **Tags**, pick the version (for example `v0.2.5`) and download **Source code (zip)**.
-2. Unzip it: you get a folder `KnoxVisitor-RaySaber-0.2.5/`. The game only needs its `mod/` folder (`Contents/`, `preview.png`,
+1. On GitHub, open **Tags**, pick the version (for example `v0.2.6`) and download **Source code (zip)**.
+2. Unzip it: you get a folder `KnoxVisitor-RaySaber-0.2.6/`. The game only needs its `mod/` folder (`Contents/`, `preview.png`,
    `workshop.txt`); the rest is documentation.
 3. Copy `mod/` into your `Zomboid/Workshop/` folder and rename it `PlasmaSaber`:
    - Windows: `C:\Users\<name>\Zomboid\Workshop\PlasmaSaber`
@@ -202,7 +202,9 @@ Two-handed weapon (*Long Blade*), weight 1.2; it attaches like a knife.
   Sandbox options in `<server>_SandboxVars.lua`, table `PlasmaSaber`. Anti-cheat: nothing to set. For admin
   commands: `PlasmaSaber.PlasmaSaber` and `PlasmaSaber.SaberCell`.
 - **Status**: written for dedicated servers and hosted games, checked off-game with a test bench that separates the
-  server from the players, but not yet played by two people.
+  server from the players. A real local multiplayer test on 5 December 2026 (a dedicated server and two games on one
+  computer) showed that the cell charge went to every nearby player: since 0.2.6, it goes only to the player holding
+  the saber (tested the same day: the charge reaches the holder, no more errors). Not yet played by two people.
 
 Who runs what, known risks, how to test with several players (in French): [docs/multijoueur.md](docs/multijoueur.md).
 
@@ -242,12 +244,14 @@ Full details, with the game code each point was checked against (in French): [do
 
 | Issue | What happens |
 |---|---|
-| Multiplayer not yet played by two people | written and checked off-game, never played with others; feedback welcome |
+| Multiplayer not yet played by two people | checked off-game and in local tests (two games on one computer), never played with others; feedback welcome |
+| *Remove Cell* then *Insert Cell* queued at once (multiplayer) | the second action is cancelled: do one at a time |
 | Saber drained while on the ground | the glow goes out at 0 %, but the model keeps its blade until picked up |
 | Lit saber moved from the ground into a container | time in the container counts as time on the ground, with no glow |
 
-Not yet seen in game: multiplayer, the four new languages, the recipes, repair, loot, the key, the volume slider, a
-cell drained all the way, a full hour on the charger and hours spent away, and the cells in crate K-7. All known issues: [docs/technique.md](docs/technique.md#limites-connues); tests:
+Not yet seen in game: multiplayer with two people, the four new languages, the recipes, repair, loot, the key, the
+volume slider, a cell drained all the way, a full hour on the charger and hours spent away, and the cells in crate
+K-7. All known issues: [docs/technique.md](docs/technique.md#limites-connues); tests:
 [docs/essais.md](docs/essais.md).
 
 ## Languages

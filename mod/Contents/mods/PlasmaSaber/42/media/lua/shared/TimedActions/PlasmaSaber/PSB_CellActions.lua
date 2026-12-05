@@ -3,7 +3,7 @@
 -- Même schéma que les actions du jeu en Build 42 (ex. ISConnectCarBatteryToChargerAction) :
 --   start / update / perform : chez le joueur (animation, son) ;
 --   complete : là où le jeu décide (en solo, ou sur le serveur en multijoueur), qui modifie les
---   objets puis prévient les clients (sendAddItemToContainer, syncItemModData...).
+--   objets puis prévient les clients (sendAddItemToContainer ; la charge, au seul porteur : PSB.sendCharge).
 -- Le sabre et la cellule doivent être dans l'inventaire principal (le menu les y met d'abord).
 
 require "TimedActions/ISBaseTimedAction"
@@ -59,7 +59,7 @@ function PSB_InsertCellAction:complete()
     saber:getModData().PSB_cell = { type = cell:getFullType(), charge = PlasmaSaber.cellCharge(cell) }
     inv:Remove(cell)
     sendRemoveItemFromContainer(inv, cell)
-    syncItemModData(self.character, saber)
+    PlasmaSaber.sendCharge(self.character, saber)   -- au porteur seulement (0.2.6)
     PlasmaSaber.log("cell in, charge " .. PlasmaSaber.percent(PlasmaSaber.getCharge(saber)) .. "%")
     return true
 end
@@ -129,7 +129,7 @@ function PSB_RemoveCellAction:complete()
         sendAddItemToContainer(inv, cell)
     end
     saber:getModData().PSB_cell = nil
-    syncItemModData(self.character, saber)
+    PlasmaSaber.sendCharge(self.character, saber)   -- au porteur seulement (0.2.6)
     PlasmaSaber.log("cell out, charge " .. PlasmaSaber.percent(charge) .. "%")
     return true
 end

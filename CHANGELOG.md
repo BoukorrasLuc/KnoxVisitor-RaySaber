@@ -2,6 +2,75 @@
 
 Légende des tests en jeu : ✅ vérifié · ❌ problème · ⏳ pas encore testé
 
+## 0.2.6 — 2026-12-05
+
+**Essai multijoueur local réel du 05/12/2026 (matin)**, avec la 0.2.5 : serveur dédié local et deux jeux sur un même
+Mac (jeu 42.22.2). La charge du sabre partait à tous les joueurs proches : chez l'autre joueur, charge fausse et
+erreur Java. Corrigé ici.
+
+**Essai en jeu de la 0.2.6, le 05/12/2026 (après-midi)**, même installation (serveur dédié local + deux jeux) :
+- ✅ La charge arrive au porteur : J2 retire la cellule vide de son sabre, puis met une cellule pleine. Le serveur
+  écrit `cell out, charge 0%`, puis `cell in, charge 100%` ; en quelques secondes, le sabre de J2 a chez lui
+  `PSB_cell = {type = PlasmaSaber.SaberCell, charge = 1}`.
+- ✅ Plus aucune erreur `SyncItemModDataPacket`, chez J1 comme chez J2, en 30 minutes de jeu environ.
+- ✅ Aucune erreur Lua du mod.
+- ⏳ Pas vu : la charge chez l'observateur (on ne peut pas lire la copie de l'objet d'un autre joueur), la décharge
+  au fil du temps, le sabre posé au sol.
+- ⚠️ Limite mineure (multijoueur) : « Retirer la cellule » puis « Insérer une cellule » mis en file d'un coup : la
+  seconde action est annulée. Sa vérification chez le joueur (`PSB_InsertCellAction:isValid` : le sabre ne doit pas
+  avoir de cellule) passe avant que la réponse du serveur au retrait arrive. Une action à la fois marche.
+
+**Multijoueur : la charge du sabre ne part plus qu'au joueur qui le porte.** Rien ne change en solo.
+
+- **Ce que l'essai a montré.** Jusqu'à la 0.2.5, le serveur envoyait la charge (cellule, charge, heure de pose au
+  sol) par `syncItemModData` : en insérant ou en retirant la cellule, quand la charge passait un pas de 1 % ou
+  tombait à 0, et en retirant le temps passé allumé au sol. Le jeu envoie ce paquet à tous les joueurs proches du
+  porteur, pas à lui seul (vérifié : `LuaManager$GlobalObject.syncItemModData` → `INetworkPacket.sendToRelative`).
+  - Chez l'autre joueur, la charge du sabre restait fausse : 100 % pendant que le serveur comptait 97 %, puis 33 %
+    contre 0 %.
+  - Un joueur qui ne connaissait pas le porteur (administrateur invisible) pouvait faire une erreur Java en lisant
+    le paquet : `NullPointerException` dans `SyncItemModDataPacket.parse`, vue chez J2, dans la première partie de
+    l'essai du matin seulement (vérifié : `parse` cherche l'objet dans le conteneur du porteur,
+    `ContainerID.getContainer` puis `getItemWithID`, sans vérifier que ce conteneur existe).
+- **Maintenant** (`PSB_Core.lua`) : `PlasmaSaber.sendCharge`, sur le serveur seulement, envoie la charge au seul
+  porteur par `sendServerCommand` : commande `charge` du module `PlasmaSaber`, avec le numéro de l'objet, la
+  cellule (oui / non), son type, la charge et l'heure de pose au sol. Vérifié :
+  `LuaManager$GlobalObject.sendServerCommand` (joueur, module, commande, table) ne fait rien hors du serveur, et
+  `GameServer.sendServerCommand` envoie à la seule connexion de ce joueur.
+- **Chez le porteur** (`PSB_Client.lua`, `OnServerCommand`) : `PlasmaSaber.receiveCharge` écrit la charge reçue dans
+  son exemplaire du sabre, cherché par son numéro dans l'inventaire, sacs compris (`getItemById` ; vérifié :
+  `ItemContainer.getItemById` descend dans les sacs), et seulement si c'est bien le sabre. Sinon, rien n'est écrit
+  (ligne `[PlasmaSaber] charge for saber … not in this inventory` en `-debug`).
+- Passent par `sendCharge` : insérer et retirer la cellule (`PSB_CellActions.lua`), la consommation (`drain`, par
+  pas de 1 % et à 0 %) et le temps passé allumé au sol retiré au ramassage (`settleGround`).
+- L'état allumé / éteint part toujours à tous les joueurs proches (`syncItemActivated`) : les autres voient toujours
+  la lame. Seule la charge ne leur est plus envoyée : elle ne sert qu'au porteur (infobulle, messages, extinction à
+  0 %). Un sabre posé au sol part avec la charge de la copie du serveur, comme avant.
+- Documentation : README (section Multijoueur), `docs/multijoueur.md`, `technique.md`, `essais.md`, `sources.md`,
+  `developper.md`.
+
+**Bancs** :
+- ✅ `lua dev/test_sol.lua` : **ALL OK, 21 scénarios** (20 avant). Nouveau : chez le porteur, la charge reçue du
+  serveur (charge, heure de pose et cellule retirée écrites ; objet inconnu ou autre objet que le sabre ignorés). Le
+  scénario du serveur vérifie en plus que la charge part par la commande, avec la valeur du serveur, et non plus
+  par `syncItemModData`.
+- ✅ `lua dev/test_sol.lua --mutations` : **42 mutations sur 42 attrapées** (37 avant), dont 5 nouvelles : la charge
+  part encore à tous les joueurs proches ; elle part aussi en solo ou depuis un joueur ; le porteur garde la cellule
+  retirée ; la charge est écrite dans un autre objet que le sabre ; une charge fausse part au porteur.
+- ✅ `lua dev/test_saber.lua` : ALL OK (rien ne change en solo) ; `luac -p` sur tous les fichiers Lua ;
+  `check_readme.py` : 0 erreur.
+
+**Plan d'essai en jeu** (serveur dédié, ou « Héberger » + un deuxième jeu, mêmes fichiers du mod) :
+1. **Chez le porteur** : insérer une cellule, allumer, frapper : l'infobulle suit la charge, « Cellule faible » à
+   10 %, « Cellule épuisée » et la lame s'éteint à 0 %. ✅ la charge arrive après le retrait et l'insertion ; ⏳ la
+   décharge au fil du temps.
+2. **Chez l'autre joueur**, à côté (administrateur invisible compris) : plus d'erreur `SyncItemModDataPacket` dans
+   son `console.txt` ✅ ; il voit toujours la lame s'allumer et s'éteindre ⏳.
+3. Retirer la cellule puis en mettre une autre, une action à la fois : la charge suit chez le porteur ✅.
+4. Poser le sabre allumé, le ramasser quelques minutes de jeu plus tard : chez le porteur, la charge baisse du temps
+   passé au sol ⏳.
+5. Journaux : aucune erreur Lua du mod ✅.
+
 ## 0.2.5 — 2026-12-04
 
 **Essai du 04/12/2026 (soir)**, solo, `-debug`, dans une partie de Knox Visitor. Vu dans le journal, sans erreur du

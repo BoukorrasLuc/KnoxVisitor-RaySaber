@@ -375,3 +375,12 @@ Events.OnPlayerUpdate.Add(onPlayerUpdate)
 Events.OnEquipPrimary.Add(onEquip)
 Events.OnEquipSecondary.Add(onEquip)
 Events.OnTick.Add(PSB.watchRemote)
+
+-- Multijoueur (0.2.6) : la charge de son sabre, envoyée par le serveur à lui seul (PSB.sendCharge).
+local function onServerCommand(module, command, args)
+    if module ~= "PlasmaSaber" or command ~= PSB.CMD_CHARGE or type(args) ~= "table" then return end
+    if not PSB.receiveCharge(getSpecificPlayer(0), args) then
+        PSB.log("charge for saber " .. tostring(args.id) .. ": not in this inventory")
+    end
+end
+Events.OnServerCommand.Add(onServerCommand)

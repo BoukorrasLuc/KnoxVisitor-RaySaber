@@ -11,7 +11,7 @@ Ce mod ajoute le **Sabre à rayons**, une arme à deux mains à trouver ou à fa
 zombie et la lame éclaire autour de vous ; éteint, ce n'est qu'une poignée en métal. Il marche avec une **Cellule de
 sabre à rayons**, que vous rechargez sur le *Chargeur de batterie* du jeu.
 
-Version **0.2.5** · Build 42.22+ · solo et multijoueur · 6 langues · Mod ID `PlasmaSaber` · Workshop : bientôt
+Version **0.2.6** · Build 42.22+ · solo et multijoueur · 6 langues · Mod ID `PlasmaSaber` · Workshop : bientôt
 
 <!-- in-game animation: coming -->
 
@@ -51,8 +51,8 @@ Version **0.2.5** · Build 42.22+ · solo et multijoueur · 6 langues · Mod ID 
 
 Pour essayer une version précise (un tag) sans le Workshop :
 
-1. Sur GitHub, ouvrez **Tags**, choisissez la version (par exemple `v0.2.5`) et téléchargez **Source code (zip)**.
-2. Dézippez-le : vous obtenez un dossier `KnoxVisitor-RaySaber-0.2.5/`. Le jeu n'a besoin que de son dossier `mod/` (`Contents/`,
+1. Sur GitHub, ouvrez **Tags**, choisissez la version (par exemple `v0.2.6`) et téléchargez **Source code (zip)**.
+2. Dézippez-le : vous obtenez un dossier `KnoxVisitor-RaySaber-0.2.6/`. Le jeu n'a besoin que de son dossier `mod/` (`Contents/`,
    `preview.png`, `workshop.txt`) ; le reste est la documentation.
 3. Copiez `mod/` dans votre dossier `Zomboid/Workshop/` et renommez-le `PlasmaSaber` :
    - Windows : `C:\Users\<nom>\Zomboid\Workshop\PlasmaSaber`
@@ -207,7 +207,10 @@ Arme à deux mains (*Armes tranchantes longues*), poids 1,2 ; elle s'accroche co
   Options de partie dans `<serveur>_SandboxVars.lua`, table `PlasmaSaber`. Anti-triche : rien à régler. Pour les
   commandes d'administrateur : `PlasmaSaber.PlasmaSaber` et `PlasmaSaber.SaberCell`.
 - **État** : écrit pour les serveurs dédiés et les parties hébergées, vérifié hors jeu par un banc qui sépare
-  serveur et joueurs, mais pas encore essayé à deux en jeu.
+  serveur et joueurs. Un essai multijoueur local réel, le 05/12/2026 (un serveur dédié et deux jeux sur un même
+  ordinateur), a montré que la charge de la cellule partait à tous les joueurs proches : depuis la 0.2.6, elle ne part
+  qu'au joueur qui tient le sabre (essayé le même jour : la charge arrive chez lui, plus d'erreur). Pas encore essayé
+  à deux.
 
 Qui exécute quoi, risques connus, comment tester à plusieurs : [docs/multijoueur.md](docs/multijoueur.md).
 
@@ -249,11 +252,12 @@ Le détail, avec le code du jeu vérifié pour chaque point : [docs/technique.md
 
 | Problème | Ce qui se passe |
 |---|---|
-| Multijoueur pas encore essayé à deux | écrit et vérifié hors jeu, jamais joué à plusieurs ; vos retours sont bienvenus |
+| Multijoueur pas encore essayé à deux | vérifié hors jeu et lors d'essais locaux (deux jeux sur un même ordinateur), jamais joué à plusieurs ; vos retours sont bienvenus |
+| *Retirer la cellule* puis *Insérer une cellule* mis en file d'un coup (multijoueur) | la seconde action est annulée : faites-en une à la fois |
 | Sabre posé, vidé au sol | la lueur s'éteint à 0 %, mais le modèle garde sa lame jusqu'au ramassage |
 | Sabre allumé passé du sol à un meuble | le temps dans le meuble compte comme du temps au sol, sans lueur |
 
-Pas encore vus en jeu : le multijoueur, les quatre nouvelles langues, les recettes, la réparation, le butin, la
+Pas encore vus en jeu : le multijoueur à deux, les quatre nouvelles langues, les recettes, la réparation, le butin, la
 touche, le curseur de volume, la cellule vidée jusqu'au bout, une heure entière sur le chargeur et les heures passées
 loin, et les cellules de la caisse K-7. Toutes les limites : [docs/technique.md](docs/technique.md#limites-connues) ; les
 essais : [docs/essais.md](docs/essais.md).

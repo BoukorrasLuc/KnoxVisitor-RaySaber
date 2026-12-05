@@ -81,8 +81,9 @@ rechargement de la partie (détail au CHANGELOG).
    - à la minute de jeu qui suit le ramassage, pour un sabre dans l'inventaire d'un joueur ;
    - plus tôt si on frappe ou si on retire la cellule.
 
-   L'heure est alors effacée, et la lame s'éteint si la cellule est vide (`PlasmaSaber.settleGround`). Un sabre
-   ramassé allumé, rangé dans l'inventaire, est éteint par le joueur, comme un sabre rangé.
+   L'heure est alors effacée, et la lame s'éteint si la cellule est vide (`PlasmaSaber.settleGround`) ; sur un
+   serveur, la charge réglée part au seul porteur (0.2.6, voir « La cellule »). Un sabre ramassé allumé, rangé
+   dans l'inventaire, est éteint par le joueur, comme un sabre rangé.
 7. Un sabre tombé sans *Poser* ni *Placer l'objet* (par exemple à la mort du personnage) n'a pas d'heure de pose :
    il n'éclaire pas. En solo, le mod l'éteint ; en multijoueur, il garde son modèle à lame jusqu'au ramassage.
 8. Banc d'essai : `dev/test_sol.lua` (voir [essais.md](essais.md)).
@@ -118,6 +119,23 @@ Une fois insérée, elle n'existe plus comme objet : sa charge (de 0 à 1) est g
 du Build 42 dont la fonction `complete()` fait le travail, en solo comme sur un serveur (modèle suivi :
 `ISConnectCarBatteryToChargerAction`). Vérifié en jeu, v0.1.2.
 
+En multijoueur, c'est le serveur qui tient la charge (insertion, retrait, consommation, temps passé au sol) et qui
+l'envoie au seul joueur qui porte le sabre (0.2.6, `PlasmaSaber.sendCharge`) : `sendServerCommand`, commande
+`charge` (numéro de l'objet, cellule ou non, type de cellule, charge, heure de pose au sol), que le jeu n'envoie que
+depuis le serveur et qu'à la connexion de ce joueur (vérifié : `LuaManager$GlobalObject.sendServerCommand`,
+`GameServer.sendServerCommand`). Chez lui, `PSB_Client.lua` la reçoit (`OnServerCommand`) et
+`PlasmaSaber.receiveCharge` l'écrit dans son exemplaire du sabre, cherché par son numéro dans l'inventaire, sacs
+compris (vérifié : `ItemContainer.getItemById`), et seulement si c'est bien le sabre. Jusqu'à la 0.2.5, le mod
+utilisait `syncItemModData`, que le jeu envoie à tous les joueurs proches (vérifié :
+`LuaManager$GlobalObject.syncItemModData` → `INetworkPacket.sendToRelative`) : l'essai multijoueur local du
+05/12/2026 a montré une charge fausse chez l'autre joueur et, chez un joueur qui ne connaissait pas le porteur, une
+erreur Java en lisant le paquet (`NullPointerException` dans `SyncItemModDataPacket.parse`, qui cherche l'objet dans
+le conteneur du porteur sans vérifier qu'il existe ; vue chez le deuxième joueur, dans la première partie de
+l'essai du matin seulement). Les autres joueurs n'ont pas besoin de la charge : l'état allumé / éteint leur arrive
+toujours (`syncItemActivated`). Vu en jeu (0.2.6, essai local du 05/12/2026 après-midi) : la charge arrive au
+porteur après le retrait et l'insertion d'une cellule, plus aucune erreur `SyncItemModDataPacket` ✅ ; ⏳ la
+décharge au fil du temps et le sabre posé.
+
 Une cellule trouvée hors d'un magasin n'est pas forcément pleine : 4 fois sur 10, le jeu tire sa charge au hasard
 (vérifié : `ItemPickerJava.doRollItemInternal`, `DrainableComboItem.randomizeUses`, contrôle `isShop`). En magasin,
 elle est pleine. Une cellule fabriquée sort à 25 % (`PlasmaSaberRecipes.OnCreateCell`).
@@ -150,7 +168,8 @@ Vu en jeu (0.1.7 le 2026-11-29, 0.2.5 le 2026-12-04 : 6 zombies tués d'un coup 
 Chaque minute de jeu (`EveryOneMinute`), une lame allumée et tenue en main perd 1/240 de charge (option *Durée
 d'une cellule*) ; chaque personnage touché (`OnWeaponHitCharacter`, déclenché une fois par cible) en retire 0,5 %
 (option *Charge utilisée par coup*). Vérifié en jeu, v0.1.1 et v0.1.2. À 10 % : message « Cellule faible » ; à 0 % :
-« Cellule épuisée » et la lame s'éteint (`PSB_Client.lua`, `watchCharge`).
+« Cellule épuisée » et la lame s'éteint (`PSB_Client.lua`, `watchCharge`). Sur un serveur, la charge part au seul
+porteur par pas de 1 % et à 0 % (0.2.6, voir « La cellule »).
 
 ## Chargeur de batterie
 
@@ -304,7 +323,8 @@ cellule fabriquée, qui sort à 25 % ; environ 4 % par quart d'heure de jeu.
 
 | Problème | Ce qui se passe | Correction proposée |
 |---|---|---|
-| Multijoueur pas encore essayé à deux | écrit pour les serveurs dédiés et les parties hébergées, vérifié par `dev/test_sol.lua`, jamais joué à plusieurs ; risques dans [multijoueur.md](multijoueur.md#risques-connus) | un essai à deux (« Héberger » + un deuxième ordinateur) |
+| Multijoueur pas encore essayé à deux | écrit pour les serveurs dédiés et les parties hébergées, vérifié par `dev/test_sol.lua` et par un essai local réel le 05/12/2026 (serveur dédié et deux jeux sur un même Mac : la charge partait à tous les joueurs proches, corrigé en 0.2.6 et vu en jeu le même jour), jamais joué à plusieurs ; risques dans [multijoueur.md](multijoueur.md#risques-connus) | un essai à deux (« Héberger » + un deuxième ordinateur) |
+| ⚠️ Retirer puis insérer une cellule mis en file d'un coup (multijoueur, vu en jeu en 0.2.6, mineur) | la seconde action est annulée : sa vérification chez le joueur (`PSB_InsertCellAction:isValid`, pas de cellule dans le sabre) passe avant que la réponse du serveur au retrait arrive. Une action à la fois marche | à décider |
 | Ancienne cellule rangée ailleurs | une cellule d'avant la 0.1.6 qui n'est ni sur le personnage à l'ouverture de la partie ni sur un chargeur (meuble, sol, véhicule) s'affiche presque vide dans les menus du jeu jusqu'à ce qu'on l'insère dans le sabre ou la branche ; elle retrouve alors sa charge | — |
 | Cellule neuve presque vide (très rare) | une cellule trouvée dont le jeu a tiré la charge au hasard entre 1 et 200 utilisations sur 10 millions (2 chances sur 100 000) est prise pour une ancienne et reçoit jusqu'à 100 % | — |
 | L'armoire à fusils du prêteur sur gages | n'existe qu'à un endroit de la carte (Louisville) | à décider |

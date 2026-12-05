@@ -7,11 +7,11 @@
 | `mod/` | le mod tel que le jeu le lit (`~/Zomboid/Workshop/PlasmaSaber` est un lien vers ce dossier), avec `workshop.txt` et `preview.png` pour le Workshop |
 | `mod/Contents/mods/PlasmaSaber/42/media/scripts/PlasmaSaber/` | objets, modèles, sons, recettes, réparation |
 | `.../media/sandbox-options.txt` | les 5 options de partie (page « Knox Ray Saber ») |
-| `.../media/lua/shared/PlasmaSaber/PSB_Core.lua` | état allumé/éteint, coup qui tue un zombie, charge, consommation, recette de la cellule, conversion des anciennes cellules ; sur le serveur, sabre allumé sans cellule éteint (0.2.5) |
-| `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_CellActions.lua` | actions insérer / retirer la cellule ; ancienne cellule branchée sur le chargeur |
+| `.../media/lua/shared/PlasmaSaber/PSB_Core.lua` | état allumé/éteint, coup qui tue un zombie, charge, consommation, recette de la cellule, conversion des anciennes cellules ; sur le serveur, sabre allumé sans cellule éteint (0.2.5) ; charge envoyée au seul porteur (0.2.6, `sendCharge`, `receiveCharge`) |
+| `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_CellActions.lua` | actions insérer / retirer la cellule (la charge part au seul porteur, 0.2.6) ; ancienne cellule branchée sur le chargeur |
 | `.../media/lua/shared/TimedActions/PlasmaSaber/PSB_Drop.lua` | poser le sabre allumé : la lame reste allumée, l'heure de pose est notée (0.2.1) |
 | `.../media/lua/client/PlasmaSaber/PSB_GroundGlow.lua` | lueur d'un sabre allumé posé au sol, chez chaque joueur (0.2.1) |
-| `.../media/lua/client/PlasmaSaber/PSB_Client.lua` | menus, touche, bourdonnement, messages, options du joueur ; modèle du sabre tenu par les autres joueurs (0.2.5) |
+| `.../media/lua/client/PlasmaSaber/PSB_Client.lua` | menus, touche, bourdonnement, messages, options du joueur ; modèle du sabre tenu par les autres joueurs (0.2.5) ; charge reçue du serveur (0.2.6, `OnServerCommand`) |
 | `.../media/lua/client/PlasmaSaber/PSB_Charger.lua` | noms des choix du chargeur de batterie pour la cellule ; garde contre l'erreur du jeu au clic droit près d'un chargeur (0.1.8) |
 | `.../media/lua/server/PlasmaSaber/PSB_Loot.lua` | butin |
 | `.../media/lua/shared/Translate/<LANGUE>/` | textes affichés (voir « Langues » plus bas) |
@@ -42,7 +42,7 @@ python3 -I -B make_model.py mod/Contents/mods/PlasmaSaber/42          # modèles
 python3 -I -B make_assets.py mod/Contents/mods/PlasmaSaber mod        # cellule, icon.png, affiche, sons
 lua dev/test_saber.lua mod/Contents/mods/PlasmaSaber/42/media         # test hors jeu (doit finir par ALL OK)
 lua dev/test_sol.lua                                                   # sabre posé allumé (doit finir par ALL OK)
-lua dev/test_sol.lua --mutations                                       # 37 versions cassées : toutes attrapées
+lua dev/test_sol.lua --mutations                                       # 42 versions cassées : toutes attrapées
 ```
 
 Options du constructeur `make_model.py` :
