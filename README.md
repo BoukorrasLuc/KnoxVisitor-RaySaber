@@ -11,7 +11,7 @@ This mod adds the **Ray Saber**, a two-handed weapon you find or build. Lit, one
 lights up your surroundings; unlit, it is just a metal hilt. It runs on a **Ray Saber Cell** that you recharge on
 the game's *Car Battery Charger*.
 
-Version **0.2.6** · Build 42.22+ · single player and multiplayer · 6 languages · Mod ID `PlasmaSaber` · Workshop: coming soon
+Version **0.2.6** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `PlasmaSaber` · Workshop: coming soon
 
 <!-- in-game animation: coming -->
 
@@ -193,6 +193,9 @@ Two-handed weapon (*Long Blade*), weight 1.2; it attaches like a knife.
 | *Saber loot multiplier* | 1 | 0 – 5 | 0 = never |
 
 ## Multiplayer
+
+> **Multiplayer: in testing.** Tried on one computer (a local server and two games), not yet by players on separate
+> computers. Back up your world first, and please [report any bug](#report-a-bug).
 
 - **Nothing changes for players**: everyone needs the mod, same version. Everyone should see the lit blade of
   other players' sabers, its light and the glow of a dropped saber, and hear the hum around whoever holds it.
