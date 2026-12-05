@@ -11,7 +11,7 @@ Ce mod ajoute le **Sabre à rayons**, une arme à deux mains à trouver ou à fa
 zombie et la lame éclaire autour de vous ; éteint, ce n'est qu'une poignée en métal. Il marche avec une **Cellule de
 sabre à rayons**, que vous rechargez sur le *Chargeur de batterie* du jeu.
 
-Version **0.2.6** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `PlasmaSaber` · Workshop : bientôt
+Version **0.2.6** · Build 42.22+ · solo · multijoueur en test · 6 langues · Mod ID `PlasmaSaber` · Workshop : [3851404615](https://steamcommunity.com/sharedfiles/filedetails/?id=3851404615)
 
 <!-- in-game animation: coming -->
 
@@ -21,11 +21,13 @@ Version **0.2.6** · Build 42.22+ · solo · multijoueur en test · 6 langues ·
 
 | | Mod | |
 |---|---|---|
-| <img src="docs/images/serie/knox_visitor.png" width="48" alt=""> | **[Knox Visitor](https://github.com/fb1cc8d3/KnoxVisitor)** | 4 juillet 1993 : une soucoupe s'écrase sur un poste de l'armée. L'armée boucle la zone. L'épave n'est jamais partie. |
-| <img src="docs/images/serie/retro_ray_gun.png" width="48" alt=""> | **[Knox Retro Ray Gun](https://github.com/fb1cc8d3/KnoxVisitor-RayGun)** | Un pistolet à rayons des années 50, à trouver ou à fabriquer. Un tir qui porte tue le zombie et le laisse en squelette. |
+| <img src="docs/images/serie/knox_visitor.png" width="48" alt=""> | **[Knox Visitor](https://steamcommunity.com/sharedfiles/filedetails/?id=3851398407)** | 4 juillet 1993 : une soucoupe s'écrase sur un poste de l'armée. L'armée boucle la zone. L'épave n'est jamais partie. |
+| <img src="docs/images/serie/retro_ray_gun.png" width="48" alt=""> | **[Knox Retro Ray Gun](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)** | Un pistolet à rayons des années 50, à trouver ou à fabriquer. Un tir qui porte tue le zombie et le laisse en squelette. |
 | <img src="docs/images/serie/ray_saber.png" width="48" alt=""> | **Knox Ray Saber** (ce mod) | Un sabre à rayons des couvertures pulp. Allumé, un coup tue un zombie. Éteint, ce n'est qu'une poignée en métal. |
-| <img src="docs/images/serie/ray_generator.png" width="48" alt=""> | **[Knox Ray Generator](https://github.com/fb1cc8d3/KnoxVisitor-RayGenerator)** | Un générateur fait maison des années 50 qui marche aux cellules : pas de fumées toxiques, et les zombies l'entendent à peine. |
-| <img src="docs/images/serie/knox_parachute.png" width="48" alt=""> | **[Knox Parachute](https://github.com/fb1cc8d3/KnoxParachute)** | Sautez d'un toit, dirigez-vous sous la voile, posez-vous sans une égratignure. Surplus de l'armée, ou à coudre. |
+| <img src="docs/images/serie/ray_generator.png" width="48" alt=""> | **[Knox Ray Generator](https://steamcommunity.com/sharedfiles/filedetails/?id=3851406433)** | Un générateur fait maison des années 50 qui marche aux cellules : pas de fumées toxiques, et les zombies l'entendent à peine. |
+| <img src="docs/images/serie/knox_parachute.png" width="48" alt=""> | **[Knox Parachute](https://steamcommunity.com/sharedfiles/filedetails/?id=3851407334)** | Sautez d'un toit, dirigez-vous sous la voile, posez-vous sans une égratignure. Surplus de l'armée, ou à coudre. |
+
+Les cinq d'un coup : [la collection de la série Knox](https://steamcommunity.com/sharedfiles/filedetails/?id=3851413692) sur le Workshop Steam.
 <!-- KNOX-SERIES:END -->
 
 ## En 30 secondes
@@ -42,7 +44,7 @@ Version **0.2.6** · Build 42.22+ · solo · multijoueur en test · 6 langues ·
 
 ## Installer
 
-1. Abonnez-vous sur le Workshop (bientôt), ou copiez le dossier `mod/` de ce dépôt dans
+1. Abonnez-vous sur le [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3851404615), ou copiez le dossier `mod/` de ce dépôt dans
    `~/Zomboid/Workshop/PlasmaSaber` (Windows : `C:\Users\<nom>\Zomboid\Workshop\PlasmaSaber`).
 2. Menu principal > Mods : cochez **Knox Ray Saber**. Partie existante : Charger > la partie > « Choisir les Mods ».
 3. Il marche seul. Aucun ordre de chargement.
@@ -206,7 +208,7 @@ Arme à deux mains (*Armes tranchantes longues*), poids 1,2 ; elle s'accroche co
   qui le tient.
 - **Le serveur décide** de la mort des zombies, de la charge des cellules et du butin. Sur le serveur, un sabre
   « allumé » sans charge (jeu modifié) ne tue pas d'un coup et s'éteint en moins d'une minute de jeu.
-- **Serveur** : `Mods=PlasmaSaber` dans `Zomboid/Server/<serveur>.ini` (et `WorkshopItems=` une fois le mod publié).
+- **Serveur** : `Mods=PlasmaSaber` dans `Zomboid/Server/<serveur>.ini` (et `WorkshopItems=3851404615`).
   Options de partie dans `<serveur>_SandboxVars.lua`, table `PlasmaSaber`. Anti-triche : rien à régler. Pour les
   commandes d'administrateur : `PlasmaSaber.PlasmaSaber` et `PlasmaSaber.SaberCell`.
 - **État** : écrit pour les serveurs dédiés et les parties hébergées, vérifié hors jeu par un banc qui sépare

@@ -11,7 +11,7 @@ This mod adds the **Ray Saber**, a two-handed weapon you find or build. Lit, one
 lights up your surroundings; unlit, it is just a metal hilt. It runs on a **Ray Saber Cell** that you recharge on
 the game's *Car Battery Charger*.
 
-Version **0.2.6** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `PlasmaSaber` · Workshop: coming soon
+Version **0.2.6** · Build 42.22+ · single player · multiplayer in testing · 6 languages · Mod ID `PlasmaSaber` · Workshop: [3851404615](https://steamcommunity.com/sharedfiles/filedetails/?id=3851404615)
 
 <!-- in-game animation: coming -->
 
@@ -21,11 +21,13 @@ Version **0.2.6** · Build 42.22+ · single player · multiplayer in testing · 
 
 | | Mod | |
 |---|---|---|
-| <img src="docs/images/serie/knox_visitor.png" width="48" alt=""> | **[Knox Visitor](https://github.com/fb1cc8d3/KnoxVisitor)** | 4 July 1993: a saucer crashes on an army post. The army seals off the zone. The wreck never left. |
-| <img src="docs/images/serie/retro_ray_gun.png" width="48" alt=""> | **[Knox Retro Ray Gun](https://github.com/fb1cc8d3/KnoxVisitor-RayGun)** | A 1950s ray gun, found or built. A hit kills the zombie and drops it as a skeleton. |
+| <img src="docs/images/serie/knox_visitor.png" width="48" alt=""> | **[Knox Visitor](https://steamcommunity.com/sharedfiles/filedetails/?id=3851398407)** | 4 July 1993: a saucer crashes on an army post. The army seals off the zone. The wreck never left. |
+| <img src="docs/images/serie/retro_ray_gun.png" width="48" alt=""> | **[Knox Retro Ray Gun](https://steamcommunity.com/sharedfiles/filedetails/?id=3851402377)** | A 1950s ray gun, found or built. A hit kills the zombie and drops it as a skeleton. |
 | <img src="docs/images/serie/ray_saber.png" width="48" alt=""> | **Knox Ray Saber** (this mod) | A ray saber off a pulp cover. Lit, one blow kills a zombie. Unlit, it is just a metal hilt. |
-| <img src="docs/images/serie/ray_generator.png" width="48" alt=""> | **[Knox Ray Generator](https://github.com/fb1cc8d3/KnoxVisitor-RayGenerator)** | A home-made 1950s generator that runs on cells: no toxic fumes, and zombies barely hear it. |
-| <img src="docs/images/serie/knox_parachute.png" width="48" alt=""> | **[Knox Parachute](https://github.com/fb1cc8d3/KnoxParachute)** | Jump off a rooftop, steer under the canopy, land without a scratch. Army surplus, or sew your own. |
+| <img src="docs/images/serie/ray_generator.png" width="48" alt=""> | **[Knox Ray Generator](https://steamcommunity.com/sharedfiles/filedetails/?id=3851406433)** | A home-made 1950s generator that runs on cells: no toxic fumes, and zombies barely hear it. |
+| <img src="docs/images/serie/knox_parachute.png" width="48" alt=""> | **[Knox Parachute](https://steamcommunity.com/sharedfiles/filedetails/?id=3851407334)** | Jump off a rooftop, steer under the canopy, land without a scratch. Army surplus, or sew your own. |
+
+All five in one click: [the Knox series collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3851413692) on the Steam Workshop.
 <!-- KNOX-SERIES:END -->
 
 ## In 30 seconds
@@ -42,7 +44,7 @@ Version **0.2.6** · Build 42.22+ · single player · multiplayer in testing · 
 
 ## Install
 
-1. Subscribe on the Workshop (coming soon), or copy this repository's `mod/` folder to
+1. Subscribe on the [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3851404615), or copy this repository's `mod/` folder to
    `~/Zomboid/Workshop/PlasmaSaber` (Windows: `C:\Users\<name>\Zomboid\Workshop\PlasmaSaber`).
 2. Main menu > Mods: tick **Knox Ray Saber**. Existing save: Load > the save > "Choose Mods...".
 3. Works on its own. No load order.
@@ -201,7 +203,7 @@ Two-handed weapon (*Long Blade*), weight 1.2; it attaches like a knife.
   other players' sabers, its light and the glow of a dropped saber, and hear the hum around whoever holds it.
 - **The server decides** zombie deaths, cell charge and loot. On the server, a "lit" saber with no charge (modified
   game) does not kill in one hit and goes out within one in-game minute.
-- **Server**: `Mods=PlasmaSaber` in `Zomboid/Server/<server>.ini` (and `WorkshopItems=` once the mod is published).
+- **Server**: `Mods=PlasmaSaber` in `Zomboid/Server/<server>.ini` (and `WorkshopItems=3851404615`).
   Sandbox options in `<server>_SandboxVars.lua`, table `PlasmaSaber`. Anti-cheat: nothing to set. For admin
   commands: `PlasmaSaber.PlasmaSaber` and `PlasmaSaber.SaberCell`.
 - **Status**: written for dedicated servers and hosted games, checked off-game with a test bench that separates the
